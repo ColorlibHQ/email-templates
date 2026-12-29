@@ -61,6 +61,8 @@ npm run screenshots    # re-render README thumbnails (needs Google Chrome instal
 
 `npm run dev` opens the gallery index, which links to all 28 templates. Saving `src/N.mjml` rebuilds only that template; saving anything in `src/partials/` rebuilds everything.
 
+MJML still pulls in older selectors. `scripts/domutils-compat` re-exports patched `domutils` and restores the `isTag` export from `domhandler` for Cheerio. The `nopt` override keeps `js-beautify` installable on Node 20.19. Recheck these overrides when updating MJML. Run `npm ci`, `npm audit`, the build and both test suites, including the selector test in `tests/packs.test.mjs`.
+
 Keep provider credentials in the local server environment. Use mocked Plunk and listmonk responses in the automated tests. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Keep sending and scheduling out of these integrations.
 
 ## Editing or adding a template

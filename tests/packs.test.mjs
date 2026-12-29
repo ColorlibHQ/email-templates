@@ -23,6 +23,26 @@ test('catalog covers the source templates and shared files are current', () => {
   assert.equal(account.mjml, read('src/kits/account.mjml'));
 });
 
+test('MJML applies inline CSS and HTML attributes only to matching elements', async () => {
+  const html = await compile(`<mjml>
+    <mj-head>
+      <mj-style inline="inline">.notice > div { letter-spacing: 3px; }</mj-style>
+      <mj-html-attributes>
+        <mj-selector path=".notice > div">
+          <mj-html-attribute name="data-kind">notice</mj-html-attribute>
+        </mj-selector>
+      </mj-html-attributes>
+    </mj-head>
+    <mj-body><mj-section><mj-column>
+      <mj-text css-class="notice">Styled</mj-text>
+      <mj-text>Plain</mj-text>
+    </mj-column></mj-section></mj-body>
+  </mjml>`, path('src'));
+  assert.match(html, /<div[^>]*letter-spacing:\s*3px[^>]*>Styled<\/div>/);
+  assert.match(html, /<div[^>]*data-kind="notice"[^>]*>Styled<\/div>/);
+  assert.doesNotMatch(html, /<div[^>]*(?:letter-spacing|data-kind)[^>]*>Plain<\/div>/);
+});
+
 // Inspect the actual downloaded bytes. zip.test.mjs separately verifies CRCs,
 // central directory offsets, filename handling and invalid inputs.
 async function checkArchive(files) {

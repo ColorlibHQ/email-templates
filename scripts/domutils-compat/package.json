@@ -1,0 +1,11 @@
+{
+  "name": "@colorlib/domutils-compat",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "domutils-v4": "npm:domutils@4.1.2",
+    "domhandler": "5.0.3"
+  }
+}

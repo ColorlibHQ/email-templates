@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Updated MJML to 5.4.1 and patched its development dependencies. The build no longer installs `cross-spawn`. Added a regression test for inline styles and HTML attributes.
 - Added Plunk and listmonk to the local Workbench for image uploads, reusable templates and unscheduled campaign drafts. Hosted images can be applied to the editor and undone.
 - Added Cloudflare Worker ZIPs for the account kit and five transactional designs, including authenticated delivery, inline images and setup instructions.
 - Added portable Workbench drafts and an optional local sender for Mailpit, SMTP and Cloudflare. Credentials stay on the local server.

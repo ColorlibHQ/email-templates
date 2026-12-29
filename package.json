@@ -13,7 +13,8 @@
   },
   "devDependencies": {
     "chokidar": "^5.0.0",
-    "mjml": "^5.4.0",
+    "domutils": "file:scripts/domutils-compat",
+    "mjml": "^5.4.1",
     "playwright-core": "^1.63.0"
   },
   "engines": {
@@ -21,5 +22,15 @@
   },
   "dependencies": {
     "nodemailer": "11.4.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "domutils": "$domutils",
+    "glob": "15.0.20",
+    "minimatch": "11.0.31",
+    "parse5": "8.1.1",
+    "js-beautify": {
+      "nopt": "9.0.0"
+    }
   }
 }
