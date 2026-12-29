@@ -1,9 +1,11 @@
-// Optional loopback-only sender. Static Pages and the dev server never run it.
+// Optional loopback-only Workbench companion. Static Pages and the dev server never run it.
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { createTransports } from './transports.mjs';
+import { createProviders } from './providers.mjs';
+import { ProviderError } from './provider-http.mjs';
 import '../gallery/catalog.js';
 import '../gallery/core.js';
 import '../gallery/kit.js';
@@ -14,22 +16,47 @@ const ids = new Set(['account', ...EmailCatalog.map(t => String(t.id))]);
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', jpg: 'image/jpeg' };
 const assets = /^\/(index\.html|LICENSE-MIT|gallery\/[\w-]+\.(js|css|svg)|gallery\/packs\/\w+\.js|screenshots\/\d+\.jpg)$/;
 
-async function messageFor(draft) {
+async function restore(draft) {
   if (!ids.has(draft?.id)) throw new Error('Unknown template');
   await import('../gallery/packs/' + draft.id + '.js');
   const pack = EmailPacks[draft.id];
   const { state, message } = EmailDelivery.restore(pack, draft);
+  return { pack, state, message };
+}
+
+async function messageFor(draft) {
+  const { pack, state, message } = await restore(draft);
   const email = EmailDelivery.prepare(pack, state, message);
   email.subject = '[Test] ' + email.subject;
   return email;
 }
 
-export function workbenchServer(transports = createTransports()) {
+export function workbenchServer(transports = createTransports(), platforms = createProviders()) {
   const token = randomBytes(32).toString('hex');
   const options = Object.fromEntries(Object.entries(transports).map(([id, { from, to, ready, hint }]) =>
     [id, { from, to, ready, hint }]));
-  const settings = Buffer.from(JSON.stringify({ token, options })).toString('base64');
-  let sending = false, lastSend = 0;
+  const providers = Object.fromEntries(Object.entries(platforms).map(([id, api]) => [id, api.config]));
+  const settings = Buffer.from(JSON.stringify({ token, options, providers })).toString('base64');
+  let busy = false, lastSend = 0;
+
+  async function saveToProvider(res, data) {
+    const { provider, operation, project, name, audience } = data;
+    if (typeof provider !== 'string' || !Object.hasOwn(platforms, provider) || !platforms[provider].config.ready) {
+      return res.writeHead(400).end(JSON.stringify({ message: 'Configure the provider and restart Workbench.' }));
+    }
+    const api = platforms[provider];
+    try {
+      if (operation === 'audiences') return res.end(JSON.stringify({ audiences: await api.audiences() }));
+      const { pack, state, message } = await restore(project);
+      const result = await api.save({ operation, name, audience }, pack, state, message);
+      res.end(JSON.stringify(result));
+    } catch (error) {
+      const known = error instanceof ProviderError;
+      res.writeHead(known ? 502 : 400).end(JSON.stringify({
+        message: known ? error.message : 'Check the draft, subject and images before saving.',
+      }));
+    }
+  }
 
   async function handle(req, res) {
     res.setHeader('Cache-Control', 'no-store');
@@ -48,13 +75,14 @@ export function workbenchServer(transports = createTransports()) {
       }
       return res.writeHead(200, { 'Content-Type': mime[path.split('.').pop()] || 'text/plain' }).end(content);
     }
-    if (req.method !== 'POST' || path !== '/api/test') return reply(404, 'Not found.');
+    if (req.method !== 'POST' || !['/api/test', '/api/provider'].includes(path)) return reply(404, 'Not found.');
     if (req.headers.origin !== 'http://' + host || req.headers['x-workbench-token'] !== token) {
-      return reply(403, 'Refresh the local Workbench before sending.');
+      return reply(403, 'Refresh the local Workbench and try again.');
     }
     if (req.headers['content-type'] !== 'application/json') return reply(415, 'Expected a JSON draft.');
-    if (sending || Date.now() - lastSend < 2000) return reply(429, 'Wait a moment before testing again.');
-    sending = true;
+    if (busy) return reply(429, 'Wait for the current request to finish.');
+    if (path === '/api/test' && Date.now() - lastSend < 2000) return reply(429, 'Wait a moment before testing again.');
+    busy = true;
     try {
       const chunks = [];
       let size = 0;
@@ -65,7 +93,12 @@ export function workbenchServer(transports = createTransports()) {
       }
       let email, transport;
       try {
-        const { provider, project } = JSON.parse(Buffer.concat(chunks).toString());
+        const data = JSON.parse(Buffer.concat(chunks).toString());
+        if (path === '/api/provider') {
+          res.setHeader('Content-Type', 'application/json');
+          return await saveToProvider(res, data);
+        }
+        const { provider, project } = data;
         if (typeof provider !== 'string' || !Object.hasOwn(transports, provider)) return reply(400, 'Unknown transport.');
         if (provider === 'cloudflare' && !EmailDelivery.transactional(project?.id)) {
           return reply(400, 'Cloudflare accepts transactional emails only.');
@@ -84,7 +117,7 @@ export function workbenchServer(transports = createTransports()) {
         return reply(502, error.message);
       }
     } finally {
-      sending = false;
+      busy = false;
     }
   }
 
@@ -102,6 +135,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   });
   server.listen(Number(process.env.PORT || 4179), '127.0.0.1', () => {
     console.log('Email Workbench  http://127.0.0.1:' + server.address().port + '/#workbench');
-    console.log('Only test messages you request will be sent. Press Ctrl+C to stop.');
+    console.log('Use Send & export for test messages and provider drafts. Press Ctrl+C to stop.');
   });
 }

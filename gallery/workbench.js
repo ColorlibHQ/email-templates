@@ -360,6 +360,21 @@
     function delivery() {
       EmailSend.open({
         pack, project: EmailDelivery.project(pack, state, message), subject: output.subject, issues: issues(true), imageCount: output.images?.size,
+        onImages(images) {
+          const hosted = new Map(images.map(({ path, url }) => [path, url]));
+          const replacements = output.active.filter(f => f.type === 'image').map(f => {
+            const path = state.uploads[f.index]?.path ?? f.value;
+            return [f.index, hosted.get(path)];
+          }).filter(([, url]) => url && validURL(url, true));
+          if (!replacements.length) return notice('No matching images.');
+          remember();
+          for (const [index, url] of replacements) {
+            state.values[index] = url;
+            delete state.uploads[index];
+          }
+          changed(true);
+          notice('Hosted images applied. Undo to restore local files.');
+        },
         onImport(next, saved) {
           const key = next.id ?? 'account';
           sessions.set(key, saved);

@@ -109,11 +109,13 @@
   #jump { display:flex; margin:8px 14px max(10px,env(safe-area-inset-bottom)); border-color:#d6cdfc; color:var(--primary); background:var(--tint); padding:12px }
 }
 
-/* Test delivery, portable drafts and the optional Worker export. */
-#delivery { width:min(484px,94vw); height:auto; max-height:92dvh; grid-template-rows:auto minmax(0,1fr) }
+/* Test delivery, portable drafts and exports. */
+#delivery { width:min(484px,94vw); height:fit-content; max-height:92dvh }
+#delivery[open] { display:flex; flex-direction:column }
+#delivery > :not(.delivery-body) { flex-shrink:0 }
 #delivery .preview-header { border-bottom:1px solid var(--edge); padding:12px 21px }
 #delivery-title { font-size:20px; letter-spacing:-.04em }
-.delivery-body { overflow:auto; overscroll-behavior:contain; padding:0 24px; font-size:14px; overflow-wrap:anywhere }
+.delivery-body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 24px; font-size:14px; overflow-wrap:anywhere }
 .delivery-body section { padding:21px 0 }
 .delivery-body section + section { border-top:1px solid var(--edge) }
 .delivery-body h3 { display:flex; align-items:center; gap:8px; font-size:16px; letter-spacing:-.02em }
@@ -133,7 +135,7 @@
 .delivery-body ul { margin:5px 0; padding-left:20px }
 .delivery-body .ok { color:#08704c }
 .delivery-body .problem,#delivery-error { color:#a3461c }
-#delivery-error:not(:empty) { padding:0 0 16px }
+#delivery-error:not(:empty) { padding:12px 24px; font-size:14px; border-top:1px solid var(--edge) }
 #delivery-error:empty,#test-result:empty { display:none }
 .draft-actions { display:flex; gap:10px }
 #worker-download,#delivery-open { color:var(--primary); border-color:#d6cdfc }
@@ -152,4 +154,26 @@
   .delivery-body .segments button,.draft-actions button { padding:8px 5px; font-size:13px }
   .bar .history button:last-child { margin-left:0 }
   .bar .history .icon { padding:6px }
+}
+
+.delivery-tabs { display:flex; padding:0 22px; gap:20px; border-bottom:1px solid var(--edge) }
+.delivery-tabs button { padding:12px 0; background:transparent; color:var(--muted); border:0; border-radius:0; border-bottom:2px solid transparent }
+.delivery-tabs button[aria-pressed=true] { border-color:var(--violet); color:var(--primary) }
+#platforms .field { margin:14px 0 0 }
+#platforms select { width:100%; background:#fff; font-size:14px; margin-top:5px; padding:10px; border:1px solid #d5d6e0; border-radius:8px; color:var(--ink); font-weight:400 }
+#platform-account { font-size:13px; margin-top:10px }
+#platform-note,#asset-note,#audience-note { font-size:13px; line-height:1.55 }
+#platform-note:not(:empty) { margin-top:14px }
+#platforms #asset-note { background:var(--paper); padding:10px 12px; margin-top:12px; border-radius:8px; color:#515268 }
+#platform-save,#apply-images { width:100%; margin-top:16px }
+#platform-result:not(:empty) { margin-top:12px }
+#platforms details { margin-top:10px }
+#platforms #platform-save:disabled { background:#eeeef5; color:#686878; border-color:#eeeef5; opacity:1 }
+#connect-platform code { white-space:pre-wrap }
+#hosted-images details { color:var(--muted) }
+#hosted-images li { margin-bottom:8px }
+@media (max-width:480px) {
+  .delivery-tabs { padding:0 16px; gap:14px }
+  .delivery-tabs button { font-size:13px }
+  #platforms select,#platforms .field input { font-size:16px }
 }

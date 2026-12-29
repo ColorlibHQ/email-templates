@@ -17,7 +17,7 @@
     download('cloudflare-' + project.id + '.zip', EmailZip.create(files));
   }
 
-  function open({ pack, project, subject, issues, imageCount, onImport }) {
+  function open({ pack, project, subject, issues, imageCount, onImport, onImages }) {
     const kit = project.id === 'account';
     const allowed = transactional(project.id);
     const dialog = document.createElement('dialog');
@@ -28,7 +28,11 @@
         <h2 id="delivery-title">Send &amp; export</h2>
         <button class="icon" id="dismiss" aria-label="Close">${icon('close')}</button>
       </div>
-      <div class="delivery-body">
+      <div class="delivery-tabs">
+        <button id="export-tab" aria-controls="exports" aria-pressed="true">Test &amp; download</button>
+        <button id="platform-tab" aria-controls="platforms" aria-pressed="false">Plunk &amp; listmonk</button>
+      </div>
+      <div class="delivery-body" id="exports">
         <section>
           <h3>${icon('send')} Send a test</h3>
           <p id="test-subject">${escape(subject || 'Missing subject')}</p>
@@ -66,8 +70,9 @@
             <input id="draft-file" type="file" accept=".json,application/json" hidden>
           </div>
         </section>
-        <p role="alert" id="delivery-error"></p>
-      </div>`;
+      </div>
+      <div class="delivery-body" id="platforms" hidden></div>
+      <p role="alert" id="delivery-error"></p>`;
     document.getElementById('bench').append(dialog);
     const $ = id => dialog.querySelector('#' + id);
     const send = $('send-test'), result = $('test-result');
@@ -166,6 +171,19 @@
         error(new Error('Choose a compatible Workbench draft (.workbench.json) up to 16 MiB.'));
       }
     };
+    function switchView(showPlatforms) {
+      $('exports').hidden = showPlatforms;
+      $('platforms').hidden = !showPlatforms;
+      $('export-tab').setAttribute('aria-pressed', !showPlatforms);
+      $('platform-tab').setAttribute('aria-pressed', showPlatforms);
+      $('delivery-error').textContent = '';
+    }
+    $('export-tab').onclick = () => switchView(false);
+    $('platform-tab').onclick = () => switchView(true);
+    EmailPlatforms.mount($('platforms'), {
+      local, project, subject, imageCount, issues, saveDraft: $('save-draft').onclick, openDraft: $('open-draft').onclick,
+      onImages(images) { dialog.close(); onImages(images); },
+    });
     $('dismiss').onclick = () => dialog.close();
     dialog.onclose = () => dialog.remove();
     dialog.showModal();

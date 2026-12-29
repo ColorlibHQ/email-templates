@@ -42,6 +42,7 @@ Select a thumbnail for a live preview, then choose **Customize** or **Download Z
 - [Quick Start](#quick-start)
 - [Email Workbench](#email-workbench)
 - [Send a test email](#send-a-test-email)
+- [Plunk and listmonk](#plunk-and-listmonk)
 - [Export a Cloudflare Worker](#export-a-cloudflare-worker)
 - [Development](#development)
 - [How to Use](#how-to-use)
@@ -96,11 +97,11 @@ The gallery and editor run directly from disk. No installation, account, API key
 5. Review **Checks** for unfinished links, sample copy, local images and large emails. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
 6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
 
-Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. Use **Send & export** to save an editable draft, [test an email locally](#send-a-test-email) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. Use **Send & export** to save an editable draft, [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
-**Email Workbench** in the top navigation opens three matching messages for account confirmation, magic links and password reset. Choose Supabase Auth, Postmark or Cloudflare Workers, apply a shared theme and edit the messages. Supabase and Postmark kits include HTML, MJML, plain text, subject lines, settings, the license and setup instructions. You install the templates with your provider. The browser never asks for provider credentials or publishes changes.
+**Email Workbench** in the top navigation opens three matching messages for account confirmation, magic links and password reset. Choose Supabase Auth, Postmark or Cloudflare Workers, apply a shared theme and edit the messages. Supabase and Postmark kits include HTML, MJML, plain text, subject lines, settings, the license and setup instructions. You install the templates with your provider. Provider credentials stay on the local server. Workbench creates new resources only when you ask.
 
 For [Supabase Auth](https://supabase.com/docs/guides/auth/auth-email-templates), check [built-in email service restrictions](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) before using custom templates. With [Postmark](https://postmarkapp.com/developer/api/templates-api), validate the sample model in staging and supply the real action URL from your app.
 
@@ -123,7 +124,7 @@ If you already installed development dependencies with `npm ci`, just run `npm r
 
 #### Configure SMTP or Cloudflare
 
-Copy [workbench.env.example](workbench.env.example) **outside the repository**. Fill in one group and leave the other blank. Use plain email addresses without display names. Quote values containing `#`. You can also supply these variables in the server environment. Restart after changes.
+Copy [workbench.env.example](workbench.env.example) **outside the repository**. Fill in the groups you want to use. Use plain email addresses without display names. Quote values containing `#`. You can also supply these variables in the server environment. Restart after changes.
 
 ```sh
 npm run workbench -- /path/to/private.env
@@ -133,7 +134,40 @@ npm run workbench -- /path/to/private.env
 - **Cloudflare** uses `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_FROM` and `CLOUDFLARE_TO`. [Enable Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) on your Cloudflare DNS domain. Scope the token to Email Sending Edit on that account. Set the sender on your onboarded domain and [verify the destination inbox](https://developers.cloudflare.com/email-service/platform/pricing/) for Workers Free. Other destinations require Workers Paid. Use Cloudflare for transactional content only.
 - **Mailpit** always uses loopback SMTP on port 1025. Optional `MAILPIT_FROM` and `MAILPIT_TO` change the sample addresses.
 
-The companion binds to `127.0.0.1`. Keep it private. The static gallery, `npm run dev` and saved drafts never need provider credentials. The companion renders from the local templates and sends only to its configured test address. Each test has a `[Test]` prefix. Account actions and unset primary transactional buttons use a non-working `example.invalid` URL. Your other links and remote images remain active. Use sample data and review **Checks** before sending. Local images travel as inline attachments. Some clients block these, particularly in backgrounds.
+The companion binds to `127.0.0.1`. Keep it private. The static gallery, `npm run dev` and saved drafts never need provider credentials. For test sends, the companion renders from the local templates and sends only to its configured test address. Each test has a `[Test]` prefix. Account actions and unset primary transactional buttons use a non-working `example.invalid` URL. Your other links and remote images remain active. Use sample data and review **Checks** before sending. Local images travel as inline attachments. Some clients block these, particularly in backgrounds.
+
+### Plunk and listmonk
+
+Choose **Send & export → Plunk & listmonk** to upload images, create a reusable template or save a campaign draft. Each save creates a new item. Workbench never schedules or sends a campaign. The integrations are free, MIT-licensed and support self-hosted instances. Your provider or hosting service may charge for storage or delivery.
+
+#### Connect a provider
+
+1. Copy [workbench.env.example](workbench.env.example) **outside this repository** and fill in the settings for one or both providers. Keep API secrets on your computer.
+   - **Plunk**. Set `PLUNK_API_KEY` to a [secret project key](https://docs.useplunk.com/api-keys) (`sk_…`) and `PLUNK_FROM` to a verified sender address. Use `templates:write` for templates, `campaigns:write` for drafts and `segments:read` for the audience picker. Image upload requires either write permission. Keep the key private as the campaign permission also allows sending through Plunk. For self-hosting, set `PLUNK_URL` to your API root without `/v1`. The default is `https://next-api.useplunk.com`.
+   - **listmonk**. Set `LISTMONK_URL` to the instance root without `/api`, plus `LISTMONK_USER` and `LISTMONK_TOKEN` for a dedicated [API user](https://listmonk.app/docs/roles-and-permissions/). Grant `media:manage` for uploads and `templates:get` and `templates:manage` for templates. Drafts also need `campaigns:manage` and read and manage access to the intended lists. Leave sending permissions off.
+2. Run these commands from the project directory with Node.js 20.19 or later. Skip the install if you already ran `npm ci`.
+
+```sh
+npm ci --omit=dev
+npm run workbench -- /path/to/private.env
+```
+
+3. Open [a design in the local Workbench](http://127.0.0.1:4179/#edit/26). If you started on GitHub Pages, choose **Save draft** there, then **Open draft** locally. Restart the server and refresh the page after changing credentials.
+
+#### Save your work
+
+- **Upload images only** uploads the local images in visible sections, including background images. Uploads are public. Existing remote URLs stay unchanged. Choose **Use hosted images in this draft** to replace local references in the editor. Undo restores those references and leaves the uploads on the provider.
+- **Save a new template** includes image uploads automatically. For the account kit, only the selected message is saved. The kit and designs 10, 11, 21, 22 and 23 create transactional templates. All other designs create marketing templates.
+- **Save a campaign draft** is available for marketing designs. Choose a Plunk segment, explicitly select all contacts, or choose an active listmonk mailing list. Review the saved draft, audience, images, links and unsubscribe footer in the provider before sending.
+
+Use HTTPS for provider URLs and permanent, publicly accessible media URLs without query strings. HTTP on loopback is supported for local testing only. Workbench remembers up to 256 uploaded images per provider until the server restarts. If a save fails, check the provider before retrying. Images or a draft may already exist.
+
+#### Template behavior
+
+Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk](https://listmonk.app/docs/templating/) unsubscribe tags to marketing emails. It uses a placeholder unsubscribe link when available and adds a footer otherwise. Enter ordinary text and links in the editor. Raw template directives are rejected.
+
+- [Plunk campaigns](https://docs.useplunk.com/api-reference/campaigns/createCampaign) use the design's own unsubscribe footer. [listmonk templates](https://listmonk.app/docs/apis/templates/) for marketing have a content slot below the design. Set the subject when using one in a campaign. For complete [listmonk drafts](https://listmonk.app/docs/apis/campaigns/), Workbench saves the subject, HTML and plain text and reuses or creates a minimal wrapper named **Workbench HTML**.
+- Account actions and unset primary transactional buttons use `action_url`. Pass the URL from your backend when sending. Workbench inserts `{{action_url | escape}}` for Plunk and `{{ .Tx.Data.action_url }}` for listmonk. For one-time links, disable click tracking and use [non-persistent Plunk data](https://docs.useplunk.com/api-reference/public-api/sendEmail) such as `{ "data": { "action_url": { "value": "https://example.com/confirm", "persistent": false } } }`.
 
 ### Export a Cloudflare Worker
 
@@ -156,7 +190,7 @@ npm ci
 npm run build            # compile HTML and refresh the browser packs
 npm test                 # verify outputs, edits, ZIPs and provider tags
 npm run test:browser     # exercise the static UI in local Chrome
-npm run workbench        # private local gallery with test sending
+npm run workbench        # local gallery with test sending and provider exports
 npm run dev              # gallery with live reload at http://localhost:3000/
 npm run screenshots      # regenerate 600 × 800 preview crops
 npm run downloads        # build the individual archives in downloads/
