@@ -1,0 +1,186 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { compile } from '../scripts/build.mjs';
+import '../gallery/catalog.js';
+import '../gallery/core.js';
+import '../gallery/kit.js';
+import '../gallery/zip.js';
+import '../gallery/packs/common.js';
+import '../gallery/packs/account.js';
+
+const { EmailCatalog, EmailCore, EmailPacks, EmailZip, AccountKit } = globalThis;
+const { common, account } = EmailPacks;
+const path = name => fileURLToPath(new URL('../' + name, import.meta.url));
+const read = name => readFileSync(path(name), 'utf8');
+
+test('catalog covers the source templates and shared files are current', () => {
+  const sources = readdirSync(path('src')).filter(name => /^\d+\.mjml$/.test(name));
+  assert.deepEqual(EmailCatalog.map(row => row.id + '.mjml').sort(), sources.sort());
+  assert.equal(common.partial, read('src/partials/base.mjml'));
+  assert.equal(common.license, read('LICENSE-MIT'));
+  assert.equal(account.mjml, read('src/kits/account.mjml'));
+});
+
+// Inspect the actual downloaded bytes. zip.test.mjs separately verifies CRCs,
+// central directory offsets, filename handling and invalid inputs.
+async function checkArchive(files) {
+  const bytes = Buffer.from(await EmailZip.create(files).arrayBuffer());
+  const end = bytes.length - 22;
+  const count = bytes.readUInt16LE(end + 10);
+  assert.equal(count, Object.keys(files).length);
+  let cursor = bytes.readUInt32LE(end + 16);
+  const seen = new Set();
+  for (let i = 0; i < count; i++) {
+    const length = bytes.readUInt16LE(cursor + 28);
+    const name = bytes.toString('utf8', cursor + 46, cursor + 46 + length);
+    const local = bytes.readUInt32LE(cursor + 42);
+    const start = local + 30 + bytes.readUInt16LE(local + 26) + bytes.readUInt16LE(local + 28);
+    const data = bytes.subarray(start, start + bytes.readUInt32LE(cursor + 20));
+    assert.ok(data.equals(Buffer.from(files[name])), 'Incorrect contents for ' + name);
+    seen.add(name);
+    cursor += 46 + length + bytes.readUInt16LE(cursor + 30) + bytes.readUInt16LE(cursor + 32);
+  }
+  assert.deepEqual(seen, new Set(Object.keys(files)));
+}
+
+function checkAssets(files) {
+  const included = new Set(Object.keys(files).filter(name => name.startsWith('images/')));
+  for (const name of ['index.html', 'template.mjml']) {
+    const references = files[name].match(/\bimages\/[\w.-]+/g) || [];
+    assert.deepEqual(included, new Set(references), name + ' should reference exactly the bundled images');
+  }
+  return included;
+}
+
+for (const { id, name } of EmailCatalog) {
+  await import('../gallery/packs/' + id + '.js');
+  const pack = EmailPacks[id];
+  const source = path('src/' + id + '.mjml');
+  const exportFiles = state => EmailCore.files(pack, state, common);
+
+  test(name + ' — unedited ZIP preserves HTML, source, partials and original assets', async () => {
+    const files = exportFiles(EmailCore.draft(pack));
+    assert.equal(files['index.html'], read(id + '/index.html'));
+    assert.equal(files['template.mjml'], readFileSync(source, 'utf8'));
+    assert.equal(files['partials/base.mjml'], common.partial);
+    assert.equal(files['LICENSE-MIT'], common.license);
+    assert.ok(files['subject.txt'].trim() && files['message.txt'].trim());
+    for (const image of checkAssets(files)) {
+      assert.ok(readFileSync(path(id + '/' + image)).equals(files[image]), image);
+    }
+    await checkArchive(files);
+  });
+
+  test(name + ' — edited HTML matches a fresh compile and escapes user input', async () => {
+    const state = EmailCore.draft(pack);
+    state.brand = 'Maple & Co';
+    state.accent = '#e2c942';
+    const edits = {
+      title: 'Update & news', preview: 'Read <first>', copy: 'Use <b> & "quotes"',
+      button: 'View offer', alt: 'Photo "1"', link: 'https://example.org/a?x=1&y=2',
+      image: 'https://example.org/new.jpg',
+    };
+    pack.fields.forEach((field, i) => {
+      if (!field.branded || field.type !== 'copy') state.values[i] = edits[field.type];
+    });
+    const files = exportFiles(state);
+    const html = files['index.html'];
+    assert.equal(html, await compile(files['template.mjml'], source));
+    assert.ok(html.includes('Maple &amp; Co') && html.includes(state.accent));
+    assert.ok(html.includes('Use &lt;b&gt; &amp; &quot;quotes&quot;'));
+    assert.ok(html.includes('href="https://example.org/a?x=1&amp;y=2"'));
+    if (pack.fields.some(f => f.type === 'button')) assert.ok(html.includes(edits.button));
+    if (pack.fields.some(f => f.type === 'alt')) assert.ok(html.includes('alt="Photo &quot;1&quot;"'));
+    if (pack.fields.some(f => f.type === 'image')) assert.ok(html.includes(edits.image));
+    assert.equal(checkAssets(files).size, 0);
+    assert.equal(files['subject.txt'], edits.title + '\n' + edits.preview);
+    assert.ok(files['message.txt'].includes(edits.copy) && files['message.txt'].includes(edits.link));
+  });
+
+  test(name + ' — moving and hiding sections updates all outputs together', async () => {
+    const state = EmailCore.draft(pack);
+    const markers = new Map();
+    pack.fields.forEach(({ type, section }, i) => {
+      if (type !== 'copy' || markers.has(section)) return;
+      markers.set(section, 'SECTION-' + section + '-TEST');
+      state.values[i] = markers.get(section);
+    });
+    state.order.reverse();
+    const [, hidden] = markers.keys();
+    state.hidden = [hidden];
+    const files = exportFiles(state);
+    const visible = state.order.filter(n => markers.has(n) && !state.hidden.includes(n));
+    for (const file of ['index.html', 'template.mjml', 'message.txt']) {
+      assert.deepEqual(files[file].match(/SECTION-\d+-TEST/g), visible.map(n => markers.get(n)));
+    }
+    checkAssets(files);
+    // MJML can reorder or drop unused column CSS in the head after a move.
+    const rebuilt = await compile(files['template.mjml'], source);
+    const body = html => html.slice(html.indexOf('<body'));
+    assert.equal(body(files['index.html']), body(rebuilt));
+  });
+}
+
+test('rejects invalid colors and keeps unsafe URLs out of markup', () => {
+  const pack = EmailPacks[1];
+  const state = EmailCore.draft(pack);
+  state.values[pack.fields.findIndex(f => f.type === 'link')] = 'javascript:alert(1)';
+  state.values[pack.fields.findIndex(f => f.type === 'image')] = 'https://example.org/" onerror="bad';
+  const { html, mjml } = EmailCore.render(pack, state);
+  for (const markup of [html, mjml]) assert.doesNotMatch(markup, /javascript:|onerror=/i);
+  state.accent = 'not-a-color';
+  assert.throws(() => EmailCore.render(pack, state));
+});
+
+test('replacing a local image includes the uploaded bytes in the ZIP', async () => {
+  const pack = EmailPacks[1];
+  const state = EmailCore.draft(pack);
+  const index = pack.fields.findIndex(field => field.type === 'image');
+  const upload = { path: 'images/replacement.png', data: 'AAEC/w==' };
+  state.uploads[index] = upload;
+  const files = EmailCore.files(pack, state, common);
+  assert.ok(checkAssets(files).has(upload.path));
+  assert.deepEqual(files[upload.path], Uint8Array.of(0, 1, 2, 255));
+  await checkArchive(files);
+});
+
+for (const [destination, tag] of [['supabase', '{{ .ConfirmationURL }}'], ['postmark', '{{action_url}}']]) {
+  test(destination + ' — account kit exports three rebuildable messages and provider tags', async () => {
+    const settings = { destination, brand: 'A & B', accent: '#fefefe', headings: 'serif' };
+    const messages = AccountKit.defaults.map(m => ({ ...m, note: 'Private <link> for [brand]' }));
+    const files = AccountKit.files(messages, settings, account);
+    const subjects = JSON.parse(files['subjects.json']);
+    assert.deepEqual(Object.keys(subjects).sort(), ['confirmation', 'magic-link', 'recovery']);
+    assert.deepEqual(JSON.parse(files['settings.json']).messages, messages);
+    for (const { key } of messages) {
+      const html = files[key + '.html'];
+      assert.equal(html, await compile(files[key + '.mjml'], path('src/kits/account.mjml')));
+      assert.ok(html.includes('href="' + tag + '"') && files[key + '.txt'].includes(tag));
+      assert.ok(html.includes('Private &lt;link&gt; for A &amp; B'));
+      assert.ok(html.includes('Georgia') && html.includes(settings.accent));
+      assert.ok(subjects[key].includes(settings.brand));
+    }
+    if (destination === 'postmark') assert.ok(JSON.parse(files['sample-model.json']).action_url);
+    await checkArchive(files);
+  });
+}
+
+test('brand changes preserve ordinary words in headlines and buttons', () => {
+  for (const [id, original] of [[6, 'Start Shopping'], [7, 'Tips For Winter Season'], [9, 'Amazing Photography'], [14, 'Business Strategy']]) {
+    const pack = EmailPacks[id], state = EmailCore.draft(pack);
+    state.brand = 'Maple';
+    const { subject, text } = EmailCore.render(pack, state);
+    assert.ok(subject.startsWith('Maple'));
+    assert.ok(text.includes(original), 'Keep ' + original);
+  }
+});
+
+test('preserves local URLs only for known uploads and filters invalid plain-text links', () => {
+  const pack = EmailPacks[1], state = EmailCore.draft(pack);
+  state.values[2] = 'javascript:alert(1)';
+  assert.doesNotMatch(EmailCore.render(pack, state).text, /javascript:/);
+  state.uploads[4] = { path: '../other.jpg', data: 'AAEC' };
+  assert.throws(() => EmailCore.render(pack, state), /Invalid upload/);
+});

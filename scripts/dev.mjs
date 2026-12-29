@@ -19,10 +19,9 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, extname, resolve, sep, basename } from 'node:path';
+import { dirname, join, extname, relative, resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import chokidar from 'chokidar';
-import { buildAll, buildOne } from './build.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT) || 3000;
@@ -35,6 +34,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.zip': 'application/zip',
   '.txt': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
@@ -128,15 +128,6 @@ function openBrowser(url) {
     .unref();
 }
 
-await buildAll();
-
-server.listen(PORT, () => {
-  const url = `http://localhost:${PORT}/`;
-  console.log(`\n  Gallery:  ${url}`);
-  console.log(`  Watching: src/**/*.mjml\n`);
-  if (OPEN) openBrowser(url);
-});
-
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.error(`  Port ${PORT} is in use. Try: PORT=3001 npm run dev`);
@@ -145,34 +136,70 @@ server.on('error', (err) => {
   throw err;
 });
 
-// Editors and filesystems often emit several events for a single save, so
-// coalesce them per target before spending a rebuild on it.
-const pending = new Map();
-function debounce(key, fn, ms = 60) {
-  clearTimeout(pending.get(key));
-  pending.set(key, setTimeout(() => {
-    pending.delete(key);
-    fn();
-  }, ms));
-}
-
-// Rebuild on source changes; reload on built output and image changes.
-chokidar
-  .watch(join(repoRoot, 'src'), { ignoreInitial: true })
-  .on('all', (event, path) => {
-    if (!path.endsWith('.mjml')) return;
-    const isPartial = path.includes(`${repoRoot}${sep}src${sep}partials${sep}`);
-    debounce(isPartial ? '*' : path, async () => {
-      console.log(`  [${event}] ${path.replace(repoRoot + sep, '')}`);
-      if (isPartial) await buildAll();
-      else await buildOne(basename(path));
-      reloadBrowsers();
+// A fresh process picks up catalog and renderer edits on every build, even
+// after a syntax error. A failed build leaves the watcher running for the fix.
+function rebuild(files) {
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--build', ...files], {
+    stdio: 'inherit',
+  });
+  return new Promise(resolve => {
+    child.on('error', err => console.error(err.message));
+    child.on('close', code => {
+      if (code !== 0) console.error('  Build failed. Waiting for changes.');
+      resolve(code === 0);
     });
   });
+}
 
-chokidar
-  .watch(join(repoRoot, '*', 'images'), { ignoreInitial: true })
-  .on('all', () => debounce('images', reloadBrowsers));
+// Chokidar 5 watches directories, not glob patterns. Include new template
+// directories but skip generated HTML and packs so builds cannot trigger loops.
+function ignored(path) {
+  const [top, child] = relative(repoRoot, path).split(sep);
+  if (!top || top === 'index.html' || top === 'src') return false;
+  if (top === 'gallery') return child === 'packs';
+  return !/^\d+$/.test(top) || Boolean(child && child !== 'images');
+}
+
+const pending = new Set();
+let timer;
+let queue = Promise.resolve();
+function changed(event, path) {
+  if (event === 'addDir' || event === 'unlinkDir') return;
+  const file = relative(repoRoot, path).split(sep).join('/');
+  const id = file.match(/^src\/(\d+)\.mjml$/)?.[1] || file.match(/^(\d+)\/images\//)?.[1];
+  if (id) pending.add(id + '.mjml');
+  else if (/^src\/(partials|kits)\/.*\.mjml$/.test(file) || /^gallery\/(catalog|core)\.js$/.test(file)) {
+    pending.add('*');
+  } else if (file !== 'index.html' && !/^gallery\/.*\.(js|css|svg)$/.test(file)) return;
+
+  console.log(`  [${event}] ${file}`);
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const files = [...pending];
+    pending.clear();
+    queue = queue.then(async () => {
+      if (!files.length || await rebuild(files)) reloadBrowsers();
+    });
+  }, 80);
+}
+
+if (process.argv[2] === '--build') {
+  const { buildAll, buildOne } = await import('./build.mjs');
+  const files = process.argv.slice(3);
+  if (files.includes('*')) await buildAll();
+  else for (const file of files) await buildOne(file);
+} else {
+  await rebuild(['*']);
+  chokidar.watch(repoRoot, { ignoreInitial: true, ignored })
+    .on('all', changed)
+    .on('error', err => console.error('  Watch error:', err.message));
+  server.listen(PORT, 'localhost', () => {
+    const url = `http://localhost:${PORT}/`;
+    console.log(`\n  Gallery:  ${url}`);
+    console.log('  Watching: src, gallery, index.html and template images\n');
+    if (OPEN) openBrowser(url);
+  });
+}
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {

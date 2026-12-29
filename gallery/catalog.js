@@ -1,0 +1,115 @@
+// The gallery name can differ from the brand printed in the email.
+globalThis.EmailCatalog = [
+  {
+    id: 1, name: 'RestoBar', category: 'Marketing', purpose: 'Restaurant promotion',
+    tags: ['menu', 'food', 'dining', 'cafe', 'orange'], accent: '#f3a333', brand: 'RestoBar',
+  },
+  {
+    id: 2, name: 'Corporate', category: 'Marketing', purpose: 'Web design services',
+    tags: ['agency', 'business', 'portfolio', 'website', 'blue'], accent: '#0d0cb5', brand: 'Corporate',
+  },
+  {
+    id: 3, name: 'Agency', category: 'Marketing', purpose: 'Project portfolio',
+    tags: ['creative', 'studio', 'web design', 'showcase', 'blue'], accent: '#2f89fc', brand: 'Agency', genericBrand: true,
+  },
+  {
+    id: 4, name: 'Stories', category: 'Newsletters', purpose: 'Latest blog posts',
+    tags: ['articles', 'digest', 'editorial', 'roundup', 'blue'], accent: '#448ef6', brand: 'Stories',
+  },
+  {
+    id: 5, name: 'Travel', category: 'Marketing', purpose: 'Destination offers',
+    tags: ['agency', 'vacation', 'holiday', 'tourism', 'red'], accent: '#f5564e', brand: 'Travel', genericBrand: true,
+  },
+  {
+    id: 6, name: 'Shopping', category: 'Ecommerce', purpose: 'Fashion collection',
+    tags: ['clothing', 'women', 'retail', 'catalog', 'pink'], accent: '#f85e9f', brand: 'Shopping', genericBrand: true,
+  },
+  {
+    id: 7, name: 'Winter', category: 'Newsletters', purpose: 'Seasonal reading list',
+    tags: ['articles', 'tips', 'blog', 'digest', 'blue'], accent: '#448ef6', brand: 'Winter', genericBrand: true,
+  },
+  {
+    id: 8, name: 'Elise', category: 'Ecommerce', purpose: 'Fashion sale',
+    tags: ['clothing', 'women', 'shopping', 'discount', 'pink'], accent: '#ffc0d0', brand: 'Elise',
+  },
+  {
+    id: 9, name: 'Photography', category: 'Marketing', purpose: 'Photo gallery',
+    tags: ['album', 'portfolio', 'photographer', 'showcase', 'magenta'], accent: '#ea168e', brand: 'Photography', genericBrand: true, copyrightBrand: 'Stories',
+  },
+  {
+    id: 10, name: 'e-Verify', category: 'Transactional', purpose: 'Email verification',
+    tags: ['confirm', 'subscription', 'double opt-in', 'signup', 'teal'], accent: '#30e3ca', brand: 'e-Verify',
+  },
+  {
+    id: 11, name: 'Friend request', category: 'Transactional', purpose: 'Social notification',
+    tags: ['invite', 'profile', 'network', 'connection', 'teal'], accent: '#17bebb', brand: 'e-Verify',
+  },
+  {
+    id: 12, name: 'Shop', category: 'Ecommerce', purpose: 'Abandoned cart reminder',
+    tags: ['basket', 'checkout', 'recovery', 'shopping', 'teal'], accent: '#17bebb', brand: 'Shop',
+  },
+  {
+    id: 13, name: 'Capture', category: 'Newsletters', purpose: 'Weekly photo picks',
+    tags: ['photography', 'collections', 'social', 'follow', 'blue'], accent: '#2f89fc', brand: 'Capture',
+  },
+  {
+    id: 14, name: 'Business', category: 'Marketing', purpose: 'Software pricing plans',
+    tags: ['template builder', 'services', 'SaaS', 'portfolio', 'yellow'], accent: '#f1c638', brand: 'Business', genericBrand: true,
+  },
+  {
+    id: 15, name: 'Clutch', category: 'Marketing', purpose: 'Design studio portfolio',
+    tags: ['agency', 'creative', 'website', 'skills', 'cyan'], accent: '#52c8ff', brand: 'Clutch',
+  },
+  {
+    id: 16, name: 'Fitness', category: 'Marketing', purpose: 'Gym training programs',
+    tags: ['sports', 'workout', 'cardio', 'health', 'red'], accent: '#dd0a35', brand: 'Fitness', genericBrand: true,
+  },
+  {
+    id: 17, name: 'Real Estate', category: 'Marketing', purpose: 'Property listings',
+    tags: ['homes', 'housing', 'realtor', 'for sale', 'orange'], accent: '#feb062', brand: 'Real Estate', genericBrand: true,
+  },
+  {
+    id: 18, name: 'Minimart', category: 'Ecommerce', purpose: 'Exclusive product offers',
+    tags: ['discount', 'sale', 'store', 'retail', 'red'], accent: '#f34949', brand: 'Minimart',
+  },
+  {
+    id: 19, name: 'Ministries', category: 'Newsletters', purpose: 'Church community updates',
+    tags: ['nonprofit', 'charity', 'faith', 'services', 'green'], accent: '#74b49b', brand: 'Church', genericBrand: true,
+  },
+  {
+    id: 20, name: 'Eventos', category: 'Events', purpose: 'Developer conference',
+    tags: ['invitation', 'registration', 'schedule', 'speakers', 'orange'], accent: '#ff8b00', brand: 'Eventos',
+  },
+  {
+    id: 21, name: 'Lume', category: 'Transactional', purpose: 'Welcome and onboarding',
+    tags: ['SaaS', 'signup', 'getting started', 'account', 'blue'], accent: '#0066ff', brand: 'Lume',
+  },
+  {
+    id: 22, name: 'Northbound', category: 'Ecommerce', purpose: 'Order receipt',
+    tags: ['transactional', 'confirmation', 'purchase', 'shipping', 'tracking'], accent: '#0a0a0a', brand: 'Northbound',
+  },
+  {
+    id: 23, name: 'Strata', category: 'Transactional', purpose: 'Password reset',
+    tags: ['security', 'account', 'forgot password', 'recovery', 'login'], accent: '#0a0a0a', brand: 'Strata',
+  },
+  {
+    id: 24, name: 'Brief', category: 'Newsletters', purpose: 'Editorial digest',
+    tags: ['design', 'essay', 'reading list', 'curated links', 'minimal'], accent: '#0a0a0a', brand: 'Brief',
+  },
+  {
+    id: 25, name: 'Loop', category: 'Marketing', purpose: 'Product release notes',
+    tags: ['launch', 'changelog', 'SaaS', 'feature updates', 'violet'], accent: '#7c3aed', brand: 'Loop',
+  },
+  {
+    id: 26, name: 'Signal', category: 'Events', purpose: 'Webinar invitation',
+    tags: ['live', 'online', 'registration', 'speakers', 'blue'], accent: '#3b82f6', brand: 'Signal',
+  },
+  {
+    id: 27, name: 'Verge', category: 'Ecommerce', purpose: 'Customer winback offer',
+    tags: ['re-engagement', 'coupon', 'discount', 'promo code', 'terracotta'], accent: '#c2410c', brand: 'Verge',
+  },
+  {
+    id: 28, name: 'Pulse', category: 'Newsletters', purpose: 'Weekly technology digest',
+    tags: ['dark mode', 'software', 'developer', 'articles', 'cyan'], accent: '#06b6d4', brand: 'Pulse',
+  },
+];

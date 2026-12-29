@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) loosely (the deliverables are static HTML files, not a versioned API).
 
+## Unreleased
+
+- Published the gallery and Email Workbench on GitHub Pages. README thumbnails now open live previews.
+- Added a searchable gallery with category filters, full browser previews and single-template ZIP downloads.
+- Added Email Workbench for local brand, content, image, link and section edits, undo and redo, tab drafts and export checks. Added a shared account access kit for Supabase Auth and Postmark.
+- Added reproducible browser packs, source archive generation, strict compilation and regression tests. Unedited downloads preserve each existing HTML file and MJML source.
+- Updated the dev watcher for shared styles, scripts, catalog entries, kit source and template images.
+
 ## [1.4.0] — 2026-09-08
 
 ### Changed

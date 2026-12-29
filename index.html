@@ -1,74 +1,69 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Colorlib Email Templates — Gallery</title>
-<style>
-  :root { color-scheme: light dark; }
-  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 32px; background: #f5f5f5; color: #222; }
-  h1 { margin: 0 0 8px; font-weight: 700; }
-  .lede { color: #666; margin: 0 0 28px; }
-  .section-h { font-size: 14px; font-weight: 600; color: #666; margin: 0 0 12px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 32px; }
-  .grid:last-of-type { margin-bottom: 0; }
-  .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; transition: transform .15s, box-shadow .15s; }
-  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
-  .card a { display: block; padding: 20px; color: inherit; text-decoration: none; }
-  .num { font-size: 32px; font-weight: 700; color: #999; margin-bottom: 4px; }
-  .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
-  .meta { font-size: 13px; color: #777; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #1a1a1a; color: #e0e0e0; }
-    .card { background: #2a2a2a; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-    .num { color: #666; }
-    .meta { color: #999; }
-    .section-h { color: #999; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free HTML email templates · Colorlib</title>
+  <meta name="description" content="Preview and customize responsive HTML emails. Download editable MJML, HTML, plain text and images for free.">
+  <link rel="icon" href="gallery/mark.svg">
+  <link rel="stylesheet" href="gallery/site.css">
+  <link rel="stylesheet" href="gallery/workbench.css">
+  <script defer src="gallery/catalog.js"></script>
+  <script defer src="gallery/core.js"></script>
+  <script defer src="gallery/zip.js"></script>
+  <script defer src="gallery/kit.js"></script>
+  <script defer src="gallery/packs/common.js"></script>
+  <script defer src="gallery/ui.js"></script>
+  <script defer src="gallery/workbench.js"></script>
+  <script defer src="gallery/site.js"></script>
 </head>
 <body>
-  <h1>Colorlib Email Templates</h1>
-  <p class="lede">28 responsive HTML email templates, built with MJML.</p>
+  <header class="mast">
+    <div class="container">
+      <a class="wordmark" href="#gallery" aria-label="Colorlib email templates"><img src="gallery/mark.svg" width="32" height="32" alt="">colorlib<span>.</span></a>
+      <nav aria-label="Main">
+        <a href="#gallery" id="browse">Templates</a>
+        <a href="#workbench" id="bench-link">Email Workbench</a>
+      </nav>
+      <a class="repo" href="https://github.com/ColorlibHQ/email-templates" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub (new tab)">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2a4.5 4.5 0 0 1 1.2 3.2c0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.2.8 2.3v3.1c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .7Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+  <main class="container library" id="library">
+    <div class="hero">
+      <div>
+        <h1>Free email templates<span>.</span></h1>
+        <p>Responsive HTML and MJML. Edit in your browser or download the source.</p>
+      </div>
+      <label class="search"><span data-icon="search"></span><input type="search" autocomplete="off" id="search" placeholder="Search templates…" aria-label="Search templates"><kbd>/</kbd></label>
+    </div>
+    <div class="tools">
+      <div class="filters" role="group" aria-label="Template category" id="categories"></div>
+      <label class="sort"><span data-icon="sort"></span><select id="sort" aria-label="Sort templates"><option value="featured">Featured</option><option value="new">Newest</option><option value="id">Template ID</option><option value="name">Name A–Z</option></select><span data-icon="down"></span></label>
+    </div>
+    <p class="sr" id="found" role="status"></p>
+    <div class="cards" id="cards"></div>
+    <div id="empty" hidden><h2>No matching templates</h2><p>Try a different search or category.</p><button class="primary" id="clear">Show all templates</button></div>
+    <aside class="callout"><div><h2>One brand, three account emails</h2><p>Make a matching confirmation, magic link and password reset for Supabase Auth or Postmark.</p></div><a class="primary" href="#workbench">Open Email Workbench <span data-icon="arrow"></span></a></aside>
+    <footer><span>Made by Colorlib · <a href="LICENSE-MIT">MIT license</a></span><a href="https://github.com/ColorlibHQ/email-templates/blob/master/README.md">Documentation &amp; contributions ↗</a></footer>
+    <noscript>Enable JavaScript for the editor and ZIP downloads. You can also <a href="https://github.com/ColorlibHQ/email-templates">browse the source on GitHub</a>.</noscript>
+  </main>
 
-  <h2 class="section-h">Colorlib classic · 1–20</h2>
-  <div class="grid">
-    <div class="card"><a href="1/index.html"><div class="num">01</div><div class="title">RestoBar</div><div class="meta">Restaurant · orange</div></a></div>
-    <div class="card"><a href="2/index.html"><div class="num">02</div><div class="title">Corporate</div><div class="meta">Agency · blue</div></a></div>
-    <div class="card"><a href="3/index.html"><div class="num">03</div><div class="title">Agency</div><div class="meta">Portfolio · blue</div></a></div>
-    <div class="card"><a href="4/index.html"><div class="num">04</div><div class="title">Stories</div><div class="meta">Blog · blue</div></a></div>
-    <div class="card"><a href="5/index.html"><div class="num">05</div><div class="title">Travel</div><div class="meta">Travel agency · red</div></a></div>
-    <div class="card"><a href="6/index.html"><div class="num">06</div><div class="title">Shopping</div><div class="meta">Women's fashion · pink</div></a></div>
-    <div class="card"><a href="7/index.html"><div class="num">07</div><div class="title">Winter</div><div class="meta">Newsletter · blue</div></a></div>
-    <div class="card"><a href="8/index.html"><div class="num">08</div><div class="title">Elise</div><div class="meta">Fashion sale · pink</div></a></div>
-    <div class="card"><a href="9/index.html"><div class="num">09</div><div class="title">Photography</div><div class="meta">Gallery · magenta</div></a></div>
-    <div class="card"><a href="10/index.html"><div class="num">10</div><div class="title">e-Verify</div><div class="meta">Email verification · teal</div></a></div>
-    <div class="card"><a href="11/index.html"><div class="num">11</div><div class="title">Friend request</div><div class="meta">Social notification · teal</div></a></div>
-    <div class="card"><a href="12/index.html"><div class="num">12</div><div class="title">Shop</div><div class="meta">Cart reminder · teal</div></a></div>
-    <div class="card"><a href="13/index.html"><div class="num">13</div><div class="title">Capture</div><div class="meta">Photo follow · blue</div></a></div>
-    <div class="card"><a href="14/index.html"><div class="num">14</div><div class="title">Business</div><div class="meta">Template builder · yellow</div></a></div>
-    <div class="card"><a href="15/index.html"><div class="num">15</div><div class="title">Clutch</div><div class="meta">Portfolio · cyan</div></a></div>
-    <div class="card"><a href="16/index.html"><div class="num">16</div><div class="title">Fitness</div><div class="meta">Gym · red</div></a></div>
-    <div class="card"><a href="17/index.html"><div class="num">17</div><div class="title">Real Estate</div><div class="meta">Property · orange</div></a></div>
-    <div class="card"><a href="18/index.html"><div class="num">18</div><div class="title">Minimart</div><div class="meta">Exclusive offers · red</div></a></div>
-    <div class="card"><a href="19/index.html"><div class="num">19</div><div class="title">Ministries</div><div class="meta">Church · green</div></a></div>
-    <div class="card"><a href="20/index.html"><div class="num">20</div><div class="title">Eventos</div><div class="meta">Dev conference · orange</div></a></div>
-  </div>
-
-  <h2 class="section-h">Modern minimal · 21–24</h2>
-  <div class="grid">
-    <div class="card"><a href="21/index.html"><div class="num">21</div><div class="title">Lume</div><div class="meta">SaaS welcome / onboarding</div></a></div>
-    <div class="card"><a href="22/index.html"><div class="num">22</div><div class="title">Northbound</div><div class="meta">Order receipt</div></a></div>
-    <div class="card"><a href="23/index.html"><div class="num">23</div><div class="title">Strata</div><div class="meta">Password reset / security</div></a></div>
-    <div class="card"><a href="24/index.html"><div class="num">24</div><div class="title">Brief</div><div class="meta">Editorial newsletter</div></a></div>
-  </div>
-
-  <h2 class="section-h">Designed minimal · 25–28</h2>
-  <div class="grid">
-    <div class="card"><a href="25/index.html"><div class="num">25</div><div class="title">Loop</div><div class="meta">Product launch · violet</div></a></div>
-    <div class="card"><a href="26/index.html"><div class="num">26</div><div class="title">Signal</div><div class="meta">Webinar invite · blue</div></a></div>
-    <div class="card"><a href="27/index.html"><div class="num">27</div><div class="title">Verge</div><div class="meta">Winback · terracotta</div></a></div>
-    <div class="card"><a href="28/index.html"><div class="num">28</div><div class="title">Pulse</div><div class="meta">Dark-mode newsletter · cyan</div></a></div>
-  </div>
+  <dialog id="preview" aria-labelledby="preview-title">
+    <div class="preview-header">
+      <h2 id="preview-title"></h2>
+      <div class="segments" aria-label="Preview width">
+        <button data-width="desktop" aria-label="Desktop preview" aria-pressed="true"><span data-icon="desktop"></span></button>
+        <button data-width="mobile" aria-label="Mobile preview" aria-pressed="false"><span data-icon="mobile"></span></button>
+      </div>
+      <button class="icon" id="close" aria-label="Close preview"><span data-icon="close"></span></button>
+    </div>
+    <div class="preview-stage"><iframe sandbox="allow-same-origin" referrerpolicy="no-referrer" title="Template preview"></iframe></div>
+    <div class="preview-bottom"><span class="hint">Browser preview · Sample links disabled</span><button id="preview-zip"><span data-icon="download"></span>Download ZIP</button><a id="customize" class="primary">Customize <span data-icon="arrow"></span></a></div>
+  </dialog>
+  <main hidden id="bench" aria-label="Email Workbench"></main>
+  <div id="notice" role="status"></div>
 </body>
 </html>

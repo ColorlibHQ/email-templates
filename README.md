@@ -1,40 +1,38 @@
 # Free Email Templates by Colorlib
 
-Free, responsive HTML email templates for Mailchimp and every other email service.
+Browse **28 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
 
-**28 templates**, all written in **[MJML](https://mjml.io)** and compiled to bulletproof,
-table-based HTML — so they render reliably in Outlook (Windows) as well as modern web and
-mobile clients. Use the pre-built `N/index.html` files as they are, or
-[build from source](#development) to customize.
+**[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#workbench)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
+
+Preview, edit and export in your browser without an account or installation. To work offline, download the project, extract it and open the root `index.html`.
 
 For more email templates like these, [see the full Colorlib list](https://colorlib.com/wp/responsive-html-email-templates/).
 
 ## Templates
 
-Click any preview to open that template. Each thumbnail shows the top of the email at its
-native 600px width — the templates themselves are much longer.
+Select a thumbnail for a live preview, then choose **Customize** or **Download ZIP**.
 
 ### Colorlib classic · 1–20
 
 |   |   |   |   |
 |:--:|:--:|:--:|:--:|
-| [<img src="screenshots/01.jpg" width="200" alt="RestoBar email template">](1/index.html)<br>**01 · RestoBar**<br><sub>Restaurant · orange</sub> | [<img src="screenshots/02.jpg" width="200" alt="Corporate email template">](2/index.html)<br>**02 · Corporate**<br><sub>Agency · blue</sub> | [<img src="screenshots/03.jpg" width="200" alt="Agency email template">](3/index.html)<br>**03 · Agency**<br><sub>Portfolio · blue</sub> | [<img src="screenshots/04.jpg" width="200" alt="Stories email template">](4/index.html)<br>**04 · Stories**<br><sub>Blog · blue</sub> |
-| [<img src="screenshots/05.jpg" width="200" alt="Travel email template">](5/index.html)<br>**05 · Travel**<br><sub>Travel agency · red</sub> | [<img src="screenshots/06.jpg" width="200" alt="Shopping email template">](6/index.html)<br>**06 · Shopping**<br><sub>Women's fashion · pink</sub> | [<img src="screenshots/07.jpg" width="200" alt="Winter email template">](7/index.html)<br>**07 · Winter**<br><sub>Newsletter · blue</sub> | [<img src="screenshots/08.jpg" width="200" alt="Elise email template">](8/index.html)<br>**08 · Elise**<br><sub>Fashion sale · pink</sub> |
-| [<img src="screenshots/09.jpg" width="200" alt="Photography email template">](9/index.html)<br>**09 · Photography**<br><sub>Gallery · magenta</sub> | [<img src="screenshots/10.jpg" width="200" alt="e-Verify email template">](10/index.html)<br>**10 · e-Verify**<br><sub>Email verification · teal</sub> | [<img src="screenshots/11.jpg" width="200" alt="Friend request email template">](11/index.html)<br>**11 · Friend request**<br><sub>Social notification · teal</sub> | [<img src="screenshots/12.jpg" width="200" alt="Shop email template">](12/index.html)<br>**12 · Shop**<br><sub>Cart reminder · teal</sub> |
-| [<img src="screenshots/13.jpg" width="200" alt="Capture email template">](13/index.html)<br>**13 · Capture**<br><sub>Photo follow · blue</sub> | [<img src="screenshots/14.jpg" width="200" alt="Business email template">](14/index.html)<br>**14 · Business**<br><sub>Template builder · yellow</sub> | [<img src="screenshots/15.jpg" width="200" alt="Clutch email template">](15/index.html)<br>**15 · Clutch**<br><sub>Portfolio · cyan</sub> | [<img src="screenshots/16.jpg" width="200" alt="Fitness email template">](16/index.html)<br>**16 · Fitness**<br><sub>Gym · red</sub> |
-| [<img src="screenshots/17.jpg" width="200" alt="Real Estate email template">](17/index.html)<br>**17 · Real Estate**<br><sub>Property · orange</sub> | [<img src="screenshots/18.jpg" width="200" alt="Minimart email template">](18/index.html)<br>**18 · Minimart**<br><sub>Exclusive offers · red</sub> | [<img src="screenshots/19.jpg" width="200" alt="Ministries email template">](19/index.html)<br>**19 · Ministries**<br><sub>Church · green</sub> | [<img src="screenshots/20.jpg" width="200" alt="Eventos email template">](20/index.html)<br>**20 · Eventos**<br><sub>Dev conference · orange</sub> |
+| [<img src="screenshots/01.jpg" width="200" alt="RestoBar email template">](https://colorlibhq.github.io/email-templates/#preview/1)<br>**01 · RestoBar**<br><sub>Restaurant · orange</sub> | [<img src="screenshots/02.jpg" width="200" alt="Corporate email template">](https://colorlibhq.github.io/email-templates/#preview/2)<br>**02 · Corporate**<br><sub>Agency · blue</sub> | [<img src="screenshots/03.jpg" width="200" alt="Agency email template">](https://colorlibhq.github.io/email-templates/#preview/3)<br>**03 · Agency**<br><sub>Portfolio · blue</sub> | [<img src="screenshots/04.jpg" width="200" alt="Stories email template">](https://colorlibhq.github.io/email-templates/#preview/4)<br>**04 · Stories**<br><sub>Blog · blue</sub> |
+| [<img src="screenshots/05.jpg" width="200" alt="Travel email template">](https://colorlibhq.github.io/email-templates/#preview/5)<br>**05 · Travel**<br><sub>Travel agency · red</sub> | [<img src="screenshots/06.jpg" width="200" alt="Shopping email template">](https://colorlibhq.github.io/email-templates/#preview/6)<br>**06 · Shopping**<br><sub>Women's fashion · pink</sub> | [<img src="screenshots/07.jpg" width="200" alt="Winter email template">](https://colorlibhq.github.io/email-templates/#preview/7)<br>**07 · Winter**<br><sub>Newsletter · blue</sub> | [<img src="screenshots/08.jpg" width="200" alt="Elise email template">](https://colorlibhq.github.io/email-templates/#preview/8)<br>**08 · Elise**<br><sub>Fashion sale · pink</sub> |
+| [<img src="screenshots/09.jpg" width="200" alt="Photography email template">](https://colorlibhq.github.io/email-templates/#preview/9)<br>**09 · Photography**<br><sub>Gallery · magenta</sub> | [<img src="screenshots/10.jpg" width="200" alt="e-Verify email template">](https://colorlibhq.github.io/email-templates/#preview/10)<br>**10 · e-Verify**<br><sub>Email verification · teal</sub> | [<img src="screenshots/11.jpg" width="200" alt="Friend request email template">](https://colorlibhq.github.io/email-templates/#preview/11)<br>**11 · Friend request**<br><sub>Social notification · teal</sub> | [<img src="screenshots/12.jpg" width="200" alt="Shop email template">](https://colorlibhq.github.io/email-templates/#preview/12)<br>**12 · Shop**<br><sub>Cart reminder · teal</sub> |
+| [<img src="screenshots/13.jpg" width="200" alt="Capture email template">](https://colorlibhq.github.io/email-templates/#preview/13)<br>**13 · Capture**<br><sub>Photo follow · blue</sub> | [<img src="screenshots/14.jpg" width="200" alt="Business email template">](https://colorlibhq.github.io/email-templates/#preview/14)<br>**14 · Business**<br><sub>Template builder · yellow</sub> | [<img src="screenshots/15.jpg" width="200" alt="Clutch email template">](https://colorlibhq.github.io/email-templates/#preview/15)<br>**15 · Clutch**<br><sub>Portfolio · cyan</sub> | [<img src="screenshots/16.jpg" width="200" alt="Fitness email template">](https://colorlibhq.github.io/email-templates/#preview/16)<br>**16 · Fitness**<br><sub>Gym · red</sub> |
+| [<img src="screenshots/17.jpg" width="200" alt="Real Estate email template">](https://colorlibhq.github.io/email-templates/#preview/17)<br>**17 · Real Estate**<br><sub>Property · orange</sub> | [<img src="screenshots/18.jpg" width="200" alt="Minimart email template">](https://colorlibhq.github.io/email-templates/#preview/18)<br>**18 · Minimart**<br><sub>Exclusive offers · red</sub> | [<img src="screenshots/19.jpg" width="200" alt="Ministries email template">](https://colorlibhq.github.io/email-templates/#preview/19)<br>**19 · Ministries**<br><sub>Church · green</sub> | [<img src="screenshots/20.jpg" width="200" alt="Eventos email template">](https://colorlibhq.github.io/email-templates/#preview/20)<br>**20 · Eventos**<br><sub>Dev conference · orange</sub> |
 
 ### Modern minimal · 21–24
 
 |   |   |   |   |
 |:--:|:--:|:--:|:--:|
-| [<img src="screenshots/21.jpg" width="200" alt="Lume email template">](21/index.html)<br>**21 · Lume**<br><sub>SaaS welcome / onboarding</sub> | [<img src="screenshots/22.jpg" width="200" alt="Northbound email template">](22/index.html)<br>**22 · Northbound**<br><sub>Order receipt</sub> | [<img src="screenshots/23.jpg" width="200" alt="Strata email template">](23/index.html)<br>**23 · Strata**<br><sub>Password reset / security</sub> | [<img src="screenshots/24.jpg" width="200" alt="Brief email template">](24/index.html)<br>**24 · Brief**<br><sub>Editorial newsletter</sub> |
+| [<img src="screenshots/21.jpg" width="200" alt="Lume email template">](https://colorlibhq.github.io/email-templates/#preview/21)<br>**21 · Lume**<br><sub>SaaS welcome / onboarding</sub> | [<img src="screenshots/22.jpg" width="200" alt="Northbound email template">](https://colorlibhq.github.io/email-templates/#preview/22)<br>**22 · Northbound**<br><sub>Order receipt</sub> | [<img src="screenshots/23.jpg" width="200" alt="Strata email template">](https://colorlibhq.github.io/email-templates/#preview/23)<br>**23 · Strata**<br><sub>Password reset / security</sub> | [<img src="screenshots/24.jpg" width="200" alt="Brief email template">](https://colorlibhq.github.io/email-templates/#preview/24)<br>**24 · Brief**<br><sub>Editorial newsletter</sub> |
 
 ### Designed minimal · 25–28
 
 |   |   |   |   |
 |:--:|:--:|:--:|:--:|
-| [<img src="screenshots/25.jpg" width="200" alt="Loop email template">](25/index.html)<br>**25 · Loop**<br><sub>Product launch · violet</sub> | [<img src="screenshots/26.jpg" width="200" alt="Signal email template">](26/index.html)<br>**26 · Signal**<br><sub>Webinar invite · blue</sub> | [<img src="screenshots/27.jpg" width="200" alt="Verge email template">](27/index.html)<br>**27 · Verge**<br><sub>Winback · terracotta</sub> | [<img src="screenshots/28.jpg" width="200" alt="Pulse email template">](28/index.html)<br>**28 · Pulse**<br><sub>Dark-mode newsletter · cyan</sub> |
+| [<img src="screenshots/25.jpg" width="200" alt="Loop email template">](https://colorlibhq.github.io/email-templates/#preview/25)<br>**25 · Loop**<br><sub>Product launch · violet</sub> | [<img src="screenshots/26.jpg" width="200" alt="Signal email template">](https://colorlibhq.github.io/email-templates/#preview/26)<br>**26 · Signal**<br><sub>Webinar invite · blue</sub> | [<img src="screenshots/27.jpg" width="200" alt="Verge email template">](https://colorlibhq.github.io/email-templates/#preview/27)<br>**27 · Verge**<br><sub>Winback · terracotta</sub> | [<img src="screenshots/28.jpg" width="200" alt="Pulse email template">](https://colorlibhq.github.io/email-templates/#preview/28)<br>**28 · Pulse**<br><sub>Dark-mode newsletter · cyan</sub> |
 
 ## Table of Contents
 
@@ -42,6 +40,7 @@ native 600px width — the templates themselves are much longer.
 - [Features](#features)
 - [Preview](#preview)
 - [Quick Start](#quick-start)
+- [Email Workbench](#email-workbench)
 - [Development](#development)
 - [How to Use](#how-to-use)
 - [Customization](#customization)
@@ -65,54 +64,86 @@ native 600px width — the templates themselves are much longer.
 
 ## Preview
 
-- Browse the [template gallery](#templates) above for a thumbnail of every template.
+- Browse the [live gallery](https://colorlibhq.github.io/email-templates/) to preview any template at desktop or phone width.
 - Open `index.html` at the repository root for a local **gallery view** linking to all 28 templates.
 - Open any individual template's `N/index.html` directly for a quick visual check.
 - For real email client previews, upload a template to your ESP (e.g., Mailchimp, Campaign Monitor, SendGrid) or use a rendering service (Litmus, Email on Acid).
 
 ## Quick Start
 
+Open the [gallery](https://colorlibhq.github.io/email-templates/) and choose **Customize** on any template. For a matching set of account emails, go straight to [Email Workbench](https://colorlibhq.github.io/email-templates/#workbench).
+
+To work offline, [download the repository ZIP](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip), extract it and **open the root `index.html` in your browser**. Alternatively, clone it and open that file.
+
 ```bash
-# Clone the repository
 git clone https://github.com/ColorlibHQ/email-templates.git
 cd email-templates
-
-# Open a template
-# Example (adjust path as needed):
-open path/to/template/index.html  # macOS
-# or
-start path\to\template\index.html # Windows
-# or
-xdg-open path/to/template/index.html # Linux
+open index.html          # macOS
+# start index.html       # Windows Command Prompt
+# xdg-open index.html    # Linux
 ```
+
+The gallery and editor run directly from disk. No installation, account, API key or subscription is required. Self-host the static gallery by keeping `index.html`, `gallery/` and `screenshots/` together. Include `LICENSE-MIT` and keep the numbered folders for direct HTML previews.
+
+## Email Workbench
+
+1. Search by use case, name, color or template number. Select a thumbnail for the full email at desktop or phone width.
+2. Choose **Download ZIP** to take the original, or **Customize** to start a draft. The gallery always downloads the unedited version.
+3. In **Design**, change your brand, accent, subject and preview text. Brand edits affect matching sample copy until you override that field.
+4. In **Sections**, select a group to edit text, button labels, images, alternative text and links. Move or hide groups. You can also click a section in the desktop preview. Uploaded JPG, PNG, GIF and WebP files up to 4 MB each stay in the browser. Entering a remote image URL loads that image from its host.
+5. Review **Checks** for unfinished links, sample copy, local images and large emails. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
+6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
+
+Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. No analytics, cloud sync or sending service is built in. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+
+### Account access kit
+
+**Email Workbench** in the top navigation opens three matching messages for account confirmation, magic links and password reset. Choose Supabase Auth or Postmark, apply a shared theme and edit the messages. The kit includes HTML, MJML, plain text, subject lines, settings, the license and setup instructions. You install the templates with your provider. Workbench never asks for credentials or publishes changes.
+
+For [Supabase Auth](https://supabase.com/docs/guides/auth/auth-email-templates), check [built-in email service restrictions](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) before using custom templates. With [Postmark](https://postmarkapp.com/developer/api/templates-api), validate the sample model in staging and supply the real action URL from your app.
+
+### Link to a specific design
+
+Use [`#preview/21`](https://colorlibhq.github.io/email-templates/#preview/21) to preview Lume, [`#edit/21`](https://colorlibhq.github.io/email-templates/#edit/21) to customize it or [`#workbench`](https://colorlibhq.github.io/email-templates/#workbench) to open the account kit. Links select the design only. They never contain your draft data.
 
 ## Development
 
-The HTML files are built from MJML sources. If you want to customize templates beyond simple find-and-replace, work in `src/N.mjml` and rebuild — don't edit `N/index.html` directly (it will be overwritten).
+Use Node.js 20.19 or later. Chrome is only needed for browser tests and screenshots.
 
 ```bash
-npm install            # one-time: installs mjml, chokidar, playwright-core
-npm run build          # compile every src/N.mjml → N/index.html
-npm run dev            # watch + live-reload at http://localhost:3000/  (PORT=3001 to change)
-npm run screenshots    # regenerate the README thumbnails in screenshots/
+npm ci
+npm run build            # compile HTML and refresh the browser packs
+npm test                 # verify outputs, edits, ZIPs and provider tags
+npm run test:browser     # exercise the static UI in local Chrome
+npm run dev              # gallery with live reload at http://localhost:3000/
+npm run screenshots      # regenerate 600 × 800 preview crops
+npm run downloads        # build the individual archives in downloads/
 ```
 
-`npm run dev` opens the gallery index and live-reloads when you save any `src/*.mjml`. Saving a
-partial in `src/partials/` rebuilds every template. Pass `--no-open` to skip launching a browser.
+Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip launching a browser. The dev server injects a reload script into served HTML only. Downloads and previews are built from the unmodified files.
 
-The dev server is a small dependency-free static server ([scripts/dev.mjs](scripts/dev.mjs)) that
-serves each file exactly as it sits on disk, apart from one clearly-marked live-reload snippet
-appended to HTML responses. That fidelity is deliberate: bundler-style dev servers rewrite
-relative asset URLs, which makes the preview disagree with the file you actually send.
+### How it works
 
-Requirements: **Node.js ≥ 20.19** (chokidar 5 is ESM-only). `npm run screenshots` additionally
-needs Google Chrome installed locally — `playwright-core` drives it but ships no browser of its own.
+The editable source is `src/N.mjml`. Do not hand-edit `N/index.html` or `gallery/packs/*.js`. Each build compiles both the original and a version with field and section boundaries. It verifies that the unedited Workbench HTML and MJML match the originals byte for byte. Section changes can leave unused responsive rules in the HTML head. Recompiling the edited MJML may prune them.
 
-To add a new template (e.g., `29`): copy a structurally similar `src/N.mjml` to `src/29.mjml`, drop assets in `29/images/`, run `npm run build`. The build picks up any numeric filename matching `^\d+\.mjml$`. See [CLAUDE.md](CLAUDE.md) for layout patterns and MJML gotchas.
+The browser loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
+
+For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-28.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
+
+### GitHub Pages
+
+GitHub Pages publishes the root of `master` on each push. The `.nojekyll` file keeps the site static. Run `npm run build` and commit the updated HTML and browser packs with any template changes. To test the live site, run `GALLERY_URL=https://colorlibhq.github.io/email-templates/ npm run test:browser`.
+
+### Add a design
+
+1. Copy a similar design to a free numeric filename, such as `src/29.mjml`. Keep the title, preview, shared partial and top-level section comments. Each four-space-indented `<!-- Section name -->` inside the body starts a movable group. Keep groups self-contained.
+2. Put licensed local images in `29/images/`. Use simple filenames and relative references such as `images/hero.jpg`. Add alternate text and document the asset rights.
+3. Add the ID, name, purpose, category, search tags, original accent and brand to `gallery/catalog.js`. For common nouns, set `genericBrand: true` so edits preserve unrelated copy.
+4. Run the build, tests and screenshots. Review both preview sizes and include the source, assets, thumbnail, generated HTML and pack in the pull request. See [CLAUDE.md](CLAUDE.md) for MJML layout patterns and known quirks.
 
 ## How to Use
 
-1. Pick a template folder and open `index.html` in your code editor (or edit `src/N.mjml` if you've cloned for development — see [Development](#development)).
+1. Start in Email Workbench or edit the extracted ZIP. For repository changes, edit `src/N.mjml` and follow [Development](#development).
 2. Replace placeholder text, links, and images with your content.
 3. Inline CSS if needed (many ESPs do this for you — see [CSS Inlining](#css-inlining) below).
 4. Upload the HTML into your Email Service Provider (ESP) or send via your application.
@@ -134,8 +165,8 @@ To add a new template (e.g., `29`): copy a structurally similar `src/N.mjml` to 
   - Maintain sufficient color contrast.
   - Keep body copy at a readable size (typically 14–16px).
 - **Dark mode**:
-  - Every template declares `color-scheme: light dark`, which stops Apple Mail and
-    Outlook from force-inverting the design. Keep those meta tags if you restyle.
+  - The designs declare `color-scheme: light dark`. Clients can still change colors.
+    Test each design in light and dark environments.
   - Favor transparent PNGs/SVGs where possible.
   - Avoid pure blacks and whites; use softened tones to reduce inversion artifacts.
 
@@ -209,7 +240,7 @@ Open an issue or submit a pull request with a clear description and, if possible
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for the full history. The headline change: every template is now generated from MJML sources in `src/`, with substantially improved Outlook compatibility and a unified build pipeline.
+See [CHANGELOG.md](CHANGELOG.md) for the full history. The gallery and Email Workbench ship alongside the MJML sources and compiled HTML.
 
 ## License
 

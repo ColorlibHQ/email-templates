@@ -5,6 +5,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/dev.mjs",
+    "downloads": "npm run build && node scripts/downloads.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
