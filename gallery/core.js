@@ -40,7 +40,7 @@
     } catch { return false; }
   }
 
-  function render(pack, state, preview = false) {
+  function render(pack, state, preview = false, actionIndex = -1) {
     const order = state.order.filter(idx => !state.hidden.includes(idx));
     const active = [];
     const images = new Set();
@@ -62,6 +62,7 @@
           return field.raw;
         }
       }
+      if (field.type === 'link' && index === actionIndex) return '{{action_url}}';
       if (field.type === 'link' && (!val || !validURL(val))) return '#';
       if (val === unescape(field.raw)) return field.raw;
       return escape(val).replaceAll('\n', '<br/>');

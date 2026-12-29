@@ -83,7 +83,14 @@ const server = createServer(async (req, res) => {
   }
 
   // Resolve inside the repo only — never let a request escape the root.
-  const requested = resolve(repoRoot, '.' + decodeURIComponent(url.pathname));
+  let path;
+  try { path = decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400).end('Invalid path'); return; }
+  if (path.split(/[\\/]/).some(part => part.startsWith('.')) || /\.(env|workbench\.json)$/i.test(path)) {
+    res.writeHead(404).end('Not found');
+    return;
+  }
+  const requested = resolve(repoRoot, '.' + path);
   if (requested !== repoRoot && !requested.startsWith(repoRoot + sep)) {
     res.writeHead(403).end('Forbidden');
     return;

@@ -108,3 +108,48 @@
   .canvas-bottom { margin:7px 0; font-size:12px }
   #jump { display:flex; margin:8px 14px max(10px,env(safe-area-inset-bottom)); border-color:#d6cdfc; color:var(--primary); background:var(--tint); padding:12px }
 }
+
+/* Test delivery, portable drafts and the optional Worker export. */
+#delivery { width:min(484px,94vw); height:auto; max-height:92dvh; grid-template-rows:auto minmax(0,1fr) }
+#delivery .preview-header { border-bottom:1px solid var(--edge); padding:12px 21px }
+#delivery-title { font-size:20px; letter-spacing:-.04em }
+.delivery-body { overflow:auto; overscroll-behavior:contain; padding:0 24px; font-size:14px; overflow-wrap:anywhere }
+.delivery-body section { padding:21px 0 }
+.delivery-body section + section { border-top:1px solid var(--edge) }
+.delivery-body h3 { display:flex; align-items:center; gap:8px; font-size:16px; letter-spacing:-.02em }
+.delivery-body h3 svg { color:var(--primary); width:20px; height:20px }
+.delivery-body p { color:var(--muted); margin:5px 0 0 }
+.delivery-body .segments, #send-test, #worker-download, .draft-actions { width:100%; margin-top:14px }
+.delivery-body .segments button,.draft-actions button { flex:1 }
+.delivery-info { padding:12px 14px; background:var(--paper); border-radius:9px; margin-top:10px; font-size:13px }
+.delivery-info p { margin:0 0 5px }
+.delivery-info dl { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:9px 0 }
+.delivery-info dt { color:var(--muted) }
+.delivery-info dd { margin:0; font-weight:550 }
+.delivery-info code { display:block; font-size:12px; padding:7px 10px; background:var(--tint); border-radius:6px; margin:8px 0 }
+.delivery-body a { display:inline-block; margin-top:4px; color:var(--primary); font-weight:560 }
+.delivery-body a:hover { text-decoration:underline }
+.delivery-body details { margin-top:12px; color:#87401d; font-size:13px }
+.delivery-body ul { margin:5px 0; padding-left:20px }
+.delivery-body .ok { color:#08704c }
+.delivery-body .problem,#delivery-error { color:#a3461c }
+#delivery-error:not(:empty) { padding:0 0 16px }
+#delivery-error:empty,#test-result:empty { display:none }
+.draft-actions { display:flex; gap:10px }
+#worker-download,#delivery-open { color:var(--primary); border-color:#d6cdfc }
+#delivery-open,#zip { white-space:nowrap }
+@media (max-width:1100px) {
+  #save-state { display:none }
+}
+@media (max-width:760px) {
+  #zip span { display:none }
+  #zip { padding:8px 10px }
+  #delivery-open { padding:9px 10px; font-size:13px }
+}
+@media (max-width:425px) {
+  #delivery .preview-header { padding:10px 16px }
+  .delivery-body { padding:0 16px }
+  .delivery-body .segments button,.draft-actions button { padding:8px 5px; font-size:13px }
+  .bar .history button:last-child { margin-left:0 }
+  .bar .history .icon { padding:6px }
+}

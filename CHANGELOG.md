@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added Cloudflare Worker ZIPs for the account kit and five transactional designs, including authenticated delivery, inline images and setup instructions.
+- Added portable Workbench drafts and an optional local sender for Mailpit, SMTP and Cloudflare. Credentials stay on the local server.
 - Published the gallery and Email Workbench on GitHub Pages. README thumbnails now open live previews.
 - Added a searchable gallery with category filters, full browser previews and single-template ZIP downloads.
 - Added Email Workbench for local brand, content, image, link and section edits, undo and redo, tab drafts and export checks. Added a shared account access kit for Supabase Auth and Postmark.

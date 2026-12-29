@@ -19,15 +19,16 @@
     const sessionKey = 'colorlib-email-v1-' + id;
     const fresh = () => kit ? defaults() : EmailCore.draft(pack);
     const options = EmailCatalog.map(t => [t.id, t.name + ' · ' + t.purpose]);
-    let state = sessions.get(id);
-    if (!state) {
+    let saved = sessions.get(id);
+    if (!saved) {
       try {
-        const saved = JSON.parse(sessionStorage.getItem(sessionKey));
-        if (saved && saved.signature === signature()) state = saved.state;
+        const previous = JSON.parse(sessionStorage.getItem(sessionKey));
+        if (previous?.signature === signature()) saved = previous;
       } catch { /* file: storage is optional */ }
     }
-    state ||= fresh();
-    let mode = 'preview', width = 'desktop', tab = 'design', section = null, message = 0;
+    let state = saved?.state || fresh();
+    let message = kit && Number.isInteger(saved?.message) && state.messages[saved.message] ? saved.message : 0;
+    let mode = 'preview', width = 'desktop', tab = 'design', section = null;
     let activeFrame, pendingScroll = 0, selectedSection = null, output, frameTimer;
     let lastInput, lastTime = 0;
     const undo = [], redo = [];
@@ -55,9 +56,9 @@
       historyButtons();
     }
     function persist() {
-      sessions.set(id, state);
+      sessions.set(id, { state, message });
       try {
-        sessionStorage.setItem(sessionKey, JSON.stringify({ signature: signature(), state }));
+        sessionStorage.setItem(sessionKey, JSON.stringify({ signature: signature(), state, message }));
         $('save-state').textContent = 'Draft saved in this tab';
       } catch {
         try { sessionStorage.removeItem(sessionKey); } catch { /* storage disabled */ }
@@ -92,7 +93,8 @@
           <button class="icon" id="redo" data-action="redo" aria-label="Redo" title="Redo">${icon('redo')}</button>
           ${button('reset', 'reset', 'Reset draft')}
         </div>
-        <button id="zip" class="primary" data-action="zip">${icon('download')}${kit ? 'Download kit' : 'Download ZIP'}</button>
+        <button id="delivery-open" data-action="delivery">${icon('send')}Send &amp; export</button>
+        <button id="zip" class="primary" data-action="zip">${icon('download')}<span></span></button>
       </div>
       <div class="editor" id="editor">
         <aside class="inspector">
@@ -158,7 +160,7 @@
         </div>
         ${kit ? `<label class="field">Heading style${select('headings', 'Heading style', [['sans', 'Modern sans'], ['serif', 'Editorial serif']], state.headings)}</label>
           <hr><h2>Export destination</h2>
-          <label class="field">Provider${select('destination', 'Provider', [['supabase', 'Supabase Auth'], ['postmark', 'Postmark Templates']], state.destination)}</label>
+          <label class="field">Provider${select('destination', 'Provider', [['supabase', 'Supabase Auth'], ['postmark', 'Postmark Templates'], ['cloudflare', 'Cloudflare Workers']], state.destination)}</label>
           <code>${AccountKit.providers[state.destination].tag}</code><p class="hint">${AccountKit.providers[state.destination].guide} <a href="${AccountKit.providers[state.destination].doc}" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>`
           : `<hr><h2>Inbox details</h2>${fieldControl(0)}${fieldControl(1)}
              <p class="hint">The subject and preview text appear above the email. Set the subject in your sending tool too.</p>`}
@@ -189,7 +191,7 @@
           </div>`;
         }).join('');
     }
-    function issues() {
+    function issues(delivery = false) {
       const problems = [];
       if (!state.brand.trim()) problems.push('Enter a brand name.');
       if (kit) {
@@ -207,7 +209,7 @@
         if (!output.subject.trim()) problems.push('Add a subject.');
         if (incomplete.length) problems.push(incomplete.length + ' unfinished link' + (incomplete.length === 1 ? '' : 's') + '.');
         if (invalid.length) problems.push(invalid.length + ' invalid URL(s). Exports use the original destination.');
-        if (output.images.size) problems.push('Host local images before sending or import them with your provider.');
+        if (output.images.size && !delivery) problems.push('Host local images before sending or import them with your provider.');
         if (output.active.some(f => f.type === 'copy' && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St/i.test(f.value))) problems.push('Replace the sample copy.');
         if (pack.fields.some(f => /unsubscribe/i.test(f.raw)) && !output.active.some(f => /unsubscribe/i.test(f.value))) {
           problems.push('Check the missing unsubscribe link.');
@@ -234,6 +236,10 @@
     }
     function checkStatus() {
       const list = issues();
+      const label = !kit ? 'Download ZIP' : state.destination === 'cloudflare' ? 'Download Worker' : 'Download kit';
+      $('zip').setAttribute('aria-label', label);
+      $('zip').title = label;
+      $('zip').querySelector('span').textContent = label;
       $('zip').disabled = kit && list.length > 0;
       for (const button of $('source-actions').querySelectorAll('button')) button.disabled = $('zip').disabled;
       $('status').classList.toggle('warn', !!list.length);
@@ -351,7 +357,26 @@
       reader.onerror = () => notice('This image could not be opened.');
       reader.readAsDataURL(file);
     }
+    function delivery() {
+      EmailSend.open({
+        pack, project: EmailDelivery.project(pack, state, message), subject: output.subject, issues: issues(true), imageCount: output.images?.size,
+        onImport(next, saved) {
+          const key = next.id ?? 'account';
+          sessions.set(key, saved);
+          if (key === id) {
+            open(pack, kit);
+          } else {
+            location.hash = key === 'account' ? 'workbench' : 'edit/' + key;
+          }
+        },
+      });
+    }
     function zip() {
+      if (kit && state.destination === 'cloudflare') {
+        try { EmailSend.exportWorker(pack, EmailDelivery.project(pack, state)); }
+        catch (error) { notice(error.message); }
+        return;
+      }
       const files = kit ? AccountKit.files(state.messages, state, pack) : EmailCore.files(pack, state, EmailPacks.common);
       files['LICENSE-MIT'] = EmailPacks.common.license;
       const name = kit ? 'account-kit-' + state.destination : filename(id) + '-custom';
@@ -376,7 +401,7 @@
       const value = target.value;
       if (target.dataset.upload) upload(target);
       else if (target.id === 'pick') location.hash = value === 'account' ? 'workbench' : 'edit/' + value;
-      else if (target.id === 'message') { message = Number(value); lastInput = ''; display(); panel(); }
+      else if (target.id === 'message') { message = Number(value); persist(); lastInput = ''; display(); panel(); }
       else if (['destination', 'headings'].includes(target.id)) {
         remember(); state[target.id] = value; changed(true);
       } else if (target.id === 'hex') swatches();
@@ -393,6 +418,7 @@
       if (!b) return;
       const { action, value } = b.dataset;
       const n = Number(b.closest('[data-section]')?.dataset.section);
+      if (action === 'delivery') delivery();
       if (action === 'zip') zip();
       if (action === 'copy') copy();
       if (action === 'single') download((kit ? output.key : filename(id)) + '.' + (mode === 'text' ? 'txt' : mode), output[mode]);

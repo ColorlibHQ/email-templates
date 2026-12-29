@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 *.log
 /downloads/
+.env
+.env.*
+.dev.vars*
+.wrangler/
+*.workbench.json
+*.env

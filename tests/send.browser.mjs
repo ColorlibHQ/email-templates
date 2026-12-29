@@ -1,0 +1,99 @@
+// Transfer a real static draft to a private server with stub transports.
+// No environment credentials, external web requests or outgoing messages.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright-core';
+import { workbenchServer } from '../scripts/workbench.mjs';
+
+const sent = [];
+function fake(name) {
+  return {
+    ready: true, hint: '', from: 'test@example.test', to: 'me@example.test',
+    async send(message) {
+      sent.push({ name, message });
+      return 'Captured ' + name;
+    },
+  };
+}
+
+const server = workbenchServer({ mailpit: fake('mailpit'), smtp: fake('smtp'), cloudflare: fake('cloudflare') });
+const browser = await chromium.launch({ channel: 'chrome' });
+try {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const local = 'http://127.0.0.1:' + server.address().port;
+  const page = await browser.newPage({ viewport: { width: 375, height: 720 } });
+  page.setDefaultTimeout(5000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (['http:', 'https:'].includes(url.protocol) && url.origin !== local) {
+      errors.push(url.origin);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  const click = selector => page.locator(selector).click();
+  async function download(selector, name) {
+    const promise = page.waitForEvent('download');
+    await click(selector);
+    const file = await promise;
+    assert.equal(file.suggestedFilename(), name);
+    const data = await readFile(await file.path());
+    await file.delete();
+    return data;
+  }
+  await page.goto(new URL('../index.html#workbench', import.meta.url).href);
+  await page.fill('#field-brand', 'Red Pine');
+  await page.selectOption('#destination', 'cloudflare');
+  await click('[data-action="tab"][data-value="sections"]');
+  await page.selectOption('#message', '2');
+  await page.fill('#field-subject', 'New password for [brand]');
+  const zip = await download('#zip', 'cloudflare-account.zip');
+  for (const part of ['worker.js', 'wrangler.jsonc', 'New password for Red Pine', 'magic-link', 'LICENSE-MIT']) {
+    assert.ok(zip.includes(part), part);
+  }
+  await click('#delivery-open');
+  assert.equal(await page.locator('#send-test').isVisible(), false);
+  assert.ok(await page.locator('#setup').isVisible());
+  const draft = await download('#save-draft', 'account.workbench.json');
+  assert.equal(JSON.parse(draft).message, 2);
+
+  await page.goto(local + '/#edit/1');
+  await click('#delivery-open');
+  await click('[data-provider="cloudflare"]');
+  assert.equal(await page.locator('#send-test').isVisible(), false);
+  assert.equal(await page.locator('#worker-download').count(), 0);
+  page.once('dialog', d => d.accept());
+  await page.locator('#draft-file').setInputFiles({ name: 'account.workbench.json', mimeType: 'application/json', buffer: draft });
+  await page.waitForURL(local + '/#workbench');
+  await page.waitForSelector('#field-brand');
+  assert.equal(await page.inputValue('#field-brand'), 'Red Pine');
+  await page.reload();
+  await click('#delivery-open');
+  assert.equal(sent.length, 0);
+  for (const name of ['cloudflare', 'mailpit', 'smtp']) {
+    if (sent.length) await page.waitForTimeout(2100);
+    await click('[data-provider="' + name + '"]');
+    await click('#send-test');
+    await page.waitForSelector('#test-result.ok');
+    assert.equal(sent.at(-1).name, name);
+    assert.equal(sent.at(-1).message.key, 'recovery');
+    assert.equal(sent.at(-1).message.subject, '[Test] New password for Red Pine');
+  }
+  assert.equal(sent.length, 3);
+  await page.keyboard.press('Escape');
+  await page.selectOption('#pick', '10');
+  await click('#delivery-open');
+  const template = await download('#worker-download', 'cloudflare-10.zip');
+  assert.ok(template.includes('cid:image-0@workbench.invalid'));
+  for (const width of [320, 390, 768, 1366]) {
+    await page.setViewportSize({ width, height: 720 });
+    assert.ok(await page.locator('#delivery').evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  assert.deepEqual(errors, []);
+  console.log('Offline Worker exports, portable drafts and all three local test flows passed.');
+} finally {
+  server.close();
+  await browser.close();
+}

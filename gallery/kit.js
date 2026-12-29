@@ -46,6 +46,11 @@
         'Free projects created on or after June 3, 2026 cannot edit templates with the built-in email service. Set up custom SMTP, enable the Send Email hook, or upgrade.',
       ].join('\n\n'),
     },
+    cloudflare: {
+      tag: '{{action_url}}',
+      guide: 'Download a Worker for all three emails. Your app supplies a trusted action URL for each request.',
+      doc: 'https://developers.cloudflare.com/email-service/get-started/send-emails/',
+    },
     postmark: {
       tag: '{{action_url}}',
       guide: 'Create three standalone templates on a staging server. Supply the action URL from your app for each message.',
@@ -98,6 +103,9 @@
 
   function files(messages, settings, blueprint) {
     const { destination, brand, accent, headings } = settings;
+    if (destination === 'cloudflare') {
+      return WorkerExport.files(messages.map((_, i) => EmailDelivery.prepare(blueprint, settings, i, true)), EmailPacks.common.license);
+    }
     const provider = providers[destination];
     const output = {};
     const subjects = {};

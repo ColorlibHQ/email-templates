@@ -41,6 +41,8 @@ Select a thumbnail for a live preview, then choose **Customize** or **Download Z
 - [Preview](#preview)
 - [Quick Start](#quick-start)
 - [Email Workbench](#email-workbench)
+- [Send a test email](#send-a-test-email)
+- [Export a Cloudflare Worker](#export-a-cloudflare-worker)
 - [Development](#development)
 - [How to Use](#how-to-use)
 - [Customization](#customization)
@@ -94,13 +96,52 @@ The gallery and editor run directly from disk. No installation, account, API key
 5. Review **Checks** for unfinished links, sample copy, local images and large emails. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
 6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
 
-Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. No analytics, cloud sync or sending service is built in. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. Use **Send & export** to save an editable draft, [test an email locally](#send-a-test-email) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
-**Email Workbench** in the top navigation opens three matching messages for account confirmation, magic links and password reset. Choose Supabase Auth or Postmark, apply a shared theme and edit the messages. The kit includes HTML, MJML, plain text, subject lines, settings, the license and setup instructions. You install the templates with your provider. Workbench never asks for credentials or publishes changes.
+**Email Workbench** in the top navigation opens three matching messages for account confirmation, magic links and password reset. Choose Supabase Auth, Postmark or Cloudflare Workers, apply a shared theme and edit the messages. Supabase and Postmark kits include HTML, MJML, plain text, subject lines, settings, the license and setup instructions. You install the templates with your provider. The browser never asks for provider credentials or publishes changes.
 
 For [Supabase Auth](https://supabase.com/docs/guides/auth/auth-email-templates), check [built-in email service restrictions](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier) before using custom templates. With [Postmark](https://postmarkapp.com/developer/api/templates-api), validate the sample model in staging and supply the real action URL from your app.
+
+### Send a test email
+
+In **Send & export**, choose **Save draft** to move an edited message from GitHub Pages or a file into the local Workbench. Use **Open draft** there to restore the design, uploaded images and selected account message. Treat `.workbench.json` files as private. They contain your copy and assets, including hidden sections. Only open files you trust. Drafts are limited to 16 MiB and require a compatible template layout.
+
+The optional local sender requires Node.js 20.19 or later. In a fresh checkout, install the runtime dependency and start the companion.
+
+```sh
+npm ci --omit=dev
+npm run workbench
+```
+
+If you already installed development dependencies with `npm ci`, just run `npm run workbench`. Open [the local Workbench](http://127.0.0.1:4179/#workbench). Keep the terminal open. Set `PORT` to use a different local port.
+
+1. For a first test, [install Mailpit](https://mailpit.axllent.org/docs/install/) and run `mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025` without a relay or forwarding. No provider account is required.
+2. In Workbench, choose a design or select an account email under **Messages**. Open **Send & export**, choose **Mailpit** and click **Send to Mailpit**. Inspect the HTML, text and inline images in the [local inbox](http://127.0.0.1:8025/). This captures a message locally. Check a real inbox separately for client rendering.
+3. For an external test, configure one transport below. Restart the companion, choose that transport and review the fixed **From** and **To** addresses before sending. Use an inbox you control. A provider can accept or queue a message before it reaches your inbox. Check its activity log before retrying.
+
+#### Configure SMTP or Cloudflare
+
+Copy [workbench.env.example](workbench.env.example) **outside the repository**. Fill in one group and leave the other blank. Use plain email addresses without display names. Quote values containing `#`. You can also supply these variables in the server environment. Restart after changes.
+
+```sh
+npm run workbench -- /path/to/private.env
+```
+
+- **SMTP** uses `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and `SMTP_TO`. `SMTP_PORT` defaults to 587. Use 465 for implicit TLS. Other ports require STARTTLS. Use an app password if your provider requires one.
+- **Cloudflare** uses `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_FROM` and `CLOUDFLARE_TO`. [Enable Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) on your Cloudflare DNS domain. Scope the token to Email Sending Edit on that account. Set the sender on your onboarded domain and [verify the destination inbox](https://developers.cloudflare.com/email-service/platform/pricing/) for Workers Free. Other destinations require Workers Paid. Use Cloudflare for transactional content only.
+- **Mailpit** always uses loopback SMTP on port 1025. Optional `MAILPIT_FROM` and `MAILPIT_TO` change the sample addresses.
+
+The companion binds to `127.0.0.1`. Keep it private. The static gallery, `npm run dev` and saved drafts never need provider credentials. The companion renders from the local templates and sends only to its configured test address. Each test has a `[Test]` prefix. Account actions and unset primary transactional buttons use a non-working `example.invalid` URL. Your other links and remote images remain active. Use sample data and review **Checks** before sending. Local images travel as inline attachments. Some clients block these, particularly in backgrounds.
+
+### Export a Cloudflare Worker
+
+**Send & export → Download Worker ZIP** works directly from GitHub Pages, from disk and locally. Export all three account messages together, or a single transactional design from [10](https://colorlibhq.github.io/email-templates/#edit/10), [11](https://colorlibhq.github.io/email-templates/#edit/11), [21](https://colorlibhq.github.io/email-templates/#edit/21), [22](https://colorlibhq.github.io/email-templates/#edit/22) or [23](https://colorlibhq.github.io/email-templates/#edit/23). [Cloudflare excludes marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+
+The ZIP includes an MIT-licensed Worker, the edited messages, Wrangler configuration, and a README with local simulation and deployment steps. Review sample data, remaining `#` links and image rights. Content such as order details is fixed until you edit it. Account buttons use a runtime `action_url`. For individual designs, leave the primary button URL blank to use that variable or set your own fixed URL. The Worker accepts one recipient and a known message key per authenticated request. A dynamic link must match your configured HTTPS origin. Generate expiring links in your own backend.
+
+Download and simulation require no Cloudflare subscription. You control deployment and any provider charges. Keep the Worker secret on your backend. Workbench never deploys the ZIP automatically.
 
 ### Link to a specific design
 
@@ -115,6 +156,7 @@ npm ci
 npm run build            # compile HTML and refresh the browser packs
 npm test                 # verify outputs, edits, ZIPs and provider tags
 npm run test:browser     # exercise the static UI in local Chrome
+npm run workbench        # private local gallery with test sending
 npm run dev              # gallery with live reload at http://localhost:3000/
 npm run screenshots      # regenerate 600 × 800 preview crops
 npm run downloads        # build the individual archives in downloads/
