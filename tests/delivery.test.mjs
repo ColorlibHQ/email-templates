@@ -11,7 +11,7 @@ const { project, restore, prepare, transactional } = EmailDelivery;
 const { account } = EmailPacks;
 const tag = '{{action_url}}';
 const testURL = 'https://example.invalid/workbench-test';
-const allowed = [10, 11, 21, 22, 23];
+const allowed = [10, 11, 21, 22, 23, 29, 30, 31];
 const roundTrip = (pack, state, message) =>
   restore(pack, JSON.parse(JSON.stringify(project(pack, state, message))));
 const kit = () => ({
@@ -45,11 +45,9 @@ for (const { id, name } of EmailCatalog) {
       assert.throws(() => prepare(pack, state, 0, true), /transactional/);
     }
   });
-}
-
-for (const id of allowed) {
+  if (!allowed.includes(id)) continue;
   test('Worker template ' + id + ' — only unedited primary actions use a token', () => {
-    const pack = EmailPacks[id], state = EmailCore.draft(pack);
+    const state = EmailCore.draft(pack);
     const button = pack.fields.findIndex(f => f.type === 'button');
     const custom = 'https://example.org/view?a=1&b=2';
     const worker = prepare(pack, state, 0, true);

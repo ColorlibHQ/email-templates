@@ -1,0 +1,70 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>The Forma Bell lamp is back in stock</mj-title>
+    <mj-preview>You asked us to let you know when the cherry finish returned.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text align="center" color="#431f16" font-size="16px" line-height="1.55" />
+      <mj-button background-color="#a82d12" color="#ffffff" border-radius="28px" inner-padding="15px 36px" font-size="16px" font-weight="700" padding="0" />
+      <mj-class name="serif" font-family="Georgia, Times New Roman, serif" line-height="1.04" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      a { color: #431f16; }
+      @media only screen and (max-width:480px) {
+        .headline div { font-size: 44px !important; letter-spacing: -1.6px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f3ede4">
+
+    <!-- Store name -->
+    <mj-section background-color="#fff5e8" padding="20px 22px">
+      <mj-column>
+        <mj-text font-weight="800" font-size="29px" letter-spacing="-1.4px" line-height="1" color="#a82d12" padding="0">Forma</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Restock announcement -->
+    <mj-section background-color="#fff5e8" padding="0 18px 24px">
+      <mj-column>
+        <mj-text mj-class="serif" font-size="66px" letter-spacing="-3px" css-class="headline" padding="0">Back in stock.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Product photograph -->
+    <mj-section background-color="#fff5e8" padding="0">
+      <mj-column>
+        <mj-image padding="0" src="images/lamp.jpg" width="600px" alt="Cherry red Bell table lamp with a glossy dome shade on a light stone shelf" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Product and price -->
+    <mj-section background-color="#fff5e8" padding="24px 22px 32px">
+      <mj-column>
+        <mj-text font-size="12px" letter-spacing="2px" font-weight="700" text-transform="uppercase" color="#a82d12" padding="0 0 9px">Cherry red · $148</mj-text>
+        <mj-text mj-class="serif" font-size="31px" letter-spacing="-0.8px" padding="0 0 14px">The Bell table lamp</mj-text>
+        <mj-text padding="0 0 22px">The cherry finish you saved is available again.</mj-text>
+        <mj-button href="#">Shop the lamp</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Product details -->
+    <mj-section background-color="#f8e5d5" padding="20px 24px">
+      <mj-column>
+        <mj-text font-size="14px" padding="0">Powder-coated steel &nbsp; / &nbsp; 12 inches tall &nbsp; / &nbsp; Dimmable</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Alert preferences -->
+    <mj-section background-color="#fff5e8" padding="24px">
+      <mj-column>
+        <mj-text font-size="13px" padding="0 0 8px">You signed up for a restock alert at Forma.</mj-text>
+        <mj-text font-size="13px" padding="0">Forma · 18 Mercer Street, New York, NY 10013<br/><a href="#" style="color:#431f16;text-decoration:underline;">Unsubscribe</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

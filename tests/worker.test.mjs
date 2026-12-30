@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { timingSafeEqual } from 'node:crypto';
 import { after, test } from 'node:test';
+import '../gallery/catalog.js';
+import '../gallery/core.js';
+import '../gallery/delivery.js';
 import '../gallery/worker.js';
 import '../gallery/zip.js';
 
@@ -19,8 +22,11 @@ const files = WorkerExport.files([auth, receipt], 'MIT license');
 // Load the generated ES module and JSON together, entirely in memory. Node's
 // equivalent of Workers' subtle.timingSafeEqual is exposed through node:crypto.
 const uri = (type, source) => 'data:' + type + ';base64,' + Buffer.from(source).toString('base64');
-const code = files['worker.js'].replace('./messages.json', uri('application/json', files['messages.json']));
-const { default: worker } = await import(uri('text/javascript', code));
+async function loadWorker(bundle) {
+  const code = bundle['worker.js'].replace('./messages.json', uri('application/json', bundle['messages.json']));
+  return (await import(uri('text/javascript', code))).default;
+}
+const worker = await loadWorker(files);
 if (!crypto.subtle.timingSafeEqual) {
   crypto.subtle.timingSafeEqual = timingSafeEqual;
   after(() => { delete crypto.subtle.timingSafeEqual; });
@@ -29,7 +35,7 @@ if (!crypto.subtle.timingSafeEqual) {
 const secret = 'a4'.repeat(32);
 const to = 'demo+orders@example.com';
 const request = { key: auth.key, to, action_url: 'https://auth.example.com/confirm?a=123&token=$&' };
-function setup(overrides = {}) {
+function setup(overrides = {}, handler = worker) {
   const sent = [];
   const env = {
     SEND_SECRET: secret, FROM_EMAIL: 'team@example.com', ACTION_ORIGIN: 'https://auth.example.com',
@@ -37,7 +43,7 @@ function setup(overrides = {}) {
     ...overrides,
   };
   function call(body = request, { method = 'POST', path = '/send', headers = {} } = {}) {
-    return worker.fetch(new Request('https://worker.example.com' + path, {
+    return handler.fetch(new Request('https://worker.example.com' + path, {
       method,
       headers: { Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json; charset=utf-8', ...headers },
       body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
@@ -45,6 +51,28 @@ function setup(overrides = {}) {
   }
   return { sent, call };
 }
+
+test('Worker exports round-trip every transactional design and reject every marketing key', async () => {
+  for (const { id } of EmailCatalog) {
+    const key = 'template-' + id;
+    if (!EmailDelivery.transactional(id)) {
+      assert.throws(() => WorkerExport.files([{ ...receipt, key }], ''), /transactional/, key);
+      continue;
+    }
+    await import('../gallery/packs/' + id + '.js');
+    const pack = EmailPacks[id];
+    const message = EmailDelivery.prepare(pack, EmailCore.draft(pack), 0, true);
+    const bundle = WorkerExport.files([message], 'MIT license');
+    const { call, sent } = setup({}, await loadWorker(bundle));
+    assert.equal((await call({ ...request, key })).status, 202, key);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].subject, message.subject);
+    assert.equal(sent[0].html, message.html.replaceAll('{{action_url}}', () => request.action_url.replaceAll('&', '&amp;')));
+    assert.equal(sent[0].text, message.text.replaceAll('{{action_url}}', () => request.action_url));
+    assert.deepEqual(sent[0].attachments.map(a => [a.contentId, Buffer.from(a.content).toString('base64')]),
+      message.attachments.map(a => [a.cid, a.content]));
+  }
+});
 
 test('Worker downloads contain a local binding, documentation and no configured secrets', () => {
   const config = JSON.parse(files['wrangler.jsonc']);

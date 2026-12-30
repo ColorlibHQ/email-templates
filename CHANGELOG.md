@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added four editable email designs for shipping confirmation, appointment reminders, invoice payment reminders and back-in-stock alerts. The three transactional designs also include Cloudflare Worker exports.
 - Added regression, build and Chrome checks to GitHub Actions and automatic verification of the live gallery and Email Workbench after each successful Pages deployment.
 - Added isolated Plunk and listmonk API tests to GitHub Actions for image uploads, templates and unscheduled campaign drafts without email delivery.
 - Updated MJML to 5.4.1 and patched its development dependencies. The build no longer installs `cross-spawn`. Added a regression test for inline styles and HTML attributes.

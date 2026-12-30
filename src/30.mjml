@@ -1,0 +1,83 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Your portrait session at Stillroom is tomorrow</mj-title>
+    <mj-preview>Tuesday, June 8 at 10 AM Pacific. Find the studio or change your booking.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#322043" font-size="16px" line-height="1.55" align="center" />
+      <mj-button background-color="#532a85" color="#ffffff" border-radius="30px" inner-padding="15px 32px" padding="0" font-weight="700" font-size="15px" />
+      <mj-class name="display" font-family="Georgia, Times New Roman, serif" line-height="1.1" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .headline div { font-size: 41px !important; }
+        .appointment td { padding-left: 12px !important; padding-right: 12px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f3eef7">
+
+    <!-- Studio -->
+    <mj-section background-color="#e6daf6" padding="30px 20px 24px">
+      <mj-column>
+        <mj-text color="#532a85" font-size="15px" font-weight="800" text-transform="uppercase" letter-spacing="3.5px" padding="0">Stillroom</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Appointment reminder -->
+    <mj-section background-color="#e6daf6" padding="0 32px 36px">
+      <mj-column>
+        <mj-text mj-class="display" font-size="58px" letter-spacing="-2px" css-class="headline" padding="0 0 18px">See you<br/><em>tomorrow.</em></mj-text>
+        <mj-text padding="0">Hi Maya, we’ve set aside 45 minutes for your portrait session with Jules.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Booking details -->
+    <mj-section background-color="#e6daf6" padding="0 30px 32px">
+      <mj-column>
+        <mj-table css-class="appointment" cellpadding="0" cellspacing="0" padding="0" color="#322043" line-height="1.45">
+          <tr>
+            <td width="30%" align="center" style="border-radius:16px 0 0 16px;background-color:#532a85;color:#ffffff;padding:22px 14px;">
+              <span style="font-size:12px;letter-spacing:2px;font-weight:700;">JUN</span><br/>
+              <strong style="font-family:Georgia,serif;font-size:52px;font-weight:400;line-height:1.1;">8</strong>
+            </td>
+            <td width="70%" style="border-radius:0 16px 16px 0;background-color:#ffffff;padding:20px 26px;">
+              <strong style="font-size:18px;">Tuesday</strong><br/>
+              <span style="font-size:16px;">10:00–10:45 AM</span><br/>
+              <span style="font-size:14px;color:#625370;">Pacific time · Studio 2</span>
+            </td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Studio directions -->
+    <mj-section background-color="#fffcf5" padding="36px 26px 28px">
+      <mj-column>
+        <mj-text mj-class="display" font-size="27px" padding="0 0 10px">Finding the studio</mj-text>
+        <mj-text padding="0 0 18px">42 Alder Street, Portland, OR<br/>Use the blue door next to the bookstore.</mj-text>
+        <mj-divider width="52px" padding="4px 0 22px" border-color="#af97d1" border-width="1px" />
+        <mj-text font-size="15px" padding="0">Please arrive five minutes early. We’ll have a changing room ready for you.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Reschedule or cancel -->
+    <mj-section background-color="#fffcf5" padding="0 24px 32px">
+      <mj-column>
+        <mj-button href="#">Manage appointment</mj-button>
+        <mj-text color="#61536c" font-size="13px" padding="14px 0 0">View your booking, reschedule or cancel.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Contact -->
+    <mj-section background-color="#e6daf6" padding="20px 22px">
+      <mj-column>
+        <mj-text font-size="14px" padding="0">Questions? Reply here to reach the Stillroom team.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

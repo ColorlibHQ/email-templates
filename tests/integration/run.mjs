@@ -16,6 +16,8 @@ const plunk = provider === 'plunk';
 const endpoint = plunk ? 'http://127.0.0.1:19852' : 'http://127.0.0.1:19090';
 const mediaPrefix = plunk ? 'http://127.0.0.1:19202/plunk-tests/' : endpoint + '/uploads/';
 const from = 'studio@example.test';
+// Check the application's classification independently before creating any drafts.
+const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31']);
 const auth = plunk ? 'Bearer ' + key : 'Basic ' + Buffer.from('workbench:' + key).toString('base64');
 const env = plunk ? { PLUNK_URL: endpoint, PLUNK_FROM: from, PLUNK_API_KEY: key }
   : { LISTMONK_URL: endpoint, LISTMONK_USER: 'workbench', LISTMONK_TOKEN: key };
@@ -109,7 +111,8 @@ async function verifySave(page, { project, operation, name }, saved) {
   }
   const campaign = operation === 'campaign';
   const content = providerContent(provider, operation, pack, state, message);
-  const tx = content.transactional;
+  const tx = transactional.has(project.id);
+  assert.equal(content.transactional, tx);
   const urls = await checkImages(content.images, saved);
   const expected = applyImageURLs(content.html, urls);
   assert.match(saved.id, plunk ? /^[\da-f-]{36}$/ : /^\d+$/);
@@ -164,8 +167,8 @@ async function exerciseCatalog(origin, verify) {
       messages: structuredClone(AccountKit.defaults),
     } : EmailCore.draft(pack);
     const project = EmailDelivery.project(pack, state, message);
-    const tx = ['10', '11', '21', '22', '23', 'account'].includes(id);
-    assert.equal(EmailDelivery.transactional(id), tx);
+    const tx = transactional.has(id);
+    assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
     let template;
     for (const operation of tx ? ['template'] : ['template', 'campaign']) {
       const name = `Design ${id}-${message} ${operation}`;

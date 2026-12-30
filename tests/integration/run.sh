@@ -113,11 +113,23 @@ runner=$last
 COPYFILE_DISABLE=1 tar --no-xattrs -cf - package.json index.html LICENSE-MIT gallery screenshots \
   scripts/*.mjs tests/integration/*.mjs node_modules/playwright-core node_modules/nodemailer |
   docker cp - "$runner:/workbench"
+
+# Compute expectations before exercising either API. The browser also saves
+# four edited templates and two marketing drafts, independently of catalog size.
+counts=$(docker exec -i "$runner" node --input-type=module <<'JS'
+import './gallery/catalog.js';
+import './gallery/kit.js';
+import './gallery/delivery.js';
+const marketing = EmailCatalog.filter(({ id }) => !EmailDelivery.transactional(id));
+console.log(EmailCatalog.length + AccountKit.defaults.length + 4, marketing.length + 2);
+JS
+)
+read -r templates drafts <<< "$counts"
+
 docker exec -e TEST_KEY="$token" "$runner" node tests/integration/run.mjs "$provider"
 
-# 31 catalog templates + 4 edited examples, 23 catalog drafts + 2 edited examples.
 if [[ $provider == plunk ]]; then
-  docker exec -i "$api" node - verify 35 25 < tests/integration/plunk.cjs
+  docker exec -i "$api" node - verify "$templates" "$drafts" < tests/integration/plunk.cjs
 else
-  sql -v templates=35 -v drafts=25 < tests/integration/verify-listmonk.sql
+  sql -v templates="$templates" -v drafts="$drafts" < tests/integration/verify-listmonk.sql
 fi

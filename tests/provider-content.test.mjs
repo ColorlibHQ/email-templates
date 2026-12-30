@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyImageURLs, listmonkHTML, localImages, providerContent } from '../scripts/provider-content.mjs';
+import '../gallery/catalog.js';
 import '../gallery/packs/account.js';
 
-for (let id = 1; id <= 28; id++) await import('../gallery/packs/' + id + '.js');
+for (const { id } of EmailCatalog) await import('../gallery/packs/' + id + '.js');
 
 const { AccountKit, EmailPacks, EmailCore, EmailDelivery } = globalThis;
 const slot = '{{ template "content" . }}';
@@ -19,11 +20,11 @@ const account = () => ({
 
 for (const [provider, tags] of Object.entries(providers)) {
   test(provider + ' maps the whole catalog without changing a draft', () => {
-    for (let id = 1; id <= 28; id++) {
+    for (const { id } of EmailCatalog) {
       const pack = EmailPacks[id], state = draft(id);
-      const tx = [10, 11, 21, 22, 23].includes(id);
+      const tx = [10, 11, 21, 22, 23, 29, 30, 31].includes(id);
       const out = providerContent(provider, 'template', pack, state);
-      assert.equal(out.transactional, tx);
+      assert.equal(out.transactional, tx, provider + ' template ' + id);
       assert.equal(out.html.split(slot).length - 1, provider === 'listmonk' && !tx ? 1 : 0);
       assert.ok(out.html.includes('href="' + (tx ? tags.link : tags.unsubscribe) + '"'), 'template ' + id);
       assert.ok(out.text.includes(tx ? tags.action : tags.unsubscribe));

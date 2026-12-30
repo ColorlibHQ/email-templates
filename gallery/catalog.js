@@ -112,4 +112,20 @@ globalThis.EmailCatalog = [
     id: 28, name: 'Pulse', category: 'Newsletters', purpose: 'Weekly technology digest',
     tags: ['dark mode', 'software', 'developer', 'articles', 'cyan'], accent: '#06b6d4', brand: 'Pulse',
   },
+  {
+    id: 29, name: 'Switchback', category: 'Ecommerce', purpose: 'Shipping confirmation',
+    tags: ['transactional', 'order shipped', 'shipment', 'delivery', 'tracking', 'parcel', 'blue'], accent: '#1746c9', brand: 'Switchback',
+  },
+  {
+    id: 30, name: 'Stillroom', category: 'Transactional', purpose: 'Appointment reminder',
+    tags: ['booking', 'confirmation', 'calendar', 'meeting', 'reschedule', 'studio', 'purple'], accent: '#532a85', brand: 'Stillroom',
+  },
+  {
+    id: 31, name: 'Folio', category: 'Transactional', purpose: 'Invoice payment reminder',
+    tags: ['billing', 'balance due', 'payment due', 'freelance', 'finance', 'green'], accent: '#075747', brand: 'Folio',
+  },
+  {
+    id: 32, name: 'Forma', category: 'Ecommerce', purpose: 'Back in stock alert',
+    tags: ['back-in-stock', 'restock', 'product', 'waitlist', 'shop', 'lighting', 'red'], accent: '#a82d12', brand: 'Forma',
+  },
 ];

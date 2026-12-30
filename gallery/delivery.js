@@ -5,7 +5,7 @@
   const maxBytes = 16 * 1024 * 1024;
   const actionTag = '{{action_url}}';
   const testURL = 'https://example.invalid/workbench-test';
-  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23'].includes(String(id));
+  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31'].includes(String(id));
   const types = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';

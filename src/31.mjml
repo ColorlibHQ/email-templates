@@ -1,0 +1,88 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>A reminder from Folio about invoice #1042</mj-title>
+    <mj-preview>The remaining balance of $840.00 is due on July 16.</mj-preview>
+    <mj-font name="Manrope" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Manrope, Arial, sans-serif" />
+      <mj-text color="#162c26" font-size="16px" line-height="1.55" />
+      <mj-button background-color="#075747" color="#ffffff" font-size="16px" font-weight="700" inner-padding="16px 30px" border-radius="4px" padding="0" />
+      <mj-class name="label" font-size="11px" font-weight="800" letter-spacing="1.8px" text-transform="uppercase" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .inset > table > tbody > tr > td { padding-left: 22px !important; padding-right: 22px !important; }
+        .amount div { font-size: 44px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#e9eeea">
+
+    <!-- Brand and reference -->
+    <mj-section background-color="#102f29" padding="24px 38px" css-class="inset">
+      <mj-column>
+        <mj-table padding="0" color="#d7f794" line-height="1.2">
+          <tr>
+            <td style="font-size:30px;font-weight:800;letter-spacing:-1.6px;">Folio</td>
+            <td align="right" style="font-family:Courier New,monospace;font-size:14px;color:#ffffff;">Invoice #1042</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Balance and due date -->
+    <mj-section background-color="#d7f794" padding="36px 38px 32px" css-class="inset">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 4px">Balance due</mj-text>
+        <mj-text font-size="58px" font-weight="800" letter-spacing="-2px" line-height="1.16" css-class="amount" padding="0 0 10px">$840.00</mj-text>
+        <mj-text font-size="16px" padding="0">Due Friday, July 16, 2027</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment reminder -->
+    <mj-section background-color="#ffffff" padding="34px 38px 24px" css-class="inset">
+      <mj-column>
+        <mj-text font-weight="800" font-size="21px" padding="0 0 10px">Hi Jordan,</mj-text>
+        <mj-text padding="0">A quick reminder that the final payment for your identity design project is due this Friday. Thanks again for working with us.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invoice breakdown -->
+    <mj-section background-color="#ffffff" padding="0 38px 26px" css-class="inset">
+      <mj-column>
+        <mj-table padding="0" cellpadding="0" cellspacing="0" font-size="15px" color="#162c26" line-height="1.45">
+          <tr>
+            <td width="62%" style="padding:14px 0;border-top:1px solid #d5dfda;">Brand identity design</td>
+            <td align="right" style="padding:14px 0;border-top:1px solid #d5dfda;">$1,400.00</td>
+          </tr>
+          <tr>
+            <td style="padding:0 0 14px;">Deposit received</td>
+            <td align="right" style="padding:0 0 14px;">−$560.00</td>
+          </tr>
+          <tr>
+            <td style="padding-top:14px;border-top:1px solid #163f32;font-weight:800;">Total due (USD)</td>
+            <td align="right" style="padding-top:14px;border-top:1px solid #163f32;font-weight:800;">$840.00</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invoice link -->
+    <mj-section background-color="#ffffff" padding="0 38px 28px" css-class="inset">
+      <mj-column>
+        <mj-button href="#" width="100%">View and pay invoice</mj-button>
+        <mj-text font-size="14px" color="#50665e" padding="18px 0 0">Already paid? Thank you. You can ignore this reminder.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Billing support -->
+    <mj-section background-color="#f6f9f6" padding="22px 38px" css-class="inset">
+      <mj-column>
+        <mj-text font-size="14px" padding="0">If anything looks off, reply to this email and we’ll check it with you.<br/><strong>The Folio team</strong></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

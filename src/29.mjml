@@ -1,0 +1,85 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Your Switchback order is on its way</mj-title>
+    <mj-preview>Track order SB-2841. Expected delivery is Friday, May 14.</mj-preview>
+    <mj-font name="Manrope" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Manrope, Arial, sans-serif" />
+      <mj-text color="#0b2146" font-size="16px" line-height="1.55" />
+      <mj-button background-color="#1746c9" color="#ffffff" font-size="16px" font-weight="800" border-radius="8px" inner-padding="15px 32px" padding="0" />
+      <mj-class name="label" font-size="11px" font-weight="800" letter-spacing="1.8px" text-transform="uppercase" color="#456082" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .headline div { font-size: 34px !important; }
+        .inset > table > tbody > tr > td { padding-left: 22px !important; padding-right: 22px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eff4fc">
+
+    <!-- Store and order number -->
+    <mj-section background-color="#ffffff" padding="22px 34px" css-class="inset">
+      <mj-column>
+        <mj-table padding="0" color="#0b2146" line-height="1.2">
+          <tr>
+            <td width="60%" style="font-size:23px;font-weight:800;letter-spacing:-1px;">Switchback</td>
+            <td align="right" style="font-size:13px;font-weight:700;">Order #SB-2841</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Shipping announcement -->
+    <mj-section background-color="#ddecff" padding="32px 22px 22px">
+      <mj-column>
+        <mj-text align="center" mj-class="label" color="#1746c9" padding="0 0 8px">Shipping confirmation</mj-text>
+        <mj-text align="center" css-class="headline" font-size="46px" font-weight="800" line-height="1.12" letter-spacing="-1.8px" padding="0">It’s on the way!</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Delivery illustration -->
+    <mj-section background-color="#ddecff" padding="0">
+      <mj-column>
+        <mj-image padding="0" src="images/transit.jpg" alt="A delivery truck crossing a mountain pass" width="600px" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Delivery estimate and tracking -->
+    <mj-section background-color="#ffffff" padding="32px 34px 28px" css-class="inset">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 4px">Estimated delivery</mj-text>
+        <mj-text font-size="27px" line-height="1.3" font-weight="800" letter-spacing="-0.6px" padding="0 0 22px">Friday, May 14</mj-text>
+        <mj-table padding="0 0 24px" font-size="13px" font-weight="700" color="#1746c9">
+          <tr>
+            <td width="33%" style="border-top:5px solid #1746c9;padding-top:8px;">Packed</td>
+            <td width="34%" align="center" style="border-top:5px solid #1746c9;padding-top:8px;">Shipped</td>
+            <td width="33%" align="right" style="border-top:5px solid #dfe7f3;color:#526682;padding-top:8px;">Delivery next</td>
+          </tr>
+        </mj-table>
+        <mj-button href="#" width="100%">Track my package</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Shipment details -->
+    <mj-section background-color="#ffffff" padding="0 34px 26px" css-class="inset">
+      <mj-column>
+        <mj-divider border-color="#dfe7f3" border-width="1px" padding="0 0 20px" />
+        <mj-text mj-class="label" padding="0 0 5px">Inside this shipment</mj-text>
+        <mj-text font-size="15px" font-weight="700" padding="0 0 16px">1 × Ridge daypack · Midnight</mj-text>
+        <mj-text mj-class="label" padding="0 0 5px">Tracking number</mj-text>
+        <mj-text font-size="15px" padding="0">Ground delivery · SB 9081 6420</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Support -->
+    <mj-section background-color="#0b2146" padding="20px 34px" css-class="inset">
+      <mj-column>
+        <mj-text color="#ffffff" font-size="14px" padding="0">Questions about your delivery? Reply to this email and our team will help.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>
