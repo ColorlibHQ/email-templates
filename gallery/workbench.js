@@ -433,7 +433,7 @@
       if (target.dataset.upload) upload(target);
       else if (target.id === 'preset') {
         if (EmailCore.presetIndex(pack, state) === -1 &&
-            !confirm('Replace your custom status copy with this sample? Your brand, links and layout will stay the same.')) {
+            !confirm('Replace your custom text for this preset? Your brand, links and layout will stay the same.')) {
           target.value = '-1';
           return;
         }

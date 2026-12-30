@@ -197,6 +197,63 @@ test('Incident presets rebuild identical HTML and preserve custom fields, brandi
   assert.throws(() => EmailCore.withPreset(pack, initial, 3), /preset/);
 });
 
+test('Meeting and classroom presets keep custom dates, links, brand and hidden sections', async () => {
+  for (const [id, date, hide, sample, omitted] of [
+    [41, 'Thursday, May 13, 2027', 'Preparation', 'Starting soon', 'Review both layouts'],
+    [42, 'Wednesday, May 12', 'Garden illustration', 'Preschool news', 'images/garden.jpg'],
+  ]) {
+    const pack = EmailPacks[id], initial = EmailCore.draft(pack);
+    initial.brand = 'Maple & Co';
+    initial.hidden.push(pack.sections.indexOf(hide));
+    initial.values[pack.fields.findIndex(f => f.raw === date)] = 'Friday, May 7';
+    initial.values[pack.fields.findIndex(f => f.type === 'button') - 1] = 'https://example.test/visit';
+    const state = EmailCore.withPreset(pack, initial, 1);
+    assert.equal(EmailCore.presetIndex(pack, state), 1);
+    const full = EmailCore.render(pack, { ...state, hidden: [] });
+    const source = path('src/' + id + '.mjml');
+    assert.equal(full.html, await compile(full.mjml, source));
+    const files = EmailCore.files(pack, state, common);
+    // Hiding the only image lets MJML drop its unused mobile CSS on a fresh compile.
+    const body = html => html.slice(html.indexOf('<body'));
+    assert.equal(body(files['index.html']), body(await compile(files['template.mjml'], source)));
+    assert.equal(checkAssets(files).size, 0);
+    for (const name of ['message.txt', 'index.html', 'template.mjml']) {
+      assert.ok(files[name].includes(sample) && files[name].includes('Friday, May 7'));
+      assert.ok(files[name].includes('https://example.test/visit') && !files[name].includes(omitted));
+    }
+    assert.equal(files['subject.txt'], pack.presets.values[0][1] + '\n' + pack.presets.values[1][1]);
+    assert.ok(files['message.txt'].includes(initial.brand));
+    assert.deepEqual(EmailCore.withPreset(pack, state, 0), initial);
+  }
+});
+
+test('Donation appeal keeps the gift and donation link without the optional deadline', () => {
+  const pack = EmailPacks[43], state = EmailCore.draft(pack);
+  state.hidden.push(pack.sections.indexOf('Donation deadline'));
+  state.values[pack.fields.findIndex(f => f.type === 'button') - 1] = 'https://example.test/donate';
+  const files = EmailCore.files(pack, state, common);
+  assert.ok(checkAssets(files).has('images/cart.jpg'));
+  for (const name of ['index.html', 'message.txt']) {
+    assert.doesNotMatch(files[name], /Give by June 1/);
+    for (const item of ['$25 buys two books', 'https://example.test/donate', 'Unsubscribe']) {
+      assert.ok(files[name].includes(item));
+    }
+  }
+});
+
+test('Ticket matches the studio invitation and has a single pass link', () => {
+  for (const id of [37, 44]) {
+    const pack = EmailPacks[id], state = EmailCore.draft(pack);
+    const { text } = EmailCore.render(pack, state);
+    for (const detail of ['Studio Supper', 'Saturday', 'May 22', '2027', '6–9 pm Pacific', '18 Alder Lane', 'Portland, OR']) {
+      assert.ok(text.includes(detail), detail);
+    }
+  }
+  const ticket = EmailPacks[44];
+  assert.deepEqual(ticket.fields.filter(f => f.type === 'link').map(f => f.raw), ['#']);
+  assert.deepEqual(ticket.fields.filter(f => f.type === 'button').map(f => f.raw), ['View my ticket']);
+});
+
 test('Invoice text separates the customer, issue date, itemized charges and total', () => {
   const pack = EmailPacks[35], state = EmailCore.draft(pack);
   state.values[pack.fields.findIndex(f => f.raw === 'Willow Press')] = 'Maple & Co';

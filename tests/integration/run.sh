@@ -120,9 +120,15 @@ counts=$(docker exec -i "$runner" node --input-type=module <<'JS'
 import './gallery/catalog.js';
 import './gallery/kit.js';
 import './gallery/delivery.js';
-const marketing = EmailCatalog.filter(({ id }) => !EmailDelivery.transactional(id));
-// Two additional incident stages, four template saves and two draft saves in Chrome.
-console.log(EmailCatalog.length + AccountKit.defaults.length + 2 + 4, marketing.length + 2);
+let templates = AccountKit.defaults.length + 4;
+let drafts = 2;
+for (const { id } of EmailCatalog) {
+  await import('./gallery/packs/' + id + '.js');
+  const variants = EmailPacks[id].presets?.options.length ?? 1;
+  templates += variants;
+  if (!EmailDelivery.transactional(id)) drafts += variants;
+}
+console.log(templates, drafts);
 JS
 )
 read -r templates drafts <<< "$counts"

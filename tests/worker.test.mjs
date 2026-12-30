@@ -85,6 +85,26 @@ test('Worker exports round-trip every transactional design and reject every mark
   }
 });
 
+test('Meeting and ticket links remain private to each Worker request', async () => {
+  for (const id of [41, 44]) {
+    await import('../gallery/packs/' + id + '.js');
+    const pack = EmailPacks[id], draft = EmailCore.draft(pack);
+    const state = id === 41 ? EmailCore.withPreset(pack, draft, 1) : draft;
+    const message = EmailDelivery.prepare(pack, state, 0, true);
+    const { call, sent } = setup({}, await loadWorker(WorkerExport.files([message], 'MIT')));
+    const urls = ['https://auth.example.com/first', 'https://auth.example.com/second'];
+    for (const [i, url] of urls.entries()) {
+      const recipient = 'guest' + i + '@example.test';
+      assert.equal((await call({ key: message.key, to: recipient, action_url: url })).status, 202);
+      assert.equal(sent[i].to, recipient);
+      for (const body of [sent[i].html, sent[i].text]) {
+        assert.ok(body.includes(url) && !body.includes(urls[1 - i]));
+        assert.ok(body.includes(id === 41 ? 'Starting soon' : 'View my ticket'));
+      }
+    }
+  }
+});
+
 test('Worker downloads contain a local binding, documentation and no configured secrets', () => {
   const config = JSON.parse(files['wrangler.jsonc']);
   assert.deepEqual(config.send_email, [{ name: 'EMAIL' }]);

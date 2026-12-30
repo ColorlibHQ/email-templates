@@ -1,0 +1,90 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Help stock the summer book cart at Birch Park</mj-title>
+    <mj-preview>A gift of $25 buys two new books for neighborhood readers.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#322b26" font-size="17px" line-height="1.55" padding="0" />
+      <mj-button background-color="#b33d18" color="#ffffff" border-radius="4px" inner-padding="16px 31px" font-weight="700" font-size="17px" padding="0" />
+      <mj-class name="display" font-family="Georgia, Times New Roman, serif" line-height="1.02" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .appeal div { font-size: 41px !important; letter-spacing: -1.6px !important; }
+        .impact div { font-size: 24px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f0eee7">
+
+    <!-- Organization -->
+    <mj-section background-color="#ffffff" padding="23px 6% 20px">
+      <mj-column>
+        <mj-table role="presentation" cellpadding="0" cellspacing="0" padding="0" line-height="1.3">
+          <tr>
+            <td width="55%" style="font-family:Georgia,serif;font-size:23px;font-weight:bold;letter-spacing:-1px;color:#b33d18;">Open Shelf</td>
+            <td align="right" style="font-size:13px;font-weight:600;color:#685d54;">Summer book drive</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Campaign goal -->
+    <mj-section background-color="#fff1d2" padding="23px 6%">
+      <mj-column>
+        <mj-text mj-class="display" css-class="appeal" font-size="56px" letter-spacing="-2.5px" align="center"><h1 style="font:inherit;margin:0;">100 books.<br/>One <em>summer.</em></h1></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Project photo -->
+    <mj-section background-color="#ffffff" padding="0">
+      <mj-column>
+        <mj-image padding="0" src="images/cart.jpg" width="600px" alt="Colorful books on a yellow library cart in the park" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Project story -->
+    <mj-section background-color="#ffffff" padding="22px 7% 14px">
+      <mj-column>
+        <mj-text>One reader visited our Birch Park cart three times in a day. First for a mystery, then a comic, then a book for her brother.</mj-text>
+        <mj-text padding="14px 0 0">We’re raising <strong>$1,250</strong> for 100 books that kids can take home and keep.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Gift impact and donation link -->
+    <mj-section background-color="#ffffff" padding="6px 6% 23px">
+      <mj-column>
+        <mj-text mj-class="display" css-class="impact" font-size="29px" letter-spacing="-0.6px" color="#b33d18" align="center" padding="0 0 18px">$25 buys two books.</mj-text>
+        <mj-button href="#">Support the book cart</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Donation deadline -->
+    <mj-section background-color="#ffffff" padding="0 8% 20px">
+      <mj-column>
+        <mj-text align="center" color="#685d54" font-size="15px">Give by June 1 to help us stock the cart before school lets out.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Thank you -->
+    <mj-section background-color="#ffffff" padding="3px 8% 28px">
+      <mj-column>
+        <mj-divider border-color="#e6dcd0" border-width="1px" padding="0 0 21px" />
+        <mj-text>Thank you for giving our neighbors something new to read.</mj-text>
+        <mj-text font-weight="700" padding="13px 0 0">Nora and the Open Shelf volunteers</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Supporter preferences -->
+    <mj-section padding="22px 6% 26px">
+      <mj-column>
+        <mj-text font-size="14px" color="#62564d" align="center">Open Shelf · 84 Elm Street<br/>Portland, OR 97214</mj-text>
+        <mj-text font-size="14px" padding="7px 0 0" align="center">Questions? Reply to this email.<br/><a href="#" style="color:#b33d18;text-decoration:underline;">Unsubscribe</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

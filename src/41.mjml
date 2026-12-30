@@ -1,0 +1,88 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Tomorrow’s homepage design review</mj-title>
+    <mj-preview>We’ll choose a layout for the homepage. Bring one question about each option.</mj-preview>
+    <mj-font name="Manrope" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Manrope, Arial, sans-serif" />
+      <mj-text color="#172238" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#c4f875" color="#132238" border-radius="8px" align="left" font-size="17px" font-weight="800" inner-padding="16px 38px" padding="0" />
+      <mj-class name="label" font-size="12px" font-weight="800" letter-spacing="2px" text-transform="uppercase" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .meeting div { font-size: 37px !important; letter-spacing: -1.5px !important; }
+        .time div { font-size: 18px !important; }
+        .agenda td { font-size: 15px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eef1f7">
+
+    <!-- Organizer -->
+    <mj-section background-color="#172238" padding="25px 7% 0">
+      <mj-column>
+        <mj-table role="presentation" padding="0" color="#ffffff" line-height="1.2">
+          <tr>
+            <td width="55%" style="font-size:23px;font-weight:800;letter-spacing:-1px;">Tandem</td>
+            <td align="right" style="color:#c4f875;font-size:13px;font-weight:800;">Tomorrow</td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#414c60" border-width="1px" padding="22px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Meeting and time -->
+    <mj-section background-color="#172238" padding="32px 7% 24px">
+      <mj-column>
+        <mj-text mj-class="label" color="#c0cbdf" padding="0 0 9px">Online meeting</mj-text>
+        <mj-text css-class="meeting" color="#ffffff" font-size="56px" font-weight="800" letter-spacing="-2.6px" line-height="1.1"><h1 style="font:inherit;margin:0;">Design review</h1></mj-text>
+        <mj-text color="#ffffff" padding="24px 0 2px" font-size="18px" font-weight="600">Thursday, May 13, 2027</mj-text>
+        <mj-text css-class="time" color="#ffffff" font-size="22px" font-weight="700">10:00–10:30 am Pacific</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Meeting link -->
+    <mj-section background-color="#172238" padding="0 7% 36px">
+      <mj-column>
+        <mj-button href="#">Join meeting</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Agenda -->
+    <mj-section background-color="#ffffff" padding="32px 7% 26px">
+      <mj-column>
+        <mj-text mj-class="label" color="#52607a">On the agenda</mj-text>
+        <mj-text padding="7px 0 20px" font-size="23px" font-weight="800" line-height="1.3" letter-spacing="-0.6px">Which homepage should we build?</mj-text>
+        <mj-table role="presentation" css-class="agenda" padding="0" font-size="16px" color="#172238" line-height="1.5" cellpadding="0" cellspacing="0">
+          <tr>
+            <td width="26%" valign="top" style="padding:12px 8px 12px 0;border-top:1px solid #dfe4ec;font-weight:800;">10 min</td>
+            <td style="padding:12px 0;border-top:1px solid #dfe4ec;">Walk through both layouts.</td>
+          </tr>
+          <tr>
+            <td valign="top" style="padding:12px 8px 0 0;border-top:1px solid #dfe4ec;font-weight:800;">20 min</td>
+            <td style="padding:12px 0 0;border-top:1px solid #dfe4ec;">Compare feedback and pick one to test.</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Preparation -->
+    <mj-section background-color="#ffffff" padding="0 7% 32px">
+      <mj-column background-color="#eff3fc" padding="19px 22px" border-radius="8px">
+        <mj-text font-size="15px" padding="0 0 5px">Pick one question to ask about each layout.</mj-text>
+        <mj-text font-size="15px" font-weight="800"><a href="#" style="color:#264398;text-decoration:underline;">Review both layouts</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Host contact -->
+    <mj-section padding="22px 7%">
+      <mj-column>
+        <mj-text font-size="14px" color="#52607a">Can’t join? Reply to this email to reach the host.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

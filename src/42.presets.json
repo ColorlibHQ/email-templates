@@ -1,0 +1,13 @@
+{
+  "label": "Class group",
+  "hint": "Switch the subject, preview, heading and activities. Keep the school name, dates, permission slip and visit details.",
+  "options": ["Classroom", "Preschool"],
+  "fields": [
+    ["Room 6 news · Garden visit on Friday", "Preschool news · Garden visit on Friday"],
+    ["Please return the permission slip by Wednesday. We’ll bring the seeds and tools.", "Our little gardeners head to the park on Friday. Please sign the form by Wednesday."],
+    ["Room 6 news", "Preschool news"],
+    ["How tall is a pea plant?", "What’s inside a pea pod?"],
+    ["Our seedlings have their first leaves! This week we’ll measure each shoot and plot its growth on a class chart.", "We’ll open a pea pod, count the peas together and make prints with green paint and round sponges."],
+    ["Find two leaves and measure them. How much longer is one than the other?", "Look for three shades of green on your next walk. Which one would you use to paint a pea?"]
+  ]
+}

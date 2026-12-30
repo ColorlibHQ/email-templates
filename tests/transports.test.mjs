@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import nodemailer from 'nodemailer';
 import { createTransports } from '../scripts/transports.mjs';
+import '../gallery/catalog.js';
 import '../gallery/core.js';
 import '../gallery/delivery.js';
 
@@ -20,7 +21,7 @@ const message = {
   from: 'extra@example.test', envelope: { to: 'extra@example.test' }, headers: { Bcc: 'extra@example.test' },
 };
 
-test('new templates preserve HTML, text and inline assets in each supported test transport', async () => {
+test('templates and presets preserve HTML, text and inline assets in each supported test transport', async () => {
   const captured = [];
   const transports = createTransports(env, {
     createTransport() {
@@ -34,21 +35,25 @@ test('new templates preserve HTML, text and inline assets in each supported test
       return Response.json({ success: true, result: { queued: [env.CLOUDFLARE_TO] } });
     },
   });
-  for (const id of [33, 34, 35, 36, 37, 38, 39, 40]) {
+  for (const { id } of EmailCatalog) {
     await import('../gallery/packs/' + id + '.js');
-    const pack = EmailPacks[id], email = EmailDelivery.prepare(pack, EmailCore.draft(pack));
-    for (const provider of ['mailpit', 'smtp', 'cloudflare']) {
-      if (provider === 'cloudflare' && !EmailDelivery.transactional(id)) continue;
-      await transports[provider].send(email);
-      const { html, text, attachments } = captured.pop();
-      assert.equal(html, email.html);
-      assert.equal(text, email.text);
-      assert.doesNotMatch(html + text, /otp_code|action_url/);
-      if (id === 34) assert.ok(html.includes(EmailCore.sampleCode) && text.includes(EmailCore.sampleCode));
-      assert.equal(attachments.length, [33, 36, 37, 38].includes(id) ? 1 : 0);
-      for (const file of attachments) {
-        assert.ok(html.includes('cid:' + file.cid));
-        assert.equal(file.content.toString('base64'), pack.assets['images/' + file.filename]);
+    const pack = EmailPacks[id], draft = EmailCore.draft(pack);
+    for (let i = 0; i < (pack.presets?.options.length ?? 1); i++) {
+      const email = EmailDelivery.prepare(pack, i ? EmailCore.withPreset(pack, draft, i) : draft);
+      for (const provider of ['mailpit', 'smtp', 'cloudflare']) {
+        if (provider === 'cloudflare' && !EmailDelivery.transactional(id)) continue;
+        await transports[provider].send(email);
+        const { html, text, attachments } = captured.pop();
+        assert.equal(html, email.html);
+        assert.equal(text, email.text);
+        assert.doesNotMatch(html + text, /otp_code|action_url/);
+        if (id === 34) assert.ok(html.includes(EmailCore.sampleCode) && text.includes(EmailCore.sampleCode));
+        assert.equal(attachments.length, Object.keys(pack.assets).length);
+        for (const file of attachments) {
+          const cloudflare = provider === 'cloudflare';
+          assert.ok(html.includes('cid:' + (cloudflare ? file.content_id : file.cid)));
+          assert.equal(cloudflare ? file.content : file.content.toString('base64'), pack.assets['images/' + file.filename]);
+        }
       }
     }
   }

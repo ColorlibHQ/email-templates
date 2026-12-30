@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added templates 41–44 for online meeting reminders, classroom newsletters, fundraising appeals and event ticket confirmations. The two campaign designs include local images. The two transactional designs support private links and Worker exports.
+- Added meeting timing and class group presets in Email Workbench. The Plunk and listmonk integration suites now test every preset, including unsent campaign drafts.
 - Added templates 37–40 for event RSVPs, course launches, partial refunds and service incidents. The two campaign designs include local images. The two transactional designs support Worker exports.
 - Added editable incident stages with undo and draft recovery. Included setup notes in the editor and ZIPs for the four new designs.
 - Fixed listmonk campaign saves for larger template libraries by loading metadata and checking individual wrapper candidates. The response size limit remains in place.

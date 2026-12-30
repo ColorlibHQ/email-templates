@@ -164,4 +164,24 @@ globalThis.EmailCatalog = [
     guide: 'Use the status preset as a starting point. Update the service, region, timestamps, guidance and support address. Link the button to your status page.',
     tags: ['outage', 'status update', 'downtime', 'service disruption', 'monitoring', 'resolved', 'purple'], accent: '#4937bd', brand: 'Portico',
   },
+  {
+    id: 41, name: 'Tandem', category: 'Transactional', purpose: 'Meeting reminder',
+    guide: 'Choose a reminder time, then edit the date, time zone and agenda. Set the meeting link or leave it unset for a per-recipient action_url. Add the preparation link or hide that section. Your calendar or sending tool handles timing.',
+    tags: ['online meeting', 'video call', 'conference call', 'agenda', 'remote', 'join', 'green'], accent: '#c4f875', brand: 'Tandem',
+  },
+  {
+    id: 42, name: 'Sprout Hill', category: 'Newsletters', purpose: 'Classroom newsletter',
+    guide: 'Choose Classroom or Preschool before editing the activities. Update the week, dates, school address and form link. Hide unused dates or the illustration in Sections.',
+    tags: ['preschool newsletter', 'teacher', 'school', 'parents', 'family', 'weekly', 'education', 'garden', 'green'], accent: '#105544', brand: 'Sprout Hill',
+  },
+  {
+    id: 43, name: 'Open Shelf', category: 'Marketing', purpose: 'Fundraising appeal',
+    guide: 'Replace the sample goal, gift amounts, story, photo and address. Set the button to your donation page. You can hide the deadline in Sections. Your donation provider collects gifts.',
+    tags: ['fundraiser', 'nonprofit', 'non-profit', 'charity', 'donation request', 'donate', 'giving', 'library', 'orange'], accent: '#b33d18', brand: 'Open Shelf',
+  },
+  {
+    id: 44, name: 'Paperclub Ticket', category: 'Events', purpose: 'Event ticket confirmation',
+    guide: 'Match the date, venue and arrival instructions to your event. Leave the ticket button unset for a private action_url from your app, or link to a sign-in page. Your ticketing system issues the pass.',
+    tags: ['transactional', 'registration confirmation', 'booking', 'admission', 'entry pass', 'studio supper', 'red'], accent: '#a42a1d', brand: 'Paperclub',
+  },
 ];

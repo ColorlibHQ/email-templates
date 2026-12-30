@@ -11,7 +11,7 @@ const { project, restore, prepare, transactional } = EmailDelivery;
 const { account } = EmailPacks;
 const tag = '{{action_url}}';
 const testURL = 'https://example.invalid/workbench-test';
-const allowed = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40];
+const allowed = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40, 41, 44];
 const roundTrip = (pack, state, message) =>
   restore(pack, JSON.parse(JSON.stringify(project(pack, state, message))));
 const kit = () => ({

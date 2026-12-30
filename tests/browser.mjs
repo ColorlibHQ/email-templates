@@ -58,11 +58,16 @@ try {
   for (const [id, query] of [
     [33, 'survey reminder'], [34, 'one time password'], [35, 'invoice issued'], [36, 'employee newsletter'],
     [37, 'event rsvp'], [38, 'course launch'], [39, 'refund confirmation'], [40, 'service incident'],
+    [41, 'online meeting reminder'], [42, 'classroom newsletter'], [42, 'preschool newsletter'],
+    [43, 'fundraising appeal'], [44, 'event ticket confirmation'],
   ]) {
     await fill('#search', query);
     assert.equal(await page.locator('.shot').count(), 1);
     assert.equal(await page.locator('.shot').getAttribute('href'), '#preview/' + id);
   }
+  // The broader phrase also matches the in-person appointment reminder.
+  await fill('#search', 'meeting reminder');
+  assert.equal(await page.locator('.shot').first().getAttribute('href'), '#preview/41');
   await fill('#search', 'not-a-real-name');
   await click('#clear');
   await click('[data-cat="5"]');
@@ -110,7 +115,7 @@ try {
   await save('#zip', 'template-01-custom.zip');
   await page.reload();
   assert.equal(await input('#field-brand'), 'South & West');
-  for (const id of [33, 34, 35, 36, 37, 38, 39, 40]) {
+  for (const { id } of EmailCatalog.filter(t => t.id >= 33)) {
     const pack = EmailPacks[id];
     await page.selectOption('#pick', String(id));
     await page.locator('#field-brand').waitFor();
@@ -129,6 +134,20 @@ try {
       await click('[data-action="format"][data-value="text"]');
       const plain = await page.textContent('#code');
       assert.ok(plain.includes('{{otp_code}}') && !plain.includes(EmailCore.sampleCode));
+    }
+    if (id === 41 || id === 42) {
+      const sample = id === 41 ? 'Starting soon' : 'Preschool news';
+      assert.equal(await input('#preset'), '0');
+      await page.selectOption('#preset', '1');
+      await page.frameLocator('#mail').getByText(sample, { exact: true }).waitFor();
+      await click('#undo');
+      assert.equal(await input('#preset'), '0');
+      await click('#redo');
+      await page.reload();
+      assert.equal(await input('#preset'), '1');
+      assert.equal(await input('#field-brand'), 'Maple & Co');
+      await click('[data-action="format"][data-value="text"]');
+      assert.ok((await page.textContent('#code')).includes(sample));
     }
     if (id === 40) {
       assert.equal(await input('#preset'), '0');

@@ -1,0 +1,85 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Your Paperclub ticket for Studio Supper</mj-title>
+    <mj-preview>You’re confirmed for Saturday, May 22, 2027 in Portland. Show your ticket at the door.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text align="center" color="#491f1b" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#a42a1d" color="#ffffff" border-radius="30px" inner-padding="16px 40px" font-size="17px" font-weight="700" padding="0" />
+      <mj-class name="serif" font-family="Georgia, Times New Roman, serif" line-height="1.04" />
+      <mj-class name="label" font-size="12px" font-weight="700" letter-spacing="2px" text-transform="uppercase" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .ticket > table > tbody > tr > td { padding-left: 12px !important; padding-right: 12px !important; }
+        .confirmation div { font-size: 32px !important; }
+        .event div { font-size: 40px !important; letter-spacing: -1.6px !important; }
+        .date { font-size: 60px !important; }
+        .venue { padding-left: 14px !important; font-size: 14px !important; }
+        .studio { font-size: 17px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#491f1b">
+
+    <!-- Reservation confirmation -->
+    <mj-section padding="31px 16px 26px">
+      <mj-column>
+        <mj-text mj-class="label" color="#f6c6a1" letter-spacing="2.7px" padding="0 0 11px"><span aria-hidden="true" style="padding-right:7px;">✦</span> Paperclub <span aria-hidden="true" style="padding-left:7px;">✦</span></mj-text>
+        <mj-text mj-class="serif" color="#fff3d9" font-size="43px" letter-spacing="-1px" css-class="confirmation"><h1 style="font:inherit;margin:0;">You’re confirmed.</h1></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Event ticket -->
+    <mj-section padding="0 36px" css-class="ticket">
+      <mj-column background-color="#fff3d9" padding="15px 5% 22px">
+        <mj-divider border-color="#a42a1d" border-width="4px" border-style="double" padding="0 0 23px" />
+        <mj-text mj-class="serif" font-size="62px" letter-spacing="-2.8px" css-class="event" color="#a42a1d" padding="0 0 10px">Studio <em>Supper</em></mj-text>
+        <mj-text mj-class="label">Dinner and print swap</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Date and venue -->
+    <mj-section padding="0 36px" css-class="ticket">
+      <mj-column background-color="#fff3d9" padding="0 5%">
+        <mj-divider border-color="#c99472" border-width="1px" padding="0 0 23px" />
+        <mj-table role="presentation" cellpadding="0" cellspacing="0" color="#491f1b" padding="0" line-height="1.45">
+          <tr>
+            <td width="38%" align="center" valign="middle" style="border-right:1px solid #c99472;color:#a42a1d;">
+              <div style="font-size:15px;letter-spacing:3px;text-transform:uppercase;font-weight:700;">May</div>
+              <div class="date" style="font-family:Georgia,serif;font-size:86px;line-height:1;letter-spacing:-3px;">22</div>
+              <p style="font-size:15px;letter-spacing:2px;font-weight:700;margin:0;">2027</p>
+            </td>
+            <td class="venue" valign="middle" style="padding-left:30px;font-size:16px;">
+              <strong>Saturday</strong><br/>
+              6–9 pm Pacific<br/>
+              <p style="margin:12px 0 0;"><strong class="studio" style="font-family:Georgia,serif;font-size:22px;font-weight:400;">Paperclub Studio</strong><br/>18 Alder Lane<br/>Portland, OR</p>
+            </td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Ticket link and entry -->
+    <mj-section padding="0 36px" css-class="ticket">
+      <mj-column background-color="#fff3d9" padding="22px 0 15px">
+        <mj-divider border-color="#c99472" border-width="2px" border-style="dashed" padding="0 0 24px" />
+        <mj-button href="#">View my ticket</mj-button>
+        <mj-text font-size="15px" padding="15px 7% 22px">Open your ticket on your phone and show it at the door.</mj-text>
+        <mj-divider border-color="#a42a1d" border-width="4px" border-style="double" padding="0 5%" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Studio information -->
+    <mj-section padding="24px 9% 31px">
+      <mj-column>
+        <mj-text mj-class="serif" font-style="italic" font-size="24px" color="#fff3d9" padding="0 0 10px">Bring a print if you have one.</mj-text>
+        <mj-text font-size="14px" color="#f7dec3">The entrance is step-free. Reply to this email if your plans change or you have dietary or access needs.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

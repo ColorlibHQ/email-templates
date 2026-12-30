@@ -1,0 +1,11 @@
+{
+  "label": "Reminder timing",
+  "hint": "Switch the subject, preview and reminder wording. The date, time, agenda and links stay as entered. This does not schedule an email.",
+  "options": ["Tomorrow", "Starting soon"],
+  "fields": [
+    ["Tomorrow’s homepage design review", "The homepage design review starts soon"],
+    ["We’ll choose a layout for the homepage. Bring one question about each option.", "Join the call to choose a layout for the homepage."],
+    ["Tomorrow", "Starting soon"],
+    ["Pick one question to ask about each layout.", "Have both options open for the discussion."]
+  ]
+}

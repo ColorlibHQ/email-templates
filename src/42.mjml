@@ -1,0 +1,85 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Room 6 news · Garden visit on Friday</mj-title>
+    <mj-preview>Please return the permission slip by Wednesday. We’ll bring the seeds and tools.</mj-preview>
+    <mj-font name="Nunito" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Nunito, Arial, sans-serif" />
+      <mj-text color="#1c4139" font-size="17px" line-height="1.5" padding="0" />
+      <mj-button background-color="#105544" color="#ffffff" align="left" border-radius="28px" inner-padding="14px 26px" padding="0" font-weight="800" font-size="16px" />
+      <mj-class name="date" font-size="14px" letter-spacing="1px" text-transform="uppercase" font-weight="800" color="#994020" />
+      <mj-class name="heading" font-size="25px" font-weight="800" letter-spacing="-0.8px" line-height="1.25" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .news div { font-size: 35px !important; letter-spacing: -1.5px !important; }
+        .calendar > table > tbody > tr > td { padding-left: 14px !important; padding-right: 14px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f4f1e7">
+
+    <!-- School and week -->
+    <mj-section background-color="#fffbed" padding="26px 15px 20px">
+      <mj-column>
+        <mj-text font-size="14px" color="#105544" font-weight="800" letter-spacing="2.3px" text-transform="uppercase" align="center">Sprout Hill</mj-text>
+        <mj-text css-class="news" font-size="54px" font-weight="800" color="#105544" align="center" line-height="1.12" letter-spacing="-2.5px" padding="5px 0 6px"><h1 style="font:inherit;margin:0;">Room 6 news</h1></mj-text>
+        <mj-text align="center" font-weight="700" font-size="16px">Week of May 10, 2027</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Garden illustration -->
+    <mj-section background-color="#fffbed" padding="0">
+      <mj-column>
+        <mj-image padding="0" src="images/garden.jpg" width="600px" alt="A blackbird watches a watering can sprinkle pea shoots in the garden" />
+      </mj-column>
+    </mj-section>
+
+    <!-- This week -->
+    <mj-section background-color="#fffbed" padding="27px 7% 24px">
+      <mj-column>
+        <mj-text mj-class="heading" padding="0 0 7px">How tall is a pea plant?</mj-text>
+        <mj-text>Our seedlings have their first leaves! This week we’ll measure each shoot and plot its growth on a class chart.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Permission slip -->
+    <mj-section css-class="calendar" background-color="#fffbed" padding="0 5% 14px">
+      <mj-column background-color="#ffe7ad" border-radius="16px" padding="22px 6%">
+        <mj-text mj-class="date">Wednesday, May 12</mj-text>
+        <mj-text mj-class="heading" padding="4px 0 7px">Permission slips due</mj-text>
+        <mj-text padding="0 0 17px">Please sign the form for our garden visit by 3 pm.</mj-text>
+        <mj-button href="#">Open permission slip</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Garden visit -->
+    <mj-section css-class="calendar" background-color="#fffbed" padding="0 5% 14px">
+      <mj-column background-color="#e0f1df" border-radius="16px" padding="22px 6%">
+        <mj-text mj-class="date">Friday, May 14</mj-text>
+        <mj-text mj-class="heading" padding="4px 0 7px">Off to the garden</mj-text>
+        <mj-text>We’ll walk to Birch Park at 9 am to plant our peas. Please send a water bottle and shoes that can get muddy.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- At home -->
+    <mj-section background-color="#fffbed" padding="11px 7% 29px">
+      <mj-column>
+        <mj-text mj-class="heading" padding="0 0 7px">Try it at home</mj-text>
+        <mj-text>Find two leaves and measure them. How much longer is one than the other?</mj-text>
+        <mj-text font-weight="800" padding="16px 0 0">See you Monday!<br/>Ms. Rivera</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Family newsletter preferences -->
+    <mj-section padding="22px 7% 27px">
+      <mj-column>
+        <mj-text align="center" font-size="14px">Sprout Hill · 12 Birch Lane<br/>Portland, OR 97214</mj-text>
+        <mj-text align="center" font-size="14px" padding="6px 0 0"><a href="#" style="color:#105544;text-decoration:underline;">Unsubscribe</a> from weekly family news</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>
