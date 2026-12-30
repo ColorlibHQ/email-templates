@@ -52,6 +52,7 @@ tests/                  # Node regression tests and Chrome smoke test
 npm ci                 # locked build dependencies
 npm test               # source parity, editor and ZIP tests
 npm run test:browser    # test gallery and Workbench in Chrome
+npm run test:integration # real Plunk and listmonk APIs in isolated Docker containers
 npm run downloads       # prepare individual ZIP files for publication
 npm run build          # compile every src/*.mjml → N/index.html
 npm run workbench      # loopback gallery, test sender and provider exports
@@ -63,7 +64,7 @@ npm run screenshots    # re-render README thumbnails (needs Google Chrome instal
 
 MJML still pulls in older selectors. `scripts/domutils-compat` re-exports patched `domutils` and restores the `isTag` export from `domhandler` for Cheerio. The `nopt` override keeps `js-beautify` installable on Node 20.19. Recheck these overrides when updating MJML. Run `npm ci`, `npm audit`, the build and both test suites, including the selector test in `tests/packs.test.mjs`.
 
-Keep provider credentials in the local server environment. Use mocked Plunk and listmonk responses in the automated tests. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Keep sending and scheduling out of these integrations.
+Keep provider credentials in the local server environment. Use mocks in the unit and browser suites. Run real provider tests only through `npm run test:integration` with fresh loopback-only containers and empty audiences. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Keep sending and scheduling out of these integrations.
 
 ## Editing or adding a template
 

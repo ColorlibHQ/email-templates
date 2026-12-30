@@ -190,6 +190,7 @@ npm ci
 npm run build            # compile HTML and refresh the browser packs
 npm test                 # verify outputs, edits, ZIPs and provider tags
 npm run test:browser     # exercise the static UI in local Chrome
+npm run test:integration # verify real Plunk and listmonk APIs in Docker
 npm run workbench        # local gallery with test sending and provider exports
 npm run dev              # gallery with live reload at http://localhost:3000/
 npm run screenshots      # regenerate 600 × 800 preview crops
@@ -197,6 +198,24 @@ npm run downloads        # build the individual archives in downloads/
 ```
 
 Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip launching a browser. The dev server injects a reload script into served HTML only. Downloads and previews are built from the unmodified files.
+
+### Provider integration tests
+
+[Provider integrations](https://github.com/ColorlibHQ/email-templates/actions/workflows/provider-integrations.yml) runs separate Plunk and listmonk jobs on pull requests, pushes to `master` and manual runs. No provider accounts or GitHub secrets are required.
+
+After `npm ci`, start Docker with Linux containers. The runner uses Bash, OpenSSL and tar. The first run downloads several GB of pinned images, including Chromium.
+
+```bash
+npm run test:integration                # both providers
+npm run test:integration -- plunk       # Plunk only
+npm run test:integration -- listmonk    # listmonk only
+```
+
+Each run creates a fresh database and temporary API key. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience.
+
+The tests save every catalog message, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
+
+When updating providers, review the fixtures and pinned image digests in [tests/integration](tests/integration). Keep the Playwright image version in sync with `playwright-core` in `package-lock.json`.
 
 ### How it works
 
