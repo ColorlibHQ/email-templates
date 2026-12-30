@@ -11,7 +11,7 @@ const { project, restore, prepare, transactional } = EmailDelivery;
 const { account } = EmailPacks;
 const tag = '{{action_url}}';
 const testURL = 'https://example.invalid/workbench-test';
-const allowed = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35];
+const allowed = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40];
 const roundTrip = (pack, state, message) =>
   restore(pack, JSON.parse(JSON.stringify(project(pack, state, message))));
 const kit = () => ({
@@ -80,6 +80,23 @@ test('OTP tests use a sample and exports require one sender-supplied code', () =
   state.values[0] = 'Your {{otp_code}}';
   assert.throws(() => prepare(pack, state, 0, true), /verification code/);
   assert.throws(() => prepare(pack, state), /verification code/);
+});
+
+test('Incident stages survive draft restoration and keep a dynamic or fixed status link', () => {
+  const pack = EmailPacks[40], initial = EmailCore.draft(pack);
+  const link = pack.fields.findIndex(f => f.type === 'button') - 1;
+  for (const [index, stage] of ['Investigating', 'Monitoring', 'Resolved'].entries()) {
+    const state = EmailCore.withPreset(pack, initial, index);
+    const saved = roundTrip(pack, state).state;
+    assert.equal(EmailCore.presetIndex(pack, saved), index);
+    const worker = prepare(pack, saved, 0, true);
+    assert.ok(worker.html.includes(stage) && worker.text.includes(stage));
+    assert.ok(worker.html.includes(tag) && worker.text.includes(tag));
+    saved.values[link] = 'https://status.example.test/incidents/184';
+    const custom = prepare(pack, saved, 0, true);
+    assert.ok(custom.html.includes(saved.values[link]) && custom.text.includes(saved.values[link]));
+    assert.doesNotMatch(custom.html + custom.text, /action_url/);
+  }
 });
 
 test('Password reset fallback follows the primary URL until edited', () => {

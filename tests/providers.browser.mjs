@@ -18,7 +18,11 @@ async function providerAPI(url, { method, body }) {
   if (path === '/segments') return Response.json([{ id: 'seg1', name: 'Spring' }]);
   if (path === '/api/lists') return Response.json({ data: { results: [{ id: 8, name: 'Meetups' }] } });
   if (path === '/api/templates' && method === 'GET') {
-    return Response.json({ data: [{ id: 5, type: 'campaign', body: '{{ template "content" . }}' }] });
+    assert.equal(new URL(url).search, '?no_body=true');
+    return Response.json({ data: [{ id: 5, type: 'campaign', name: 'Workbench HTML' }] });
+  }
+  if (path === '/api/templates/5' && method === 'GET') {
+    return Response.json({ data: { id: 5, type: 'campaign', body: '{{ template "content" . }}' } });
   }
   if (path === '/templates') return Response.json({ id: 'tpl-1' });
   if (path === '/campaigns') return Response.json({ success: true, data: { id: 'draft-1', status: 'DRAFT' } });

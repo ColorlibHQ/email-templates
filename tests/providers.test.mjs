@@ -25,9 +25,9 @@ const list = { id: 8, name: 'Members', status: 'active' };
 function mock(...replies) {
   const calls = [];
   const providers = createProviders(env, async (url, { method, headers, body }) => {
-    const { origin, pathname } = new URL(url);
+    const { origin, pathname, search } = new URL(url);
     calls.push({
-      route: method + ' ' + pathname, origin, auth: headers.Authorization,
+      route: method + ' ' + pathname, origin, search, auth: headers.Authorization,
       data: typeof body === 'string' ? JSON.parse(body) : body,
     });
     const reply = replies.shift();
@@ -108,6 +108,31 @@ for (const provider of ['plunk', 'listmonk']) {
     assert.equal(calls.length, 3);
   });
 }
+
+test('listmonk lists metadata and checks the wrapper body before reusing a template', async () => {
+  const { calls, providers } = mock([list], [
+    { id: 11, type: 'campaign', name: 'Newsletter' },
+    { id: 12, type: 'campaign', is_default: true },
+    { id: 14, type: 'tx', name: 'Workbench HTML' },
+    { id: 15, type: 'campaign', name: 'Workbench HTML' },
+  ], { id: 12, type: 'campaign', body: '<div>' + slot + '</div>' },
+  { id: 15, type: 'campaign', body: slot }, { id: 31, status: 'draft' });
+  const pack = EmailPacks[24];
+  await providers.listmonk.save({ ...campaign, audience: 'list:8' }, pack, draft(pack));
+  assert.equal(calls[1].search, '?no_body=true');
+  assert.deepEqual(calls.map(c => c.route), [
+    'GET /api/lists', 'GET /api/templates', 'GET /api/templates/12', 'GET /api/templates/15', 'POST /api/campaigns',
+  ]);
+  assert.equal(calls.at(-1).data.template_id, 15);
+});
+
+test('listmonk refuses a mismatched template before saving a campaign', async () => {
+  const { calls, providers } = mock([list], [{ id: 5, type: 'campaign', name: 'Workbench HTML' }],
+    { id: 17, type: 'campaign', body: slot });
+  const pack = EmailPacks[24];
+  await assert.rejects(providers.listmonk.save({ ...campaign, audience: 'list:8' }, pack, draft(pack)), /verify/);
+  assert.ok(calls.every(c => c.route.startsWith('GET ')));
+});
 
 test('listmonk creates a passthrough wrapper only when missing and checks draft status', async () => {
   const { calls, providers } = mock([list], [{ id: 12, type: 'campaign', body: '<div>' + slot + '</div>' }],

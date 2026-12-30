@@ -1,6 +1,6 @@
 # Free Email Templates by Colorlib
 
-Browse **36 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
+Browse **40 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
 
 **[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#workbench)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
 
@@ -12,7 +12,20 @@ For more email templates like these, [see the full Colorlib list](https://colorl
 
 Select a thumbnail for a live preview, then choose **Customize** or **Download ZIP**.
 
-### New arrivals · 33–36
+### New arrivals · 37–40
+
+|   |   |   |   |
+|:--:|:--:|:--:|:--:|
+| [<img src="screenshots/37.jpg" width="200" alt="Paperclub email template">](https://colorlibhq.github.io/email-templates/#preview/37)<br>**37 · Paperclub**<br><sub>Event RSVP invitation</sub> | [<img src="screenshots/38.jpg" width="200" alt="Framewalk email template">](https://colorlibhq.github.io/email-templates/#preview/38)<br>**38 · Framewalk**<br><sub>Course launch</sub> | [<img src="screenshots/39.jpg" width="200" alt="Pineway email template">](https://colorlibhq.github.io/email-templates/#preview/39)<br>**39 · Pineway**<br><sub>Refund confirmation</sub> | [<img src="screenshots/40.jpg" width="200" alt="Portico email template">](https://colorlibhq.github.io/email-templates/#preview/40)<br>**40 · Portico**<br><sub>Service incident notification</sub> |
+
+- **Paperclub** links to your RSVP form, directions and calendar event. Set the time zone, date, reply deadline and all three links. The form collects responses.
+- **Framewalk** includes a sample project, instructor, course outline, price and enrollment link. Hide **Enrollment deadline** for a self-paced course.
+- **Pineway** confirms a partial refund. Replace the sample order, masked payment method, line items and timing. Verify the total in the preview and body. Workbench does not calculate amounts or process refunds.
+- **Portico** includes **Investigating**, **Monitoring** and **Resolved** under **Design → Incident status**. Select a stage, then edit the service, region, timestamps, status link and support details. Changing the stage updates the sample subject, preview and status copy together. Custom status edits require confirmation before replacement. You can undo the change or save each stage as a separate draft.
+
+Paperclub and Framewalk support image uploads and campaign drafts with Plunk and listmonk. Pineway and Portico are transactional. Leave the primary button URL unset to supply `action_url` from your application with Plunk, listmonk or a Cloudflare Worker. All other details are fixed at export. Review them for each recipient before sending.
+
+### Surveys, account access, billing and staff news · 33–36
 
 |   |   |   |   |
 |:--:|:--:|:--:|:--:|
@@ -86,7 +99,7 @@ Replace the sample dates, tracking details, prices and links before using these 
 ## Preview
 
 - Browse the [live gallery](https://colorlibhq.github.io/email-templates/) to preview any template at desktop or phone width.
-- Open `index.html` at the repository root for a local **gallery view** linking to all 36 templates.
+- Open `index.html` at the repository root for a local **gallery view** linking to all 40 templates.
 - Open any individual template's `N/index.html` directly for a quick visual check.
 - For real email client previews, upload a template to your ESP (e.g., Mailchimp, Campaign Monitor, SendGrid) or use a rendering service (Litmus, Email on Acid).
 
@@ -175,7 +188,7 @@ npm run workbench -- /path/to/private.env
 #### Save your work
 
 - **Upload images only** uploads the local images in visible sections, including background images. Uploads are public. Existing remote URLs stay unchanged. Choose **Use hosted images in this draft** to replace local references in the editor. Undo restores those references and leaves the uploads on the provider.
-- **Save a new template** includes image uploads automatically. For the account kit, only the selected message is saved. The kit and designs 10, 11, 21, 22, 23, 29, 30, 31, 34 and 35 create transactional templates. All other designs create marketing templates.
+- **Save a new template** includes image uploads automatically. For the account kit, only the selected message is saved. The kit and designs 10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39 and 40 create transactional templates. All other designs create marketing templates.
 - **Save a campaign draft** is available for marketing designs. Choose a Plunk segment, explicitly select all contacts, or choose an active listmonk mailing list. Review the saved draft, audience, images, links and unsubscribe footer in the provider before sending.
 
 Use HTTPS for provider URLs and permanent, publicly accessible media URLs without query strings. HTTP on loopback is supported for local testing only. Workbench remembers up to 256 uploaded images per provider until the server restarts. If a save fails, check the provider before retrying. Images or a draft may already exist.
@@ -184,7 +197,7 @@ Use HTTPS for provider URLs and permanent, publicly accessible media URLs withou
 
 Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk](https://listmonk.app/docs/templating/) unsubscribe tags to marketing emails. It uses a placeholder unsubscribe link when available and adds a footer otherwise. Enter ordinary text and links in the editor. Raw template directives are rejected.
 
-- [Plunk campaigns](https://docs.useplunk.com/api-reference/campaigns/createCampaign) use the design's own unsubscribe footer. [listmonk templates](https://listmonk.app/docs/apis/templates/) for marketing have a content slot below the design. Set the subject when using one in a campaign. For complete [listmonk drafts](https://listmonk.app/docs/apis/campaigns/), Workbench saves the subject, HTML and plain text and reuses or creates a minimal wrapper named **Workbench HTML**.
+- [Plunk campaigns](https://docs.useplunk.com/api-reference/campaigns/createCampaign) use the design's own unsubscribe footer. [listmonk templates](https://listmonk.app/docs/apis/templates/) for marketing have a content slot below the design. Set the subject when using one in a campaign. For complete [listmonk drafts](https://listmonk.app/docs/apis/campaigns/), Workbench saves the subject, HTML and plain text. It requests [template metadata](https://listmonk.app/docs/apis/templates/) and checks the default template or **Workbench HTML** for a plain content slot. If neither is suitable, it creates a minimal **Workbench HTML** wrapper.
 - Account actions and unset primary transactional buttons use `action_url`. Pass the URL from your backend when sending. Workbench inserts `{{action_url | escape}}` for Plunk and `{{ .Tx.Data.action_url }}` for listmonk. For one-time links, disable click tracking and use [non-persistent Plunk data](https://docs.useplunk.com/api-reference/public-api/sendEmail) such as `{ "data": { "action_url": { "value": "https://example.com/confirm", "persistent": false } } }`.
 
 ### One-time verification codes
@@ -201,7 +214,7 @@ Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk
 
 ### Export a Cloudflare Worker
 
-**Send & export → Download Worker ZIP** works directly from GitHub Pages, from disk and locally. Export all three account messages together, or a single transactional design from [10](https://colorlibhq.github.io/email-templates/#edit/10), [11](https://colorlibhq.github.io/email-templates/#edit/11), [21](https://colorlibhq.github.io/email-templates/#edit/21), [22](https://colorlibhq.github.io/email-templates/#edit/22), [23](https://colorlibhq.github.io/email-templates/#edit/23), [29](https://colorlibhq.github.io/email-templates/#edit/29), [30](https://colorlibhq.github.io/email-templates/#edit/30), [31](https://colorlibhq.github.io/email-templates/#edit/31), [34](https://colorlibhq.github.io/email-templates/#edit/34) or [35](https://colorlibhq.github.io/email-templates/#edit/35). [Cloudflare excludes marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+**Send & export → Download Worker ZIP** works directly from GitHub Pages, from disk and locally. Export all three account messages together, or a single transactional design from [10](https://colorlibhq.github.io/email-templates/#edit/10), [11](https://colorlibhq.github.io/email-templates/#edit/11), [21](https://colorlibhq.github.io/email-templates/#edit/21), [22](https://colorlibhq.github.io/email-templates/#edit/22), [23](https://colorlibhq.github.io/email-templates/#edit/23), [29](https://colorlibhq.github.io/email-templates/#edit/29), [30](https://colorlibhq.github.io/email-templates/#edit/30), [31](https://colorlibhq.github.io/email-templates/#edit/31), [34](https://colorlibhq.github.io/email-templates/#edit/34), [35](https://colorlibhq.github.io/email-templates/#edit/35), [39](https://colorlibhq.github.io/email-templates/#edit/39) or [40](https://colorlibhq.github.io/email-templates/#edit/40). [Cloudflare excludes marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
 
 The ZIP includes an MIT-licensed Worker, the edited messages, Wrangler configuration, and a README with local simulation and deployment steps. Review sample data, remaining `#` links and image rights. Content such as order details is fixed until you edit it. Account buttons use a runtime `action_url`. For individual designs, leave the primary button URL blank to use that variable or set your own fixed URL. The Worker accepts one recipient and a known message key per authenticated request. A dynamic link must match your configured HTTPS origin. Generate expiring links in your own backend.
 
@@ -248,7 +261,7 @@ npm run test:integration -- listmonk    # listmonk only
 
 Each run creates a fresh database and temporary API key. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience.
 
-The tests save every catalog message, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
+The tests save every catalog message and all three Portico stages, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
 
 When updating providers, review the fixtures and pinned image digests in [tests/integration](tests/integration). Keep the Playwright image version in sync with `playwright-core` in `package-lock.json`.
 
@@ -258,7 +271,7 @@ The editable source is `src/N.mjml`. Do not hand-edit `N/index.html` or `gallery
 
 The browser loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
 
-For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-36.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
+For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-40.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
 
 ### GitHub Pages
 
@@ -270,8 +283,8 @@ Run `npm run test:pages` from the published revision to repeat the check, or use
 
 ### Add a design
 
-1. Copy a similar design to a free numeric filename, such as `src/37.mjml`. Keep the title, preview, shared partial and top-level section comments. Each four-space-indented `<!-- Section name -->` inside the body starts a movable group. Keep groups self-contained.
-2. Put licensed local images in `37/images/`. Use simple filenames and relative references such as `images/hero.jpg`. Add alternate text and document the asset rights.
+1. Copy a similar design to a free numeric filename, such as `src/41.mjml`. Keep the title, preview, shared partial and top-level section comments. Each four-space-indented `<!-- Section name -->` inside the body starts a movable group. Keep groups self-contained.
+2. Put licensed local images in `41/images/`. Use simple filenames and relative references such as `images/hero.jpg`. Add alternate text and document the asset rights.
 3. Add the ID, name, purpose, category, search tags, original accent and brand to `gallery/catalog.js`. For common nouns, set `genericBrand: true` so edits preserve unrelated copy.
 4. Run the build, tests and screenshots. Review both preview sizes and include the source, assets, thumbnail, generated HTML and pack in the pull request. See [CLAUDE.md](CLAUDE.md) for MJML layout patterns and known quirks.
 
@@ -380,7 +393,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history. The gallery and Email Wor
 
 MIT license, see LICENSE-MIT for details.
 
-The delivery illustration in Switchback, lamp image in Forma, speech bubbles in Patter and studio image in Hinge were generated for this project with OpenAI image generation and are included with the templates.
+The delivery illustration in Switchback, lamp image in Forma, speech bubbles in Patter, studio image in Hinge, supper illustration in Paperclub and coastal photographs in Framewalk were generated for this project with OpenAI image generation and are included with the templates.
 
 ## Credits
 

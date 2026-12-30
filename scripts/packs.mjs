@@ -1,6 +1,6 @@
 // Compile the editable version at build time. The browser only needs plain
 // scripts, so opening index.html from a checkout works without a local server.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import '../gallery/catalog.js';
@@ -23,6 +23,25 @@ export async function buildShared(compile) {
   const mjml = read(file);
   writePack('common', { partial: read('src/partials/base.mjml'), license: read('LICENSE-MIT') });
   writePack('account', { mjml, html: await compile(mjml, join(root, file)) });
+}
+
+// Match each preset row to one original text field at build time. Section
+// moves and newly inserted fields must never shift copy into a different slot.
+function presets(id, fields) {
+  const file = 'src/' + id + '.presets.json';
+  if (!existsSync(join(root, file))) return;
+  const { label, hint, options, fields: rows } = JSON.parse(read(file));
+  const values = {};
+  for (const row of rows) {
+    const matches = fields.flatMap((f, index) =>
+      ['title', 'preview', 'copy'].includes(f.type) && EmailCore.unescape(f.raw) === row[0] ? [index] : []);
+    if (matches.length !== 1 || Object.hasOwn(values, matches[0]) || row.length !== options.length ||
+        !row.every(text => typeof text === 'string' && text.trim() && text.length <= 5000)) {
+      throw new Error('Invalid or ambiguous preset field in ' + file + ' — ' + row[0]);
+    }
+    values[matches[0]] = row;
+  }
+  return { label, hint, options, values };
 }
 
 // Only instrument the trusted markup conventions in this repository. Preserve
@@ -99,7 +118,10 @@ export async function buildPack(id, source, original, compile) {
   if (id === '34' && (otpSection == null || source.split(EmailCore.otpTag).length !== 2)) {
     throw new Error('Expected one verification code in template 34.');
   }
-  const pack = { id, name, brand, accent, foreground, fields, sections, mjml, html, assets, otpSection };
+  const pack = {
+    id, name, brand, accent, foreground, fields, sections, mjml, html, assets, otpSection,
+    guide: meta.guide, presets: presets(id, fields),
+  };
   const output = EmailCore.render(pack, EmailCore.draft(pack));
   if (html.length !== mjml.length || original !== output.html || source !== output.mjml) {
     const offset = original.split('').findIndex((c, i) => c !== output.html[i]);

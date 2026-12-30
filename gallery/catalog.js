@@ -144,4 +144,24 @@ globalThis.EmailCatalog = [
     id: 36, name: 'Hinge', category: 'Newsletters', purpose: 'Employee newsletter',
     tags: ['company newsletter', 'internal communications', 'team updates', 'staff', 'HR', 'onboarding', 'orange'], accent: '#a9300b', brand: 'Hinge',
   },
+  {
+    id: 37, name: 'Paperclub', category: 'Events', purpose: 'Event RSVP invitation',
+    guide: 'Update the date, time zone and RSVP deadline. Link the button to your RSVP form and add directions and a calendar link.',
+    tags: ['in-person', 'dinner', 'party', 'save the date', 'invite', 'calendar', 'red'], accent: '#a42a1d', brand: 'Paperclub',
+  },
+  {
+    id: 38, name: 'Framewalk', category: 'Marketing', purpose: 'Course launch',
+    guide: 'Set the start date, price and enrollment link. For a self-paced course, hide the enrollment deadline in Sections.',
+    tags: ['online course', 'enrollment', 'education', 'class', 'workshop', 'photography', 'blue'], accent: '#243fc7', brand: 'Framewalk',
+  },
+  {
+    id: 39, name: 'Pineway', category: 'Ecommerce', purpose: 'Refund confirmation',
+    guide: 'Replace the sample order, masked payment method and amounts. Check the preview, headline and itemized total together. Amounts are fixed text and do not recalculate.',
+    tags: ['transactional', 'refund issued', 'partial refund', 'return', 'order', 'receipt', 'green'], accent: '#166342', brand: 'Pineway',
+  },
+  {
+    id: 40, name: 'Portico', category: 'Transactional', purpose: 'Service incident notification',
+    guide: 'Use the status preset as a starting point. Update the service, region, timestamps, guidance and support address. Link the button to your status page.',
+    tags: ['outage', 'status update', 'downtime', 'service disruption', 'monitoring', 'resolved', 'purple'], accent: '#4937bd', brand: 'Portico',
+  },
 ];

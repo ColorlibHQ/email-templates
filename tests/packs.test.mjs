@@ -143,6 +143,60 @@ for (const { id, name } of EmailCatalog) {
   });
 }
 
+test('RSVP and course exports preserve destinations, editable sections and artwork', () => {
+  for (const [id, buttons] of [[37, ['RSVP by May 15', 'Get directions', 'Add to calendar']], [38, ['Enroll in the course']]]) {
+    const pack = EmailPacks[id], state = EmailCore.draft(pack);
+    for (const [index, label] of buttons.entries()) {
+      const link = pack.fields.findIndex(f => f.raw === label) - 1;
+      assert.equal(pack.fields[link].type, 'link');
+      state.values[link] = 'https://example.test/visit/' + index;
+    }
+    if (id === 38) state.hidden.push(pack.sections.indexOf('Enrollment deadline'));
+    const files = EmailCore.files(pack, state, common);
+    assert.equal(checkAssets(files).size, 1);
+    for (const [index, label] of buttons.entries()) {
+      assert.ok(files['message.txt'].includes(label + ' (https://example.test/visit/' + index + ')'));
+      assert.ok(files['index.html'].includes('href="https://example.test/visit/' + index + '"'));
+    }
+    if (id === 38) assert.doesNotMatch(files['index.html'] + files['message.txt'], /Enrollment closes/);
+  }
+});
+
+test('Refund confirmation includes the masked card, correct total and timeline in both formats', () => {
+  const pack = EmailPacks[39], files = EmailCore.files(pack, EmailCore.draft(pack), common);
+  const total = '$' + ((28 + 36) * 1.08).toFixed(2);
+  for (const path of ['message.txt', 'index.html']) {
+    for (const detail of ['Partial refund issued', 'Visa •••• 7042', '$28.00', '$36.00', '$5.12', total, '3–5 business days']) {
+      assert.ok(files[path].includes(detail), detail);
+    }
+    assert.ok(!files[path].includes('Unsubscribe'));
+  }
+});
+
+test('Incident presets rebuild identical HTML and preserve custom fields, branding and layout', async () => {
+  const pack = EmailPacks[40], initial = EmailCore.draft(pack);
+  initial.brand = 'Maple & Co';
+  initial.accent = '#145642';
+  initial.hidden.push(pack.sections.indexOf('Support'));
+  initial.values[pack.fields.findIndex(f => f.raw === 'INC-184')] = 'INC-205';
+  const snapshot = structuredClone(initial);
+  for (const [choice, phase] of ['Investigating', 'Monitoring', 'Resolved'].entries()) {
+    const state = EmailCore.withPreset(pack, initial, choice);
+    const files = EmailCore.files(pack, state, common);
+    assert.equal(EmailCore.presetIndex(pack, state), choice);
+    assert.equal(files['index.html'], await compile(files['template.mjml'], path('src/40.mjml')));
+    for (const name of ['message.txt', 'index.html', 'template.mjml']) {
+      assert.ok(files[name].includes(phase) && files[name].includes('INC-205'));
+      assert.doesNotMatch(files[name], /Contact support/);
+      if (choice === 2) assert.doesNotMatch(files[name], /Next update by|14:40 UTC|15:05 UTC/);
+    }
+    assert.ok(files['index.html'].includes('Maple &amp; Co') && files['index.html'].includes(initial.accent));
+    assert.deepEqual(EmailCore.withPreset(pack, state, 0), initial);
+  }
+  assert.deepEqual(initial, snapshot);
+  assert.throws(() => EmailCore.withPreset(pack, initial, 3), /preset/);
+});
+
 test('Invoice text separates the customer, issue date, itemized charges and total', () => {
   const pack = EmailPacks[35], state = EmailCore.draft(pack);
   state.values[pack.fields.findIndex(f => f.raw === 'Willow Press')] = 'Maple & Co';

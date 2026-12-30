@@ -34,18 +34,18 @@ test('new templates preserve HTML, text and inline assets in each supported test
       return Response.json({ success: true, result: { queued: [env.CLOUDFLARE_TO] } });
     },
   });
-  for (const id of [33, 34, 35, 36]) {
+  for (const id of [33, 34, 35, 36, 37, 38, 39, 40]) {
     await import('../gallery/packs/' + id + '.js');
     const pack = EmailPacks[id], email = EmailDelivery.prepare(pack, EmailCore.draft(pack));
     for (const provider of ['mailpit', 'smtp', 'cloudflare']) {
-      if (provider === 'cloudflare' && (id === 33 || id === 36)) continue;
+      if (provider === 'cloudflare' && !EmailDelivery.transactional(id)) continue;
       await transports[provider].send(email);
       const { html, text, attachments } = captured.pop();
       assert.equal(html, email.html);
       assert.equal(text, email.text);
       assert.doesNotMatch(html + text, /otp_code|action_url/);
       if (id === 34) assert.ok(html.includes(EmailCore.sampleCode) && text.includes(EmailCore.sampleCode));
-      assert.equal(attachments.length, id === 33 || id === 36 ? 1 : 0);
+      assert.equal(attachments.length, [33, 36, 37, 38].includes(id) ? 1 : 0);
       for (const file of attachments) {
         assert.ok(html.includes('cid:' + file.cid));
         assert.equal(file.content.toString('base64'), pack.assets['images/' + file.filename]);

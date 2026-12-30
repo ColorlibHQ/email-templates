@@ -121,7 +121,8 @@ import './gallery/catalog.js';
 import './gallery/kit.js';
 import './gallery/delivery.js';
 const marketing = EmailCatalog.filter(({ id }) => !EmailDelivery.transactional(id));
-console.log(EmailCatalog.length + AccountKit.defaults.length + 4, marketing.length + 2);
+// Two additional incident stages, four template saves and two draft saves in Chrome.
+console.log(EmailCatalog.length + AccountKit.defaults.length + 2 + 4, marketing.length + 2);
 JS
 )
 read -r templates drafts <<< "$counts"

@@ -173,7 +173,7 @@ let queue = Promise.resolve();
 function changed(event, path) {
   if (event === 'addDir' || event === 'unlinkDir') return;
   const file = relative(repoRoot, path).split(sep).join('/');
-  const id = file.match(/^src\/(\d+)\.mjml$/)?.[1] || file.match(/^(\d+)\/images\//)?.[1];
+  const id = file.match(/^src\/(\d+)\.(?:mjml|presets\.json)$/)?.[1] || file.match(/^(\d+)\/images\//)?.[1];
   if (id) pending.add(id + '.mjml');
   else if (/^src\/(partials|kits)\/.*\.mjml$/.test(file) || /^gallery\/(catalog|core)\.js$/.test(file)) {
     pending.add('*');

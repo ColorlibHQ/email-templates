@@ -55,7 +55,10 @@ try {
   assert.equal(await page.locator('.card').count(), EmailCatalog.length);
   await fill('#search', 'Forgot password');
   assert.equal(await page.locator('.card').count(), 1);
-  for (const [id, query] of [[33, 'survey reminder'], [34, 'one time password'], [35, 'invoice issued'], [36, 'employee newsletter']]) {
+  for (const [id, query] of [
+    [33, 'survey reminder'], [34, 'one time password'], [35, 'invoice issued'], [36, 'employee newsletter'],
+    [37, 'event rsvp'], [38, 'course launch'], [39, 'refund confirmation'], [40, 'service incident'],
+  ]) {
     await fill('#search', query);
     assert.equal(await page.locator('.shot').count(), 1);
     assert.equal(await page.locator('.shot').getAttribute('href'), '#preview/' + id);
@@ -107,7 +110,7 @@ try {
   await save('#zip', 'template-01-custom.zip');
   await page.reload();
   assert.equal(await input('#field-brand'), 'South & West');
-  for (const id of [33, 34, 35, 36]) {
+  for (const id of [33, 34, 35, 36, 37, 38, 39, 40]) {
     const pack = EmailPacks[id];
     await page.selectOption('#pick', String(id));
     await page.locator('#field-brand').waitFor();
@@ -126,6 +129,31 @@ try {
       await click('[data-action="format"][data-value="text"]');
       const plain = await page.textContent('#code');
       assert.ok(plain.includes('{{otp_code}}') && !plain.includes(EmailCore.sampleCode));
+    }
+    if (id === 40) {
+      assert.equal(await input('#preset'), '0');
+      await page.selectOption('#preset', '1');
+      await page.frameLocator('#mail').getByText('Monitoring', { exact: true }).waitFor();
+      await page.selectOption('#preset', '2');
+      await page.frameLocator('#mail').getByText('Resolved', { exact: true }).waitFor();
+      await click('#undo');
+      assert.equal(await input('#preset'), '1');
+      await click('#redo');
+      await page.reload();
+      assert.equal(await input('#preset'), '2');
+      assert.equal(await input('#field-brand'), 'Maple & Co');
+      await fill('#field-0', 'Our own incident title');
+      assert.equal(await input('#preset'), '-1');
+      page.once('dialog', dialog => dialog.dismiss());
+      await page.selectOption('#preset', '0');
+      assert.equal(await input('#field-0'), 'Our own incident title');
+      assert.equal(await input('#preset'), '-1');
+      page.once('dialog', dialog => dialog.accept());
+      await page.selectOption('#preset', '2');
+      await click('[data-action="format"][data-value="text"]');
+      const text = await page.textContent('#code');
+      assert.match(text, /This is our final update/);
+      assert.doesNotMatch(text, /Next update by|Investigating|Monitoring/);
     }
     await save('#zip', 'template-' + id + '-custom.zip');
   }

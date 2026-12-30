@@ -1,0 +1,88 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Investigating file upload delays in Europe</mj-title>
+    <mj-preview>Files are taking longer to appear. Our next update is due by 14:40 UTC.</mj-preview>
+    <mj-font name="Inter" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-text color="#1a2138" font-size="16px" line-height="1.55" padding="0" />
+      <mj-button background-color="#4937bd" color="#ffffff" border-radius="7px" inner-padding="16px 27px" align="left" font-size="16px" font-weight="700" padding="0" />
+      <mj-class name="label" font-size="12px" font-weight="700" text-transform="uppercase" letter-spacing="1.4px" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .edge > table > tbody > tr > td { padding-left: 21px !important; padding-right: 21px !important; }
+        .headline div { font-size: 30px !important; letter-spacing: -1px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eef0f6">
+
+    <!-- Service header -->
+    <mj-section background-color="#1a2138" padding="23px 34px" css-class="edge">
+      <mj-column>
+        <mj-table role="presentation" color="#ffffff" padding="0" line-height="1.2">
+          <tr>
+            <td style="font-size:23px;font-weight:800;letter-spacing:-1px;">Portico</td>
+            <td align="right" style="font-size:13px;font-family:Courier New,monospace;color:#c5ccec;">INC-184</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Status and impact -->
+    <mj-section background-color="#ffffff" padding="32px 34px 24px" css-class="edge">
+      <mj-column>
+        <mj-text mj-class="label" line-height="1.8" color="#4937bd" padding="0 0 18px"><span style="display:inline-block;background-color:#eeebff;border-radius:4px;padding:4px 11px;">Investigating</span></mj-text>
+        <mj-text font-size="39px" line-height="1.12" font-weight="700" letter-spacing="-1.6px" css-class="headline" padding="0 0 14px"><h1 style="font:inherit;margin:0;">File uploads are delayed</h1></mj-text>
+        <mj-text color="#44506a">Some files uploaded to our European servers are taking longer to appear. You can still open and download existing files.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Incident details -->
+    <mj-section background-color="#ffffff" padding="0 34px" css-class="edge">
+      <mj-column>
+        <mj-table role="presentation" color="#1a2138" font-size="14px" padding="0" line-height="1.4">
+          <tr>
+            <td width="38%" style="border-top:1px solid #dfe3ef;padding:13px 10px 13px 0;color:#58617b;">Service</td>
+            <td style="border-top:1px solid #dfe3ef;padding:13px 0;font-weight:600;">File uploads &nbsp; · &nbsp; Europe</td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #dfe3ef;padding:13px 10px 13px 0;color:#58617b;">Started</td>
+            <td style="border-top:1px solid #dfe3ef;padding:13px 0;font-weight:600;">May 6, 2027 · 14:00 UTC</td>
+          </tr>
+          <tr>
+            <td style="border-top:1px solid #dfe3ef;border-bottom:1px solid #dfe3ef;padding:13px 10px 13px 0;color:#58617b;">Last update</td>
+            <td style="border-top:1px solid #dfe3ef;border-bottom:1px solid #dfe3ef;padding:13px 0;font-weight:600;">14:10 UTC</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Guidance and next update -->
+    <mj-section background-color="#ffffff" padding="24px 34px" css-class="edge">
+      <mj-column>
+        <mj-text font-weight="700" font-size="18px" padding="0 0 7px">What you can do</mj-text>
+        <mj-text color="#44506a" padding="0 0 14px">If your upload is pending, please leave it in the queue. Uploading the same file again may create a duplicate.</mj-text>
+        <mj-text font-size="15px" font-weight="600">Next update by 14:40 UTC.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Status page -->
+    <mj-section background-color="#ffffff" padding="0 34px 32px" css-class="edge">
+      <mj-column>
+        <mj-button href="#">View incident details</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Support -->
+    <mj-section padding="22px 34px" css-class="edge">
+      <mj-column>
+        <mj-text font-size="13px" color="#505b75">You’re receiving this service notice because your Portico workspace uses the European region. <a href="mailto:support@example.com" style="color:#4937bd;text-decoration:underline;">Contact support</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

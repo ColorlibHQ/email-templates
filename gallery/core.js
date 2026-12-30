@@ -29,6 +29,26 @@
     return value.replace(field.brandText || pack.brand, () => state.brand);
   }
 
+  // Presets are ordinary copy edits, so drafts, history and server rendering
+  // all use the same values. A custom edit no longer matches a stock preset.
+  function presetIndex(pack, state) {
+    const { options, values } = pack.presets;
+    return options.findIndex((_, choice) =>
+      Object.entries(values).every(([i, row]) => valueOf(pack, state, i) === row[choice]));
+  }
+
+  function withPreset(pack, state, choice) {
+    if (!Number.isInteger(choice) || choice < 0 || choice >= pack.presets.options.length) {
+      throw new Error('Unknown template preset.');
+    }
+    const values = { ...state.values };
+    for (const [i, row] of Object.entries(pack.presets.values)) {
+      if (choice === 0) delete values[i];
+      else values[i] = row[choice];
+    }
+    return { ...state, values };
+  }
+
   // Never feed user input to the compiler or concatenate it into raw attributes.
   // Empty links are explicitly unfinished drafts. URLs are for exported emails.
   function validURL(value, image = false) {
@@ -130,6 +150,7 @@
       'LICENSE-MIT': common.license,
       'README.txt': [
         'Colorlib email templates · ' + pack.name,
+        ...(pack.guide ? [pack.guide] : []),
         'Open index.html alongside images/ for a local preview. The MJML source uses partials/base.mjml. Rebuild with MJML 5 and local includes enabled.',
         'Before sending, replace example copy, addresses, # links and demo photos. Use your own licensed imagery. Host images at public HTTPS URLs or use an importer that uploads them.',
         'Review the suggested subject, preview and plain text. Configure the correct unsubscribe and personalization tags in your email provider and test a draft in actual inboxes.',
@@ -148,5 +169,5 @@
     return files;
   }
 
-  globalThis.EmailCore = { escape, unescape, ink, draft, valueOf, validURL, render, files, otpTag, sampleCode, validOTP, otpError };
+  globalThis.EmailCore = { escape, unescape, ink, draft, valueOf, presetIndex, withPreset, validURL, render, files, otpTag, sampleCode, validOTP, otpError };
 })();

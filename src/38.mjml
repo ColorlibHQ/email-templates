@@ -1,0 +1,96 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Make your first photo essay with Framewalk</mj-title>
+    <mj-preview>A four-week online photography course with Mara Costa, starting June 7.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#13151b" font-size="17px" line-height="1.5" padding="0" />
+      <mj-button background-color="#243fc7" color="#ffffff" border-radius="5px" inner-padding="16px 28px" align="left" font-size="16px" font-weight="700" padding="0" />
+      <mj-class name="label" font-size="12px" font-weight="800" text-transform="uppercase" letter-spacing="1.6px" />
+      <mj-class name="lesson" font-size="18px" font-weight="700" line-height="1.28" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .course div { font-size: 39px !important; letter-spacing: -1.8px !important; }
+        .edge > table > tbody > tr > td { padding-left: 20px !important; padding-right: 20px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#e9e9eb">
+
+    <!-- Course masthead -->
+    <mj-section background-color="#ffffff" padding="21px 30px" css-class="edge">
+      <mj-column>
+        <mj-table role="presentation" color="#13151b" padding="0" line-height="1.15">
+          <tr>
+            <td style="font-size:23px;font-weight:800;letter-spacing:-1.3px;">Framewalk</td>
+            <td align="right" style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#243fc7;">New course</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Student project -->
+    <mj-section background-color="#ffffff" padding="0">
+      <mj-column>
+        <mj-image src="images/coast.jpg" width="600px" alt="A cyclist passing a sunlit orange wall and blue laundry billowing over the coast" padding="0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Course introduction -->
+    <mj-section background-color="#ecf09e" padding="26px 30px 28px" css-class="edge">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 10px">Online &nbsp; / &nbsp; Four weeks</mj-text>
+        <mj-text font-size="57px" font-weight="800" letter-spacing="-2.7px" line-height="1.01" css-class="course" padding="0 0 15px"><h1 style="font:inherit;margin:0;">Your first<br/>photo essay</h1></mj-text>
+        <mj-text>Turn one neighborhood walk into a story told in six photographs. Any camera will do, including your phone.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Enrollment -->
+    <mj-section background-color="#ffffff" padding="26px 30px 28px" css-class="edge">
+      <mj-column>
+        <mj-text font-size="19px" font-weight="700" padding="0 0 5px">June 7, 2027 &nbsp; · &nbsp; $95&nbsp;USD</mj-text>
+        <mj-text font-size="15px" padding="0 0 19px">Two hours a week, including a live group critique.</mj-text>
+        <mj-button href="#">Enroll in the course</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Enrollment deadline -->
+    <mj-section background-color="#ffffff" padding="0 30px 24px" css-class="edge">
+      <mj-column>
+        <mj-text font-size="14px">Enrollment closes June 4 at 5 pm Pacific.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Lessons -->
+    <mj-section background-color="#f2f3fc" padding="26px 30px 28px" css-class="edge">
+      <mj-column>
+        <mj-text mj-class="label" color="#243fc7" padding="0 0 16px">What you’ll learn</mj-text>
+        <mj-text mj-class="lesson">01 &nbsp; Find a story close to home</mj-text>
+        <mj-divider border-width="1px" border-color="#cfd2dd" padding="14px 0" />
+        <mj-text mj-class="lesson">02 &nbsp; Connect scenes with color and light</mj-text>
+        <mj-divider border-width="1px" border-color="#cfd2dd" padding="14px 0" />
+        <mj-text mj-class="lesson">03 &nbsp; Edit and sequence your six images</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Instructor -->
+    <mj-section background-color="#ffffff" padding="27px 30px" css-class="edge">
+      <mj-column>
+        <mj-text mj-class="label" color="#243fc7" padding="0 0 10px">Meet your instructor</mj-text>
+        <mj-text>Mara Costa is a documentary photographer based in Lisbon. She’ll review your contact sheets and help you choose the images that carry your story.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Course preferences -->
+    <mj-section background-color="#151a25" padding="23px 30px" css-class="edge">
+      <mj-column>
+        <mj-text font-size="13px" color="#ffffff">Framewalk · 45 King Street, Seattle, WA 98104<br/><a href="#" style="color:#ffffff;text-decoration:underline;">Unsubscribe</a> from course announcements</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

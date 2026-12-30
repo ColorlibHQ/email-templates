@@ -1,0 +1,56 @@
+{
+  "label": "Incident status",
+  "hint": "Switching stages replaces the sample subject, preview, status, guidance and update time. Review the details before sending.",
+  "options": [
+    "Investigating",
+    "Monitoring",
+    "Resolved"
+  ],
+  "fields": [
+    [
+      "Investigating file upload delays in Europe",
+      "Monitoring file uploads in Europe",
+      "File uploads in Europe are back to normal"
+    ],
+    [
+      "Files are taking longer to appear. Our next update is due by 14:40 UTC.",
+      "A fix is in place. We’re monitoring the remaining uploads.",
+      "All queued files have finished uploading. No further action is needed."
+    ],
+    [
+      "Investigating",
+      "Monitoring",
+      "Resolved"
+    ],
+    [
+      "File uploads are delayed",
+      "File uploads are recovering",
+      "File uploads are back to normal"
+    ],
+    [
+      "Some files uploaded to our European servers are taking longer to appear. You can still open and download existing files.",
+      "We’ve applied a fix to our European servers. New files are appearing normally while we process the remaining uploads.",
+      "Our European servers have finished processing the queue. Files uploaded during the delay are now available."
+    ],
+    [
+      "14:10 UTC",
+      "14:35 UTC",
+      "14:55 UTC"
+    ],
+    [
+      "What you can do",
+      "What happens next",
+      "What we fixed"
+    ],
+    [
+      "If your upload is pending, please leave it in the queue. Uploading the same file again may create a duplicate.",
+      "We’re watching the queue as it clears. If your upload is still pending, you can leave it in place.",
+      "We restored capacity to the upload queue and verified that it is keeping up with new files. You don’t need to upload anything again."
+    ],
+    [
+      "Next update by 14:40 UTC.",
+      "Next update by 15:05 UTC.",
+      "This is our final update."
+    ]
+  ]
+}

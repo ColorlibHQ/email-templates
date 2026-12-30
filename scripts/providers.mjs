@@ -45,12 +45,20 @@ function plunkAPI(client, from) {
 
 function listmonkAPI(client) {
   async function wrapper() {
-    // An omitted template_id would wrap the complete HTML in the default theme.
-    const templates = await client.request('/api/templates');
+    // A library of full MJML bodies can exceed the response limit. Only
+    // inspect the Workbench wrapper or default, and verify its actual markup.
+    const name = 'Workbench HTML';
+    const templates = await client.request('/api/templates?no_body=true');
     if (!Array.isArray(templates)) throw new ProviderError('Could not read listmonk templates.');
-    const match = templates.find(t => t.type === 'campaign' && t.body?.trim() === slot && numericID(t.id));
-    if (match) return match.id;
-    const created = await client.request('/api/templates', { name: 'Workbench HTML', type: 'campaign', body: slot });
+    for (const t of templates) {
+      if (t.type !== 'campaign' || !numericID(t.id)) continue;
+      if (t.body?.trim() === slot) return t.id;
+      if (t.name !== name && !t.is_default) continue;
+      const item = await client.request('/api/templates/' + t.id);
+      if (item?.id !== t.id || typeof item.body !== 'string') throw new ProviderError('Could not verify the listmonk wrapper.');
+      if (item.type === 'campaign' && item.body.trim() === slot) return item.id;
+    }
+    const created = await client.request('/api/templates', { name, type: 'campaign', body: slot });
     if (!numericID(created?.id)) throw new ProviderError(uncertain);
     return created.id;
   }

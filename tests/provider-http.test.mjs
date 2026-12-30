@@ -23,7 +23,7 @@ test('keeps API subpaths, constrains methods and unwraps data from JSON response
     return Response.json({ data: { id: 5 }, extra: 'private-response' });
   });
   const body = { name: 'Spring' };
-  const gets = ['/api/lists?page=2&per_page=50', '/segments?limit=10', '/api/templates'];
+  const gets = ['/api/lists?page=2&per_page=50', '/segments?limit=10', '/api/templates?no_body=true', '/api/templates/42'];
   const posts = ['/api/templates', '/templates', '/campaigns', '/api/campaigns'];
   for (const path of gets) assert.deepEqual(await request(path), { id: 5 });
   for (const path of posts) assert.deepEqual(await request(path, body), { id: 5 });
@@ -56,10 +56,12 @@ test('uploads use FormData and leave the boundary to fetch', async () => {
 test('rejects unknown routes, unapproved queries and method changes without fetching', async () => {
   let calls = 0;
   const { request } = providerClient(origin, auth, () => { calls++; });
-  for (const path of ['//other.test', '/segments/../send', '/api/templates?all=1', '/api/lists#x', '/campaigns']) {
+  for (const path of ['//other.test', '/segments/../send', '/api/templates?all=1', '/api/lists#x', '/campaigns',
+    '/api/templates', '/api/templates/0', '/api/templates/1/preview', '/api/templates/1?x', '/api/templates?no_body=true&x']) {
     await assert.rejects(request(path), safe);
   }
-  for (const path of ['/segments', '/api/lists', '/api/campaigns/1/status', '/campaigns?send=true', 'https://other.test']) {
+  for (const path of ['/segments', '/api/lists', '/api/templates/1', '/api/templates?no_body=true',
+    '/api/campaigns/1/status', '/campaigns?send=true', 'https://other.test']) {
     await assert.rejects(request(path, {}), safe);
   }
   assert.equal(calls, 0);

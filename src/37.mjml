@@ -1,0 +1,78 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Join Paperclub for a studio supper</mj-title>
+    <mj-preview>Saturday, May 22 in Portland. Please RSVP by May 15.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text align="center" color="#491f1b" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#a42a1d" color="#ffffff" border-radius="30px" inner-padding="15px 40px" font-size="17px" font-weight="700" padding="0" />
+      <mj-class name="serif" font-family="Georgia, Times New Roman, serif" line-height="1.04" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .invite div { font-size: 41px !important; letter-spacing: -1.6px !important; }
+        .when div { font-size: 23px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f3ede3">
+
+    <!-- Host -->
+    <mj-section background-color="#fff3d9" padding="27px 20px 0">
+      <mj-column>
+        <mj-text font-size="13px" text-transform="uppercase" font-weight="800" letter-spacing="2.7px" color="#a42a1d">Paperclub</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invitation -->
+    <mj-section background-color="#fff3d9" padding="15px 16px 21px">
+      <mj-column>
+        <mj-text mj-class="serif" font-size="68px" letter-spacing="-3px" color="#a42a1d" css-class="invite"><h1 style="font:inherit;margin:0;">Studio <em>Supper</em></h1></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Supper illustration -->
+    <mj-section background-color="#fff3d9" padding="0 14px">
+      <mj-column>
+        <mj-image src="images/supper.jpg" width="510px" alt="A candlelit supper table with bread, olives and two glasses" padding="0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Dinner details -->
+    <mj-section background-color="#fff3d9" padding="25px 24px 23px">
+      <mj-column>
+        <mj-text padding="0 4% 19px">We’re clearing the presses and setting one long table. Join us for a spring dinner and a print swap. Bring a print if you have one.</mj-text>
+        <mj-text mj-class="serif" font-size="30px" letter-spacing="-0.6px" css-class="when" padding="0 0 7px">Saturday, May 22, 2027</mj-text>
+        <mj-text font-weight="700">6–9 pm Pacific</mj-text>
+        <mj-text padding="9px 0 0">Paperclub Studio<br/>18 Alder Lane, Portland, OR</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- RSVP and links -->
+    <mj-section background-color="#fff3d9" padding="0 16px 25px">
+      <mj-column>
+        <mj-button href="#">RSVP by May 15</mj-button>
+        <mj-text font-size="14px" padding="17px 0 0"><a href="#" style="color:#a42a1d;text-decoration:underline;">Get directions</a> &nbsp; · &nbsp; <a href="#" style="color:#a42a1d;text-decoration:underline;">Add to calendar</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Guest information -->
+    <mj-section background-color="#fff3d9" padding="0 27px 28px">
+      <mj-column>
+        <mj-divider border-color="#dfbb98" border-width="1px" padding="0 0 18px" />
+        <mj-text font-size="14px">The entrance is step-free. Please tell us about any dietary or access needs when you RSVP.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invitation preferences -->
+    <mj-section padding="22px 24px">
+      <mj-column>
+        <mj-text font-size="13px" color="#68534c">You signed up for Paperclub events.<br/><a href="#" style="color:#a42a1d;text-decoration:underline;">Unsubscribe</a> from invitations</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

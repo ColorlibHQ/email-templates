@@ -168,7 +168,7 @@ export default {
     const templates = {};
     if (!Array.isArray(messages) || !messages.length) throw new Error('Choose a transactional message.');
     for (const { key, subject, html, text, attachments = [] } of messages) {
-      if (!/^(confirmation|magic-link|recovery|template-(10|11|21|22|23|29|30|31|34|35))$/.test(key) ||
+      if (!/^(confirmation|magic-link|recovery|template-(10|11|21|22|23|29|30|31|34|35|39|40))$/.test(key) ||
           Object.hasOwn(templates, key)) throw new Error('Invalid or duplicate transactional message.');
       if (!subject.trim() || subject.length > 998 || /[\r\n]/.test(subject) || !html.trim() || !text.trim()) {
         throw new Error('Check the subject, HTML and plain text before exporting.');

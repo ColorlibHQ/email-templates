@@ -17,7 +17,9 @@ const endpoint = plunk ? 'http://127.0.0.1:19852' : 'http://127.0.0.1:19090';
 const mediaPrefix = plunk ? 'http://127.0.0.1:19202/plunk-tests/' : endpoint + '/uploads/';
 const from = 'studio@example.test';
 // Check the application's classification independently before creating any drafts.
-const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35']);
+const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40']);
+const unsubscribeTag = plunk ? '{{unsubscribeUrl}}' : '{{ UnsubscribeURL }}';
+const actionTag = plunk ? '{{action_url | escape}}' : '{{ .Tx.Data.action_url }}';
 const otpTag = plunk ? '{{otp_code}}' : '{{ .Tx.Data.otp_code }}';
 const auth = plunk ? 'Bearer ' + key : 'Basic ' + Buffer.from('workbench:' + key).toString('base64');
 const env = plunk ? { PLUNK_URL: endpoint, PLUNK_FROM: from, PLUNK_API_KEY: key }
@@ -49,12 +51,13 @@ async function emptyAudience() {
 const audience = await emptyAudience();
 const allowed = new Set(plunk
   ? ['GET /segments', 'POST /uploads/image', 'POST /templates', 'POST /campaigns']
-  : ['GET /api/lists', 'GET /api/templates', 'POST /api/media', 'POST /api/templates', 'POST /api/campaigns']);
+  : ['GET /api/lists', 'GET /api/templates', 'GET /api/templates/1', 'POST /api/media', 'POST /api/templates', 'POST /api/campaigns']);
 let uploads = 0;
 async function guardedFetch(url, options) {
-  const { origin, pathname } = new URL(url);
+  const { origin, pathname, search } = new URL(url);
   assert.equal(origin, endpoint);
   assert.ok(allowed.has(options.method + ' ' + pathname), 'Unexpected provider operation');
+  if (options.method === 'GET' && pathname === '/api/templates') assert.equal(search, '?no_body=true');
   if (pathname.endsWith('/campaigns')) {
     const body = JSON.parse(options.body);
     assert.ok(!('status' in body || 'send_at' in body || 'scheduledFor' in body));
@@ -124,8 +127,16 @@ async function verifySave(page, { project, operation, name }, saved) {
   assert.equal(item.name, name);
   assert.ok(item.body === (plunk ? expected : listmonkHTML(expected)), name + ' HTML changed');
   assert.doesNotMatch(item.body, /\b(?:src|background)="images\/|url\(["']?images\//);
-  assert.equal(item.body.includes(plunk ? '{{unsubscribeUrl}}' : '{{ UnsubscribeURL }}'), !tx);
-  assert.equal(item.body.includes(plunk ? '{{action_url | escape}}' : '{{ .Tx.Data.action_url }}'), tx && !otp);
+  assert.equal(item.body.includes(unsubscribeTag), !tx);
+  assert.equal(content.text.includes(unsubscribeTag), !tx);
+  assert.equal(item.body.includes(actionTag), tx && !otp);
+  if (project.id === '39' || project.id === '40') {
+    assert.equal(urls.size, 0);
+    assert.equal(saved.uploaded, 0);
+    assert.doesNotMatch(item.body, /<img\b/i);
+    assert.ok(item.body.includes(`href="${actionTag}"`), name + ' needs a dynamic action button');
+    assert.ok(content.text.includes(plunk ? '{{action_url}}' : actionTag));
+  }
   assert.equal(item.body.includes(plunk ? '{{otp_code | escape}}' : otpTag), otp);
   assert.equal(content.text.includes(otpTag), otp);
   if (otp) {
@@ -170,23 +181,25 @@ async function exerciseCatalog(origin, verify) {
   assert.ok(settings.providers[provider].ready);
   const designs = [...EmailCatalog.map(({ id }) => [String(id), 0]),
     ...AccountKit.defaults.map((_, message) => ['account', message])];
-  for (const id of ['33', '34', '35', '36']) {
+  for (const id of ['33', '34', '35', '36', '37', '38', '39', '40']) {
     assert.ok(designs.some(([design]) => design === id), 'Missing catalog design ' + id);
   }
-  for (const [id, message] of designs) {
+  designs.push(['40', 0, 1], ['40', 0, 2]);
+  for (const [id, message, preset = 0] of designs) {
     await import('../../gallery/packs/' + id + '.js');
     const pack = EmailPacks[id];
-    const state = id === 'account' ? {
+    const initial = id === 'account' ? {
       brand: 'Local Studio', accent: '#0066ff', headings: 'sans', destination: 'supabase',
       messages: structuredClone(AccountKit.defaults),
     } : EmailCore.draft(pack);
+    const state = preset ? EmailCore.withPreset(pack, initial, preset) : initial;
     const project = EmailDelivery.project(pack, state, message);
     const tx = transactional.has(id);
     assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
     if (tx) assert.throws(() => providerContent(provider, 'campaign', pack, state, message), /transactional/);
     let template;
     for (const operation of tx ? ['template'] : ['template', 'campaign']) {
-      const name = `Design ${id}-${message} ${operation}`;
+      const name = `Design ${id}-${message}-${preset} ${operation}`;
       const request = { provider, operation, project, name, audience: operation === 'campaign' ? audience : undefined };
       const response = await fetch(origin + '/api/provider', {
         method: 'POST', redirect: 'error', body: JSON.stringify(request),
@@ -194,8 +207,11 @@ async function exerciseCatalog(origin, verify) {
       });
       const saved = await response.json();
       assert.ok(response.ok, name + ' failed. ' + saved.message);
-      if (id === '33' || id === '36') assert.ok(saved.images.length, name + ' should include hosted images');
-      await verify(request, saved);
+      if (['33', '36', '37', '38'].includes(id)) {
+        assert.ok(saved.images.length, name + ' should include hosted images');
+      }
+      const item = await verify(request, saved);
+      if (id === '40') assert.ok(item.body.includes(['Investigating', 'Monitoring', 'Resolved'][preset]));
       if (operation === 'template') template = saved;
       else {
         assert.equal(saved.uploaded, 0, 'Draft should reuse template images');

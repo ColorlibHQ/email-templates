@@ -148,6 +148,16 @@
           ${uploaded || val !== original ? `<button data-action="original" data-value="${index}">Restore</button>` : ''}
         </div></div>`;
     }
+    function presetControl() {
+      const { label, options, hint } = pack.presets;
+      const index = EmailCore.presetIndex(pack, state);
+      return `<hr><label class="field">${escape(label)}
+        <select id="preset">
+          <option value="-1" disabled ${index === -1 ? 'selected' : ''}>Custom</option>
+          ${options.map((name, i) => `<option value="${i}" ${index === i ? 'selected' : ''}>${escape(name)}</option>`).join('')}
+        </select>
+      </label><p class="hint">${escape(hint)}</p>`;
+    }
     function designPanel() {
       return `<h2>${kit ? 'Shared brand' : 'Brand'}</h2>
         ${field('brand', 'Brand name', state.brand, { max: 65 })}
@@ -158,12 +168,13 @@
           </div>
           <div class="color-value"><input id="accent" type="color" data-key="accent" aria-label="Custom accent color" value="${state.accent}"><input type="text" maxlength="7" id="hex" aria-label="Hex color" value="${state.accent.toUpperCase()}"></div>
         </div>
+        ${pack.presets ? presetControl() : ''}
         ${kit ? `<label class="field">Heading style${select('headings', 'Heading style', [['sans', 'Modern sans'], ['serif', 'Editorial serif']], state.headings)}</label>
           <hr><h2>Export destination</h2>
           <label class="field">Provider${select('destination', 'Provider', [['supabase', 'Supabase Auth'], ['postmark', 'Postmark Templates'], ['cloudflare', 'Cloudflare Workers']], state.destination)}</label>
           <code>${AccountKit.providers[state.destination].tag}</code><p class="hint">${AccountKit.providers[state.destination].guide} <a href="${AccountKit.providers[state.destination].doc}" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>`
           : `<hr><h2>Inbox details</h2>${fieldControl(0)}${fieldControl(1)}
-             <p class="hint">The subject and preview text appear above the email. Set the subject in your sending tool too.</p>`}
+             <p class="hint">${pack.guide ? escape(pack.guide) : 'The subject and preview text appear above the email. Set the subject in your sending tool too.'}</p>`}
         ${pack.otpSection != null ? `<hr><h2>Verification code</h2>
           <code>${EmailCore.otpTag}</code>
           <p class="hint">Previews and tests use a sample. Your app supplies six digits when sending. Match the expiry text to your sign-in settings. The ZIP includes Supabase and Postmark formats.</p>` : ''}
@@ -240,6 +251,7 @@
     }
     function checkStatus() {
       const list = issues();
+      if ($('preset')) $('preset').value = String(EmailCore.presetIndex(pack, state));
       const label = !kit ? 'Download ZIP' : state.destination === 'cloudflare' ? 'Download Worker' : 'Download kit';
       $('zip').setAttribute('aria-label', label);
       $('zip').title = label;
@@ -419,7 +431,17 @@
       const target = event.target;
       const value = target.value;
       if (target.dataset.upload) upload(target);
-      else if (target.id === 'pick') location.hash = value === 'account' ? 'workbench' : 'edit/' + value;
+      else if (target.id === 'preset') {
+        if (EmailCore.presetIndex(pack, state) === -1 &&
+            !confirm('Replace your custom status copy with this sample? Your brand, links and layout will stay the same.')) {
+          target.value = '-1';
+          return;
+        }
+        remember();
+        state = EmailCore.withPreset(pack, state, Number(value));
+        changed(true);
+        $('preset').focus({ preventScroll: true });
+      } else if (target.id === 'pick') location.hash = value === 'account' ? 'workbench' : 'edit/' + value;
       else if (target.id === 'message') { message = Number(value); persist(); lastInput = ''; display(); panel(); }
       else if (['destination', 'headings'].includes(target.id)) {
         remember(); state[target.id] = value; changed(true);

@@ -22,7 +22,7 @@ for (const [provider, tags] of Object.entries(providers)) {
   test(provider + ' maps the whole catalog without changing a draft', () => {
     for (const { id } of EmailCatalog) {
       const pack = EmailPacks[id], state = draft(id);
-      const tx = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35].includes(id);
+      const tx = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40].includes(id);
       const out = providerContent(provider, 'template', pack, state);
       assert.equal(out.transactional, tx, provider + ' template ' + id);
       assert.equal(out.html.split(slot).length - 1, provider === 'listmonk' && !tx ? 1 : 0);

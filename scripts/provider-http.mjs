@@ -6,6 +6,7 @@ export class ProviderError extends Error {}
 
 const postPaths = new Set(['/uploads/image', '/templates', '/campaigns', '/api/media', '/api/templates', '/api/campaigns']);
 const audiencePath = /^\/(?:segments|api\/lists)(?:\?[a-zA-Z0-9._~%+&=-]+)?$/;
+const templatePath = /^\/api\/templates(?:\?no_body=true|\/[1-9]\d{0,15})$/;
 const loopback = new Set(['127.0.0.1', '[::1]', 'localhost']);
 const maxBytes = 2 * 1024 * 1024;
 const invalidImage = 'The provider did not return a public, permanent image URL. Check its media hosting settings.';
@@ -73,7 +74,7 @@ export function providerClient(base, authorization, fetchImpl = globalThis.fetch
 
   async function request(path, body) {
     const get = body === undefined;
-    if (typeof path !== 'string' || !(get ? audiencePath.test(path) || path === '/api/templates' : postPaths.has(path))) {
+    if (typeof path !== 'string' || !(get ? audiencePath.test(path) || templatePath.test(path) : postPaths.has(path))) {
       throw new ProviderError('Unsupported provider operation.');
     }
     const headers = { Authorization: authorization, Accept: 'application/json' };

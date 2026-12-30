@@ -1,0 +1,96 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Pineway issued a partial refund for order #PW-4826</mj-title>
+    <mj-preview>We sent $69.12 back to your Visa ending in 7042.</mj-preview>
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Arial, Helvetica, sans-serif" />
+      <mj-text align="center" color="#153c2c" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#166342" color="#ffffff" font-size="16px" font-weight="700" border-radius="28px" inner-padding="16px 48px" padding="0" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .receipt > table > tbody > tr > td { padding-left: 12px !important; padding-right: 12px !important; }
+        .refund div { font-size: 58px !important; letter-spacing: -3px !important; }
+        .timing div { font-size: 14px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#dfede3">
+
+    <!-- Store name -->
+    <mj-section padding="22px 16px">
+      <mj-column>
+        <mj-text font-family="Georgia, Times New Roman, serif" font-size="34px" line-height="1.05" font-weight="700" font-style="italic" letter-spacing="-1.8px">Pineway</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Partial refund -->
+    <mj-section padding="0 42px" css-class="receipt">
+      <mj-column background-color="#fffef8" border-radius="24px 24px 0 0" padding="30px 6% 0">
+        <mj-text font-size="29px" font-weight="700" line-height="1" padding="0 0 17px"><span aria-hidden="true" style="display:inline-block;width:52px;line-height:52px;border-radius:50%;background-color:#c3efaa;color:#174e33;">✓</span></mj-text>
+        <mj-text font-size="12px" font-weight="700" line-height="1.4" text-transform="uppercase" letter-spacing="1.8px" padding="0 0 6px"><h1 style="font:inherit;margin:0;">Partial refund issued</h1></mj-text>
+        <mj-text css-class="refund" font-size="78px" font-weight="700" line-height="1.05" letter-spacing="-4px" padding="0 0 12px">$69.12</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment method and timing -->
+    <mj-section padding="0 42px" css-class="receipt">
+      <mj-column background-color="#fffef8" padding="0 7% 22px">
+        <mj-text font-size="16px" font-weight="700" padding="0 0 8px">Visa •••• 7042</mj-text>
+        <mj-text css-class="timing" font-size="15px" color="#435e50">We sent your refund on April 12, 2027.<br/>It should appear in 3–5 business days.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Refunded items -->
+    <mj-section padding="0 42px" css-class="receipt">
+      <mj-column background-color="#fffef8">
+        <mj-table role="presentation" cellpadding="0" cellspacing="0" padding="0" line-height="1">
+          <tr>
+            <td width="13" height="26" style="background-color:#dfede3;border-radius:0 13px 13px 0;"></td>
+            <td valign="middle" style="padding:0 10px;"><div style="border-top:2px dashed #bbd0bf;font-size:0;line-height:0;"></div></td>
+            <td width="13" height="26" style="background-color:#dfede3;border-radius:13px 0 0 13px;"></td>
+          </tr>
+        </mj-table>
+        <mj-table padding="16px 7% 0" color="#153c2c" font-size="15px" line-height="1.45">
+          <tr>
+            <th scope="col" width="66%" align="left" style="padding-bottom:11px;font-size:17px;">Order #PW-4826</th>
+            <th scope="col" align="right" style="padding-bottom:11px;font-size:12px;letter-spacing:1.5px;">USD</th>
+          </tr>
+          <tr>
+            <td style="padding:6px 6px 6px 0;">1 × Canvas cap</td>
+            <td align="right">$28.00</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 6px 6px 0;">2 × Trail socks</td>
+            <td align="right">$36.00</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 6px 16px 0;">Sales tax (8%)</td>
+            <td align="right" style="padding:6px 0 16px;">$5.12</td>
+          </tr>
+          <tr>
+            <th scope="row" align="left" style="padding-top:15px;border-top:1px solid #bbd0bf;font-size:17px;">Total refunded</th>
+            <td align="right" style="padding-top:15px;border-top:1px solid #bbd0bf;font-size:17px;font-weight:700;">$69.12</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Order link -->
+    <mj-section padding="0 42px" css-class="receipt">
+      <mj-column background-color="#fffef8" border-radius="0 0 24px 24px" padding="26px 7% 32px">
+        <mj-button href="#">View order</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Refund support -->
+    <mj-section padding="22px 26px 24px">
+      <mj-column>
+        <mj-text font-size="14px" color="#355745">Questions about your refund? Reply to this email and we’ll help.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>
