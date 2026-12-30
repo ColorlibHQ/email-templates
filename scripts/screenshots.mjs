@@ -8,6 +8,7 @@
  * to screenshots/NN.jpg — sized for the README gallery, not for print.
  */
 import { chromium } from 'playwright-core';
+import '../gallery/core.js';
 import { readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -37,6 +38,9 @@ for (const id of ids) {
   });
   // Web fonts load from Google Fonts; give them a beat to swap in.
   await page.evaluate(() => document.fonts.ready);
+  if (id === '34') {
+    await page.locator('.digits div').evaluate((node, sample) => { node.textContent = sample; }, EmailCore.sampleCode);
+  }
   const name = `${String(id).padStart(2, '0')}.jpg`;
   await page.screenshot({
     path: join(outDir, name),

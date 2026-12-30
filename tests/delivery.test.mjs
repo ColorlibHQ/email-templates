@@ -11,7 +11,7 @@ const { project, restore, prepare, transactional } = EmailDelivery;
 const { account } = EmailPacks;
 const tag = '{{action_url}}';
 const testURL = 'https://example.invalid/workbench-test';
-const allowed = [10, 11, 21, 22, 23, 29, 30, 31];
+const allowed = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35];
 const roundTrip = (pack, state, message) =>
   restore(pack, JSON.parse(JSON.stringify(project(pack, state, message))));
 const kit = () => ({
@@ -45,7 +45,7 @@ for (const { id, name } of EmailCatalog) {
       assert.throws(() => prepare(pack, state, 0, true), /transactional/);
     }
   });
-  if (!allowed.includes(id)) continue;
+  if (!allowed.includes(id) || id === 34) continue;
   test('Worker template ' + id + ' — only unedited primary actions use a token', () => {
     const state = EmailCore.draft(pack);
     const button = pack.fields.findIndex(f => f.type === 'button');
@@ -65,6 +65,22 @@ for (const { id, name } of EmailCatalog) {
     assert.ok(text.includes(pack.fields[button].raw + ' (' + custom + ')'));
   });
 }
+
+test('OTP tests use a sample and exports require one sender-supplied code', () => {
+  const pack = EmailPacks[34], state = EmailCore.draft(pack);
+  const worker = prepare(pack, state, 0, true), preview = prepare(pack, state);
+  for (const part of ['html', 'text']) {
+    assert.equal(worker[part].split('{{otp_code}}').length, 2);
+    assert.ok(!worker[part].includes(EmailCore.sampleCode) && !worker[part].includes(tag));
+    assert.equal(preview[part], worker[part].replace('{{otp_code}}', EmailCore.sampleCode));
+  }
+  assert.ok(!pack.fields.some(f => f.raw.includes('{{otp_code}}')));
+  assert.throws(() => roundTrip(pack, { ...state, hidden: [pack.otpSection] }), /draft/);
+  assert.throws(() => prepare(pack, { ...state, hidden: [pack.otpSection] }), /verification code/);
+  state.values[0] = 'Your {{otp_code}}';
+  assert.throws(() => prepare(pack, state, 0, true), /verification code/);
+  assert.throws(() => prepare(pack, state), /verification code/);
+});
 
 test('Password reset fallback follows the primary URL until edited', () => {
   const pack = EmailPacks[23], state = EmailCore.draft(pack);

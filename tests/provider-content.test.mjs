@@ -22,12 +22,22 @@ for (const [provider, tags] of Object.entries(providers)) {
   test(provider + ' maps the whole catalog without changing a draft', () => {
     for (const { id } of EmailCatalog) {
       const pack = EmailPacks[id], state = draft(id);
-      const tx = [10, 11, 21, 22, 23, 29, 30, 31].includes(id);
+      const tx = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35].includes(id);
       const out = providerContent(provider, 'template', pack, state);
       assert.equal(out.transactional, tx, provider + ' template ' + id);
       assert.equal(out.html.split(slot).length - 1, provider === 'listmonk' && !tx ? 1 : 0);
-      assert.ok(out.html.includes('href="' + (tx ? tags.link : tags.unsubscribe) + '"'), 'template ' + id);
-      assert.ok(out.text.includes(tx ? tags.action : tags.unsubscribe));
+      if (id === 34) {
+        const code = provider === 'listmonk' ? '{{ .Tx.Data.otp_code }}' : '{{otp_code}}';
+        assert.equal(out.html.split(provider === 'plunk' ? '{{otp_code | escape}}' : code).length, 2);
+        assert.equal(out.text.split(code).length, 2);
+        assert.doesNotMatch(out.html + out.text, /action_url|unsubscribe/i);
+        for (const brand of [code, '{{otp_code}}', '{% assign x = 1 %}']) {
+          assert.throws(() => providerContent(provider, 'template', pack, { ...state, brand }), /directives/);
+        }
+      } else {
+        assert.ok(out.html.includes('href="' + (tx ? tags.link : tags.unsubscribe) + '"'), 'template ' + id);
+        assert.ok(out.text.includes(tx ? tags.action : tags.unsubscribe));
+      }
       assert.doesNotMatch(out.html + out.text, /workbench\.invalid|example\.invalid|strata\.app\/reset|cid:/);
       assert.deepEqual(out.images, localImages(pack, state));
       const urls = new Map(out.images.map(f => [f.path, 'https://cdn.example.org/' + f.filename]));

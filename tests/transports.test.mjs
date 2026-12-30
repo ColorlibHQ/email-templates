@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import nodemailer from 'nodemailer';
 import { createTransports } from '../scripts/transports.mjs';
+import '../gallery/core.js';
+import '../gallery/delivery.js';
 
 // No real accounts or network. Even the MIME integration test writes to memory.
 const env = {
@@ -17,6 +19,40 @@ const message = {
   to: 'extra@example.test', cc: 'extra@example.test', bcc: 'extra@example.test',
   from: 'extra@example.test', envelope: { to: 'extra@example.test' }, headers: { Bcc: 'extra@example.test' },
 };
+
+test('new templates preserve HTML, text and inline assets in each supported test transport', async () => {
+  const captured = [];
+  const transports = createTransports(env, {
+    createTransport() {
+      return { async sendMail(mail) {
+        captured.push(mail);
+        return { accepted: [mail.to] };
+      } };
+    },
+    async fetch(url, { body }) {
+      captured.push(JSON.parse(body));
+      return Response.json({ success: true, result: { queued: [env.CLOUDFLARE_TO] } });
+    },
+  });
+  for (const id of [33, 34, 35, 36]) {
+    await import('../gallery/packs/' + id + '.js');
+    const pack = EmailPacks[id], email = EmailDelivery.prepare(pack, EmailCore.draft(pack));
+    for (const provider of ['mailpit', 'smtp', 'cloudflare']) {
+      if (provider === 'cloudflare' && (id === 33 || id === 36)) continue;
+      await transports[provider].send(email);
+      const { html, text, attachments } = captured.pop();
+      assert.equal(html, email.html);
+      assert.equal(text, email.text);
+      assert.doesNotMatch(html + text, /otp_code|action_url/);
+      if (id === 34) assert.ok(html.includes(EmailCore.sampleCode) && text.includes(EmailCore.sampleCode));
+      assert.equal(attachments.length, id === 33 || id === 36 ? 1 : 0);
+      for (const file of attachments) {
+        assert.ok(html.includes('cid:' + file.cid));
+        assert.equal(file.content.toString('base64'), pack.assets['images/' + file.filename]);
+      }
+    }
+  }
+});
 
 test('defaults to loopback Mailpit with both external transports disabled', async () => {
   const { mailpit, smtp, cloudflare } = createTransports({});

@@ -33,6 +33,7 @@ export async function buildPack(id, source, original, compile) {
   const { brand, accent, name } = meta;
   if (/WB_(FIELD|SPLIT)|#bada55|#feedcb/i.test(source)) throw new Error('Reserved workbench marker in ' + id);
   const fields = [], sections = [], assets = {};
+  let otpSection;
   let section = -1;
   const add = (type, raw, extra = {}) => {
     const index = fields.push({ type, raw, section, ...extra }) - 1;
@@ -83,6 +84,11 @@ export async function buildPack(id, source, original, compile) {
         });
       }
       const raw = token.trim();
+      // The verification code comes from the sender, never from an editable field.
+      if (id === '34' && raw === EmailCore.otpTag) {
+        otpSection = section;
+        return token;
+      }
       return /[\p{L}\p{N}]/u.test(raw) && !/^(&(middot|nbsp);)+$/.test(raw)
         ? token.replace(raw, copy(current, raw)) : token;
     });
@@ -90,7 +96,10 @@ export async function buildPack(id, source, original, compile) {
   const mjml = [header + intro, ...parts, tail];
   const marked = mjml.join('<mj-raw>WB_SPLIT</mj-raw>');
   const html = (await compile(marked, join(root, 'src', id + '.mjml'))).split('WB_SPLIT');
-  const pack = { id, name, brand, accent, foreground, fields, sections, mjml, html, assets };
+  if (id === '34' && (otpSection == null || source.split(EmailCore.otpTag).length !== 2)) {
+    throw new Error('Expected one verification code in template 34.');
+  }
+  const pack = { id, name, brand, accent, foreground, fields, sections, mjml, html, assets, otpSection };
   const output = EmailCore.render(pack, EmailCore.draft(pack));
   if (html.length !== mjml.length || original !== output.html || source !== output.mjml) {
     const offset = original.split('').findIndex((c, i) => c !== output.html[i]);

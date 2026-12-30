@@ -1,6 +1,8 @@
 // Shared by the static gallery and the Node build. No DOM or network required.
 (() => {
   'use strict';
+  const otpTag = '{{otp_code}}';
+  const sampleCode = '482913';
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const decode = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", copy: '©', middot: '·', nbsp: '\u00a0' };
   const escape = value => value.replace(/[&<>"']/g, ch => entities[ch]);
@@ -42,6 +44,7 @@
 
   function render(pack, state, preview = false, actionIndex = -1) {
     const order = state.order.filter(idx => !state.hidden.includes(idx));
+    if (pack.otpSection != null && !order.includes(pack.otpSection)) throw new Error('Keep the verification code visible.');
     const active = [];
     const images = new Set();
     if (!/^#[a-f0-9]{6}$/i.test(state.accent)) throw new Error('Invalid accent');
@@ -73,6 +76,7 @@
         return preview && html ? '<div data-section="' + idx + '">' + part + '</div>' : part;
       });
       let result = parts[0] + blocks.join('') + parts.at(-1);
+      if (pack.otpSection != null && preview && html) result = result.replace(otpTag, sampleCode);
       // MJML combines adjacent Outlook conditionals when there is no intervening raw node.
       if (html && !preview) result = result.replace(/<!\[endif\]-->\s*<!--\[if mso \| IE\]>/g, '');
       return result.replace(/WB_FIELD_(\d+)_END|#bada55|#feedcb/g, (token, n) => {
@@ -111,6 +115,12 @@
       .trim());
   }
 
+  const otpError = 'Keep the verification code in its section and remove template tags from your edits.';
+  function validOTP({ subject, html, text }) {
+    return !subject.includes('{{') && [html, text].every(value =>
+      value.includes(otpTag) && !value.replace(otpTag, '').includes('{{'));
+  }
+
   const bytes = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   function files(pack, state, common) {
     const { html, mjml, text, images, subject, preheader } = render(pack, state);
@@ -126,6 +136,11 @@
         'https://github.com/ColorlibHQ/email-templates',
       ].join('\n\n'),
     };
+    if (pack.otpSection != null) {
+      if (!validOTP({ subject, html, text })) throw new Error(otpError);
+      files['supabase.html'] = html.replace(otpTag, '{{ .Token }}');
+      files['README.txt'] += '\n\nUse supabase.html for Supabase Auth. For Postmark, use index.html and message.txt with the otp_code template variable. Supply a six-digit string from your authentication service and match the expiry text to its settings. Never hard-code a real code.';
+    }
     for (const path of images) {
       const upload = Object.values(state.uploads).find(file => file.path === path);
       files[path] = bytes(upload ? upload.data : pack.assets[path]);
@@ -133,5 +148,5 @@
     return files;
   }
 
-  globalThis.EmailCore = { escape, unescape, ink, draft, valueOf, validURL, render, files };
+  globalThis.EmailCore = { escape, unescape, ink, draft, valueOf, validURL, render, files, otpTag, sampleCode, validOTP, otpError };
 })();

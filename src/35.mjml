@@ -1,0 +1,110 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Invoice #2084 from Ledgerline</mj-title>
+    <mj-preview>Please pay $585.00 by April 15, 2027 for your March services.</mj-preview>
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Arial, Helvetica, sans-serif" />
+      <mj-text color="#15294d" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#2447a5" color="#ffffff" font-size="16px" font-weight="700" inner-padding="16px 24px" border-radius="6px" padding="0" />
+      <mj-class name="label" font-size="11px" font-weight="700" letter-spacing="1.5px" text-transform="uppercase" color="#475e82" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .inset > table > tbody > tr > td { padding-left: 20px !important; padding-right: 20px !important; }
+        .title div { font-size: 55px !important; letter-spacing: -2px !important; }
+        .payment { padding-bottom: 18px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eef1f7">
+
+    <!-- Letterhead -->
+    <mj-section background-color="#e2ebff" padding="24px 40px 0" css-class="inset">
+      <mj-column>
+        <mj-table role="presentation" padding="0" color="#15294d" line-height="1.2">
+          <tr>
+            <td width="32" valign="middle">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="22">
+                <tr><td colspan="2" height="4" style="font-size:0;line-height:4px;border-top:4px solid #2447a5;border-bottom:4px solid #2447a5;"></td></tr>
+                <tr><td width="13" height="4" style="font-size:0;line-height:4px;border-bottom:4px solid #2447a5;"></td><td width="9"></td></tr>
+              </table>
+            </td>
+            <td style="font-size:23px;font-weight:700;letter-spacing:-1px;">Ledgerline</td>
+            <td align="right" style="font-family:Courier New,monospace;font-size:15px;">No. 2084</td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#a8bce6" border-width="1px" padding="20px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Invoice and client -->
+    <mj-section background-color="#e2ebff" padding="22px 40px 26px" css-class="inset">
+      <mj-column>
+        <mj-text font-family="Georgia, Times New Roman, serif" font-size="76px" line-height="1.05" letter-spacing="-3px" css-class="title" padding="0 0 22px"><h1 style="font:inherit;margin:0;">Invoice</h1></mj-text>
+        <mj-table role="presentation" padding="0" color="#15294d" font-size="15px" line-height="1.5">
+          <tr>
+            <td width="54%" valign="top" style="padding-right:8px;"><p style="margin:0;"><span style="font-size:11px;letter-spacing:1.5px;font-weight:700;color:#475e82;text-transform:uppercase;">Billed to</span><br/>Willow Press</p></td>
+            <td align="right" valign="top"><span style="font-size:11px;letter-spacing:1.5px;font-weight:700;color:#475e82;text-transform:uppercase;">Issued</span><br/>April 1, 2027</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Itemized services -->
+    <mj-section background-color="#ffffff" padding="26px 40px 0" css-class="inset">
+      <mj-column>
+        <mj-table padding="0" color="#15294d" font-size="16px" line-height="1.5">
+          <tr style="font-size:11px;letter-spacing:1.5px;color:#475e82;text-transform:uppercase;">
+            <th scope="col" align="left" width="65%" style="padding-bottom:10px;">Service</th>
+            <th scope="col" align="right" style="padding-bottom:10px;">Amount</th>
+          </tr>
+          <tr>
+            <td valign="top" style="padding:14px 8px 14px 0;border-top:1px solid #d6deed;"><strong>Bookkeeping</strong><br/><span style="font-size:14px;color:#516480;">March 1–31, 2027</span></td>
+            <td valign="top" align="right" style="padding-top:14px;border-top:1px solid #d6deed;">$360.00</td>
+          </tr>
+          <tr>
+            <td valign="top" style="padding:14px 8px 14px 0;border-top:1px solid #d6deed;"><strong>Payroll processing</strong><br/><span style="font-size:14px;color:#516480;">2 runs × $65.00</span></td>
+            <td valign="top" align="right" style="padding-top:14px;border-top:1px solid #d6deed;">$130.00</td>
+          </tr>
+          <tr>
+            <td valign="top" style="padding:14px 8px 18px 0;border-top:1px solid #d6deed;"><strong>Financial review</strong><br/><span style="font-size:14px;color:#516480;">1 hour × $95.00</span></td>
+            <td valign="top" align="right" style="padding-top:14px;border-top:1px solid #d6deed;">$95.00</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invoice total -->
+    <mj-section background-color="#ffffff" padding="0 40px 28px" css-class="inset">
+      <mj-column>
+        <mj-table padding="0" color="#15294d" line-height="1.25">
+          <tr>
+            <th scope="row" align="left" style="border-top:4px double #2447a5;padding-top:16px;font-size:16px;">Total due (USD)</th>
+            <td align="right" style="border-top:4px double #2447a5;padding-top:16px;font-size:30px;font-weight:700;letter-spacing:-1px;">$585.00</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment date and invoice link -->
+    <mj-section background-color="#ffffff" padding="0 40px 32px" css-class="inset">
+      <mj-column width="58%" vertical-align="middle">
+        <mj-text mj-class="label" padding="0 0 2px">Please pay by</mj-text>
+        <mj-text font-size="19px" font-weight="700" css-class="payment">April 15, 2027</mj-text>
+      </mj-column>
+      <mj-column width="42%" vertical-align="middle">
+        <mj-button href="#" width="100%">View invoice</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment and support -->
+    <mj-section background-color="#f4f7ff" padding="22px 40px" css-class="inset">
+      <mj-column>
+        <mj-text font-size="14px" color="#405575">Pay online or download a PDF. For billing help, reply to this email.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

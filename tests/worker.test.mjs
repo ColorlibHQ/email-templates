@@ -64,11 +64,22 @@ test('Worker exports round-trip every transactional design and reject every mark
     const message = EmailDelivery.prepare(pack, EmailCore.draft(pack), 0, true);
     const bundle = WorkerExport.files([message], 'MIT license');
     const { call, sent } = setup({}, await loadWorker(bundle));
-    assert.equal((await call({ ...request, key })).status, 202, key);
+    const body = id === 34 ? { key, to, otp_code: '013759' } : { ...request, key };
+    if (id === 34) {
+      for (const otp_code of [undefined, null, 123456, '12345', '1234567', '12345a', '１２３４５６', ['123456']]) {
+        assert.equal((await call({ ...body, otp_code })).status, 400);
+      }
+      assert.equal((await call({ ...body, action_url: request.action_url })).status, 400);
+      assert.equal(sent.length, 0);
+      assert.ok(bundle['README.md'].includes('otp_code'));
+      assert.throws(() => WorkerExport.files([{ ...message, text: '123456' }], ''), /verification code/);
+    }
+    assert.equal((await call(body)).status, 202, key);
     assert.equal(sent.length, 1);
     assert.equal(sent[0].subject, message.subject);
-    assert.equal(sent[0].html, message.html.replaceAll('{{action_url}}', () => request.action_url.replaceAll('&', '&amp;')));
-    assert.equal(sent[0].text, message.text.replaceAll('{{action_url}}', () => request.action_url));
+    const substitute = part => part.replace('{{otp_code}}', body.otp_code);
+    assert.equal(sent[0].html, substitute(message.html.replaceAll('{{action_url}}', () => request.action_url.replaceAll('&', '&amp;'))));
+    assert.equal(sent[0].text, substitute(message.text.replaceAll('{{action_url}}', () => request.action_url)));
     assert.deepEqual(sent[0].attachments.map(a => [a.contentId, Buffer.from(a.content).toString('base64')]),
       message.attachments.map(a => [a.cid, a.content]));
   }
@@ -141,7 +152,7 @@ test('Worker rejects extra fields, recipient lists, unrelated links and unknown 
     { key: '__proto__' }, { key: 'template-1' }, { subject: 'Different' }, { html: 'Hello' },
     { from: to }, { bcc: to }, { to: [to] }, { to: to + ',other@example.com' },
     { to: to + '\r\nBcc: other@example.com' }, { to: 'not-an-address' },
-    { action_url: undefined }, { action_url: 'http://auth.example.com' },
+    { otp_code: '123456' }, { action_url: undefined }, { action_url: 'http://auth.example.com' },
     { action_url: 'https://auth.example.com:8443' }, { action_url: 'https://auth.example.com.evil.example' },
     { action_url: 'https://other.example@auth.example.com' }, { action_url: 'https://auth.example.com@other.example' },
     { action_url: 'javascript:alert(1)' }, { action_url: [request.action_url] },

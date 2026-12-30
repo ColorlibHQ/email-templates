@@ -1,0 +1,62 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Your Relay sign-in code</mj-title>
+    <mj-preview>Return to the sign-in screen to verify your email address.</mj-preview>
+    <mj-font name="Manrope" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Manrope, Arial, sans-serif" />
+      <mj-text color="#112c38" font-size="16px" line-height="1.55" align="center" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .heading div { font-size: 28px !important; letter-spacing: -1.1px !important; }
+        .digits div { font-size: 29px !important; letter-spacing: 3px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eef3f6">
+
+    <!-- Brand -->
+    <mj-section padding="34px 18px 0">
+      <mj-column background-color="#ffffff" border-radius="18px 18px 0 0" border-top="6px solid #006d72" padding="32px 16px 0">
+        <mj-text font-weight="800" font-size="29px" letter-spacing="-1.4px" line-height="1.2" color="#006d72" padding="0">Relay</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Sign-in instructions -->
+    <mj-section padding="0 18px">
+      <mj-column background-color="#ffffff" padding="32px 22px 24px">
+        <mj-text css-class="heading" font-size="40px" line-height="1.15" font-weight="800" letter-spacing="-1.6px" padding="0 0 14px">Verify your email</mj-text>
+        <mj-text color="#425968" padding="0 4%">Enter this one-time code to sign in to Relay.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Verification code -->
+    <mj-section padding="0 18px">
+      <mj-column background-color="#ffffff" padding="0 7%">
+        <mj-text font-size="11px" font-weight="800" letter-spacing="2px" text-transform="uppercase" color="#006d72" container-background-color="#e0f6f1" padding="22px 8px 6px">Sign-in code</mj-text>
+        <mj-text css-class="digits" font-family="Courier New, monospace" font-size="44px" line-height="1.15" font-weight="700" letter-spacing="6px" container-background-color="#e0f6f1" padding="0 0 18px 6px">{{otp_code}}</mj-text>
+        <mj-text font-size="14px" font-weight="700" padding="16px 0 0">This code expires in 10 minutes.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Security note -->
+    <mj-section padding="0 18px">
+      <mj-column background-color="#ffffff" border-radius="0 0 18px 18px" padding="28px 7% 36px">
+        <mj-divider padding="0 0 23px" border-width="1px" border-color="#dce6ea" />
+        <mj-text font-weight="800" font-size="16px" padding="0 0 7px">Didn’t request this code?</mj-text>
+        <mj-text font-size="14px" color="#425968" padding="0">You can ignore this email. Never share your code with anyone, including the Relay team.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Help -->
+    <mj-section padding="21px 24px 32px">
+      <mj-column>
+        <mj-text color="#425968" font-size="14px" padding="0">Need help? <a href="mailto:support@example.com" style="color:#006d72;text-decoration:underline;font-weight:700;">Contact support</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

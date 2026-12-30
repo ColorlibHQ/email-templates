@@ -1,0 +1,82 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Inside Hinge · A new light in the studio</mj-title>
+    <mj-preview>Meet our new teammate, see the first Pivot prototype and save the dates for May.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#1f2b24" font-size="16px" line-height="1.52" />
+      <mj-button background-color="#a9300b" color="#ffffff" border-radius="4px" inner-padding="14px 22px" font-size="15px" font-weight="700" padding="0" align="left" />
+      <mj-class name="label" font-size="12px" font-weight="800" text-transform="uppercase" letter-spacing="1.7px" color="#a9300b" />
+      <mj-class name="serif" font-family="Georgia, Times New Roman, serif" line-height="1.07" letter-spacing="-1px" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .masthead div { font-size: 41px !important; letter-spacing: -1.5px !important; }
+        .headline div { font-size: 32px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eeede8">
+
+    <!-- Newsletter masthead -->
+    <mj-section background-color="#fffaf0" padding="23px 26px 21px" border-top="7px solid #a9300b">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 8px">Team newsletter &nbsp; / &nbsp; May 2027</mj-text>
+        <mj-text mj-class="serif" css-class="masthead" font-size="68px" letter-spacing="-3px" padding="0">Inside Hinge</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Team photo -->
+    <mj-section background-color="#fffaf0" padding="0">
+      <mj-column>
+        <mj-image src="images/studio.jpg" width="600px" alt="The studio team testing the new orange Pivot desk lamp together" padding="0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Feature story -->
+    <mj-section background-color="#fffaf0" padding="26px 26px 32px">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 9px">From the workshop</mj-text>
+        <mj-text mj-class="serif" css-class="headline" font-size="41px" padding="0 0 13px">A new light in the studio</mj-text>
+        <mj-text padding="0 0 20px">The first Pivot lamps are on our desks. After six rounds of prototypes, the arm finally stays exactly where you put it. Try one in the library this week and leave a note for the design team.</mj-text>
+        <mj-button href="#">Read the design notes</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- New teammate -->
+    <mj-section background-color="#f9debf" padding="24px 26px">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 7px">New faces</mj-text>
+        <mj-text mj-class="serif" font-size="32px" padding="0 0 10px">Welcome, Mina!</mj-text>
+        <mj-text padding="0">Mina Chen joins us as a materials researcher. Ask her about recycled glass, or join her for a studio walk on Thursday.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Team calendar -->
+    <mj-section background-color="#fffaf0" padding="26px">
+      <mj-column>
+        <mj-text mj-class="label" padding="0 0 6px">On the calendar</mj-text>
+        <mj-text font-size="15px" padding="0 0 12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="color:#1f2b24;font-size:15px;line-height:1.55;">
+            <tr><td width="28%" style="padding:12px 6px 12px 0;vertical-align:top;"><strong>May 6</strong></td><td style="padding:12px 0;">Studio walk · 10 am<br/>Meet at the sample wall</td></tr>
+            <tr><td style="padding:12px 6px 12px 0;vertical-align:top;border-top:1px solid #dbd3c4;"><strong>May 20</strong></td><td style="padding:12px 0;border-top:1px solid #dbd3c4;">All hands · 2 pm<br/>Workshop and video call</td></tr>
+          </table>
+        </mj-text>
+        <mj-text font-weight="700" font-size="15px" padding="0"><a href="#" style="color:#a9300b;text-decoration:underline;">Open the team calendar</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Staff links -->
+    <mj-section background-color="#1f2b24" padding="24px 26px">
+      <mj-column>
+        <mj-text color="#fffaf0" font-weight="700" padding="0 0 7px">Have a story for June?</mj-text>
+        <mj-text color="#fffaf0" font-size="14px" padding="0 0 20px"><a href="mailto:team@example.com" style="color:#fffaf0;text-decoration:underline;">Send it to the editors</a> by May 24.</mj-text>
+        <mj-text color="#e2e8df" font-size="13px" padding="0">For Hinge employees only &nbsp; · &nbsp; <a href="#" style="color:#fffaf0;text-decoration:underline;">Unsubscribe</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

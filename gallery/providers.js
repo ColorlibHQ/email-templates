@@ -132,6 +132,7 @@ npm run workbench -- /path/to/private.env</code>
       $('platform-note').textContent = images ? 'After uploading, you can apply the hosted URLs to this draft.'
         : plunk && !config.from ? 'Set PLUNK_FROM to your verified sender and restart Workbench.'
         : campaign ? 'Creates an unscheduled draft. Nothing is sent.' + (plunk ? '' : ' Adds a plain HTML wrapper template if needed.')
+        : project.id === '34' ? 'Creates a verification template. Supply otp_code as a six-digit string from your app.'
         : transactional ? 'Creates the selected message as a new template. Supply action_url for dynamic buttons.'
         : 'Creates a new template with a working unsubscribe tag.' + (plunk ? '' : ' A content slot is added below the design.');
       audience.replaceChildren();

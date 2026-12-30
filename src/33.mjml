@@ -1,0 +1,67 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>A quick reminder about the Patter survey</mj-title>
+    <mj-preview>Tell us how your first week went. The survey closes Friday, May 14.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text align="center" color="#381b35" font-size="17px" line-height="1.5" />
+      <mj-button background-color="#512053" color="#ffffff" border-radius="30px" inner-padding="16px 38px" font-size="17px" font-weight="700" padding="0" />
+    </mj-attributes>
+    <mj-style>
+      td, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .question div { font-size: 41px !important; letter-spacing: -1.6px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f7f2ef">
+
+    <!-- Brand -->
+    <mj-section background-color="#fde4e7" padding="22px 18px 26px">
+      <mj-column>
+        <mj-text font-size="31px" font-weight="800" letter-spacing="-1.8px" color="#512053" line-height="1" padding="0">Patter</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Survey illustration -->
+    <mj-section background-color="#fde4e7" padding="0 18px">
+      <mj-column>
+        <mj-image src="images/voices.jpg" alt="Three colorful speech bubbles with different expressions" width="510px" padding="0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Reminder -->
+    <mj-section background-color="#fde4e7" padding="26px 24px 0">
+      <mj-column>
+        <mj-text font-size="12px" font-weight="800" letter-spacing="2px" text-transform="uppercase" padding="0 0 12px">Survey closes May 14</mj-text>
+        <mj-text css-class="question" font-size="56px" line-height="1.02" font-weight="800" letter-spacing="-2.6px" padding="0 0 18px">How did your<br/>first week go?</mj-text>
+        <mj-text padding="0 4% 24px">What made you smile? Where did you get stuck? Your feedback will help us welcome the next person who joins Patter.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Survey link -->
+    <mj-section background-color="#fde4e7" padding="0 22px 32px">
+      <mj-column>
+        <mj-button href="#">Take the survey</mj-button>
+        <mj-text font-size="14px" font-weight="600" padding="14px 0 0">4 questions &nbsp; · &nbsp; About 2 minutes</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Thank you -->
+    <mj-section background-color="#fff8f1" padding="18px 26px">
+      <mj-column>
+        <mj-text font-size="15px" padding="0">Already replied? Thank you!<br/>You can skip this reminder.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Survey preferences -->
+    <mj-section background-color="#f7f2ef" padding="18px 24px">
+      <mj-column>
+        <mj-text font-size="13px" color="#675362" padding="0">Patter · 41 Oak Lane, Portland, OR 97205<br/><a href="#" style="color:#512053;text-decoration:underline;">Unsubscribe</a> from survey reminders</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

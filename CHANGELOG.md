@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added templates 33–36 for survey reminders, OTP verification, itemized invoices and employee newsletters. The survey and newsletter support campaign drafts. The OTP and invoice support transactional templates and Worker exports.
+- Added a protected verification code variable for Cloudflare Workers, Plunk and listmonk. The OTP ZIP includes Supabase and Postmark formats. Previews and test emails use a sample code.
 - Added four editable email designs for shipping confirmation, appointment reminders, invoice payment reminders and back-in-stock alerts. The three transactional designs also include Cloudflare Worker exports.
 - Added regression, build and Chrome checks to GitHub Actions and automatic verification of the live gallery and Email Workbench after each successful Pages deployment.
 - Added isolated Plunk and listmonk API tests to GitHub Actions for image uploads, templates and unscheduled campaign drafts without email delivery.

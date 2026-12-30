@@ -71,8 +71,9 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   const id = String(pack.id ?? 'account');
   const transactional = EmailDelivery.transactional(id);
   if (transactional && operation === 'campaign') throw new Error('Save transactional emails as templates.');
-  const action = provider === 'listmonk' ? '{{ .Tx.Data.action_url }}' : '{{action_url}}';
-  const actionHTML = provider === 'plunk' ? '{{action_url | escape}}' : action;
+  const field = pack.otpSection != null ? 'otp_code' : 'action_url';
+  const action = provider === 'listmonk' ? '{{ .Tx.Data.' + field + ' }}' : '{{' + field + '}}';
+  const actionHTML = provider === 'plunk' ? '{{' + field + ' | escape}}' : action;
   checkLiteral(state.brand);
   if (id === 'account') {
     // prepare() validates all fields on the selected email and supplies the fixed action tag.
@@ -106,6 +107,11 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   const rendered = EmailCore.render(pack, { ...state, values });
   const { subject } = rendered;
   let { html, text } = rendered;
+  if (pack.otpSection != null) {
+    if (!EmailCore.validOTP(rendered)) throw new Error(EmailCore.otpError);
+    html = html.replace(EmailCore.otpTag, marker);
+    text = text.replace(EmailCore.otpTag, marker);
+  }
   if (!subject.trim() || /[\u0000-\u001f\u007f]/.test(subject) || subject.length > 998) {
     throw new Error('Enter a single-line subject under 999 characters.');
   }

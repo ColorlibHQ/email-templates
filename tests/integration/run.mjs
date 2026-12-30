@@ -17,7 +17,8 @@ const endpoint = plunk ? 'http://127.0.0.1:19852' : 'http://127.0.0.1:19090';
 const mediaPrefix = plunk ? 'http://127.0.0.1:19202/plunk-tests/' : endpoint + '/uploads/';
 const from = 'studio@example.test';
 // Check the application's classification independently before creating any drafts.
-const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31']);
+const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35']);
+const otpTag = plunk ? '{{otp_code}}' : '{{ .Tx.Data.otp_code }}';
 const auth = plunk ? 'Bearer ' + key : 'Basic ' + Buffer.from('workbench:' + key).toString('base64');
 const env = plunk ? { PLUNK_URL: endpoint, PLUNK_FROM: from, PLUNK_API_KEY: key }
   : { LISTMONK_URL: endpoint, LISTMONK_USER: 'workbench', LISTMONK_TOKEN: key };
@@ -112,6 +113,7 @@ async function verifySave(page, { project, operation, name }, saved) {
   const campaign = operation === 'campaign';
   const content = providerContent(provider, operation, pack, state, message);
   const tx = transactional.has(project.id);
+  const otp = project.id === '34';
   assert.equal(content.transactional, tx);
   const urls = await checkImages(content.images, saved);
   const expected = applyImageURLs(content.html, urls);
@@ -123,7 +125,13 @@ async function verifySave(page, { project, operation, name }, saved) {
   assert.ok(item.body === (plunk ? expected : listmonkHTML(expected)), name + ' HTML changed');
   assert.doesNotMatch(item.body, /\b(?:src|background)="images\/|url\(["']?images\//);
   assert.equal(item.body.includes(plunk ? '{{unsubscribeUrl}}' : '{{ UnsubscribeURL }}'), !tx);
-  assert.equal(item.body.includes(plunk ? '{{action_url | escape}}' : '{{ .Tx.Data.action_url }}'), tx);
+  assert.equal(item.body.includes(plunk ? '{{action_url | escape}}' : '{{ .Tx.Data.action_url }}'), tx && !otp);
+  assert.equal(item.body.includes(plunk ? '{{otp_code | escape}}' : otpTag), otp);
+  assert.equal(content.text.includes(otpTag), otp);
+  if (otp) {
+    assert.doesNotMatch(item.subject, /otp_code|action_url/);
+    assert.doesNotMatch(item.body + content.text, /action_url/);
+  }
   if (plunk || tx || campaign) assert.equal(item.subject, content.subject);
   if (plunk) {
     assert.equal(item.from, from);
@@ -146,6 +154,9 @@ async function verifySave(page, { project, operation, name }, saved) {
     assert.equal(item.body.includes('{{ template "content" . }}'), !tx);
   }
   const html = plunk ? item.body : await read(path + '/preview');
+  // listmonk previews use a dummy transaction without .Tx.Data. Check that
+  // the real preview consumed the directive without ever calling /api/tx.
+  if (otp && !plunk) assert.doesNotMatch(html, /otp_code|action_url/);
   for (const url of urls.values()) assert.ok(html.includes(url), 'Missing hosted URL in ' + name);
   await checkPreview(page, html, expected, tx);
   return item;
@@ -159,6 +170,9 @@ async function exerciseCatalog(origin, verify) {
   assert.ok(settings.providers[provider].ready);
   const designs = [...EmailCatalog.map(({ id }) => [String(id), 0]),
     ...AccountKit.defaults.map((_, message) => ['account', message])];
+  for (const id of ['33', '34', '35', '36']) {
+    assert.ok(designs.some(([design]) => design === id), 'Missing catalog design ' + id);
+  }
   for (const [id, message] of designs) {
     await import('../../gallery/packs/' + id + '.js');
     const pack = EmailPacks[id];
@@ -169,6 +183,7 @@ async function exerciseCatalog(origin, verify) {
     const project = EmailDelivery.project(pack, state, message);
     const tx = transactional.has(id);
     assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
+    if (tx) assert.throws(() => providerContent(provider, 'campaign', pack, state, message), /transactional/);
     let template;
     for (const operation of tx ? ['template'] : ['template', 'campaign']) {
       const name = `Design ${id}-${message} ${operation}`;
@@ -179,6 +194,7 @@ async function exerciseCatalog(origin, verify) {
       });
       const saved = await response.json();
       assert.ok(response.ok, name + ' failed. ' + saved.message);
+      if (id === '33' || id === '36') assert.ok(saved.images.length, name + ' should include hosted images');
       await verify(request, saved);
       if (operation === 'template') template = saved;
       else {

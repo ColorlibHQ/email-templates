@@ -5,7 +5,7 @@
   const maxBytes = 16 * 1024 * 1024;
   const actionTag = '{{action_url}}';
   const testURL = 'https://example.invalid/workbench-test';
-  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31'].includes(String(id));
+  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31', '34', '35'].includes(String(id));
   const types = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';
@@ -46,6 +46,7 @@
     const indexes = list => Array.isArray(list) && list.length <= pack.sections.length &&
       list.every(i => Number.isInteger(i) && i >= 0 && i < pack.sections.length) && new Set(list).size === list.length;
     check(message === 0 && indexes(order) && order.length === pack.sections.length && indexes(hidden) && hidden.length < order.length);
+    check(!hidden.includes(pack.otpSection));
     check(s.values && s.uploads && typeof s.values === 'object' && typeof s.uploads === 'object');
     const values = {}, uploads = {};
     for (const [k, value] of Object.entries(s.values)) {
@@ -98,6 +99,13 @@
       output = EmailCore.render(pack, { ...state, values }, false, dynamic ? link : -1);
     }
     let { subject, html, text } = output;
+    if (pack.otpSection != null) {
+      if (!EmailCore.validOTP(output)) throw new Error(EmailCore.otpError);
+      if (!worker) {
+        html = html.replace(EmailCore.otpTag, EmailCore.sampleCode);
+        text = text.replace(EmailCore.otpTag, EmailCore.sampleCode);
+      }
+    }
     if (!subject.trim() || /[\u0000-\u001f\u007f]/.test(subject) || subject.length > 998) {
       throw new Error('Enter a single-line subject under 999 characters.');
     }

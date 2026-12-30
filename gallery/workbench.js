@@ -164,6 +164,9 @@
           <code>${AccountKit.providers[state.destination].tag}</code><p class="hint">${AccountKit.providers[state.destination].guide} <a href="${AccountKit.providers[state.destination].doc}" target="_blank" rel="noopener noreferrer">Setup guide ↗</a></p>`
           : `<hr><h2>Inbox details</h2>${fieldControl(0)}${fieldControl(1)}
              <p class="hint">The subject and preview text appear above the email. Set the subject in your sending tool too.</p>`}
+        ${pack.otpSection != null ? `<hr><h2>Verification code</h2>
+          <code>${EmailCore.otpTag}</code>
+          <p class="hint">Previews and tests use a sample. Your app supplies six digits when sending. Match the expiry text to your sign-in settings. The ZIP includes Supabase and Postmark formats.</p>` : ''}
         <hr><button class="next" data-action="next">${kit ? 'Edit messages' : 'Edit sections'} ${icon('arrow')}</button>`;
     }
     function sectionsPanel() {
@@ -187,7 +190,7 @@
             <button data-action="section" ${hidden ? 'disabled' : ''}>${escape(pack.sections[n])}</button>
             ${button('up', 'up', 'Move up', pos === 0)}
             ${button('down', 'down', 'Move down', pos === state.order.length - 1)}
-            ${button('toggle', hidden ? 'hide' : 'eye', hidden ? 'Show section' : 'Hide section', !hidden && state.hidden.length === state.order.length - 1)}
+            ${button('toggle', hidden ? 'hide' : 'eye', hidden ? 'Show section' : 'Hide section', n === pack.otpSection || (!hidden && state.hidden.length === state.order.length - 1))}
           </div>`;
         }).join('');
     }
@@ -210,7 +213,8 @@
         if (incomplete.length) problems.push(incomplete.length + ' unfinished link' + (incomplete.length === 1 ? '' : 's') + '.');
         if (invalid.length) problems.push(invalid.length + ' invalid URL(s). Exports use the original destination.');
         if (output.images.size && !delivery) problems.push('Host local images before sending or import them with your provider.');
-        if (output.active.some(f => f.type === 'copy' && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St/i.test(f.value))) problems.push('Replace the sample copy.');
+        if (output.active.some(f => (f.type === 'copy' || f.type === 'link') && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St/i.test(f.value))) problems.push('Replace the sample copy or contact details.');
+        if (pack.otpSection != null && !EmailCore.validOTP(output)) problems.push(EmailCore.otpError);
         if (pack.fields.some(f => /unsubscribe/i.test(f.raw)) && !output.active.some(f => /unsubscribe/i.test(f.value))) {
           problems.push('Check the missing unsubscribe link.');
         }
@@ -240,7 +244,7 @@
       $('zip').setAttribute('aria-label', label);
       $('zip').title = label;
       $('zip').querySelector('span').textContent = label;
-      $('zip').disabled = kit && list.length > 0;
+      $('zip').disabled = kit ? list.length > 0 : pack.otpSection != null && !EmailCore.validOTP(output);
       for (const button of $('source-actions').querySelectorAll('button')) button.disabled = $('zip').disabled;
       $('status').classList.toggle('warn', !!list.length);
       $('status').textContent = list.length ? list.length + ' to review' : 'Checks passed';

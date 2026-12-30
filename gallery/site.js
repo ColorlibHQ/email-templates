@@ -5,7 +5,7 @@
   const modal = $('preview');
   const frame = modal.querySelector('iframe');
   const categories = ['All templates', ...new Set(EmailCatalog.map(t => t.category))];
-  const featured = [29, 32, 30, 31, 25, 5, 28, 27, 26, 6, 21, 1, 24, 22, 3, 10, 23, 12, 4, 20];
+  const featured = [33, 34, 36, 35, 29, 32, 30, 31, 25, 5, 28, 27, 26, 6, 21, 1, 24, 22, 3, 10, 23, 12, 4, 20];
   const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length + id;
   const orders = {
     featured: (a, b) => rank(a.id) - rank(b.id),
@@ -143,7 +143,7 @@
         $('preview-title').textContent = meta.name + ' · ' + meta.purpose;
         $('customize').href = '#edit/' + meta.id;
         screen('desktop');
-        frame.srcdoc = preview(EmailCore.render(pack, EmailCore.draft(pack)).html, pack);
+        frame.srcdoc = preview(EmailCore.render(pack, EmailCore.draft(pack), true).html, pack);
         modal.showModal();
       }
     } catch (error) {

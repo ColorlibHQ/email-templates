@@ -143,6 +143,33 @@ for (const { id, name } of EmailCatalog) {
   });
 }
 
+test('Invoice text separates the customer, issue date, itemized charges and total', () => {
+  const pack = EmailPacks[35], state = EmailCore.draft(pack);
+  state.values[pack.fields.findIndex(f => f.raw === 'Willow Press')] = 'Maple & Co';
+  const { text } = EmailCore.render(pack, state);
+  assert.match(text, /Billed to\nMaple & Co\nIssued\nApril 1, 2027/);
+  assert.match(text, /\$360\.00[\s\S]+\$130\.00[\s\S]+\$95\.00[\s\S]+Total due \(USD\) \$585\.00/);
+});
+
+test('OTP exports keep the code out of the subject, preheader and editable fields', () => {
+  const pack = EmailPacks[34], state = EmailCore.draft(pack);
+  state.brand = 'Maple & Co';
+  const files = EmailCore.files(pack, state, common);
+  const preview = EmailCore.render(pack, state, true);
+  assert.ok(preview.html.includes(EmailCore.sampleCode) && !preview.html.includes('{{otp_code}}'));
+  assert.doesNotMatch(files['subject.txt'], /otp_code|\.Token/);
+  for (const path of ['index.html', 'template.mjml', 'message.txt']) {
+    assert.equal(files[path].split('{{otp_code}}').length, 2);
+    assert.ok(!files[path].includes(EmailCore.sampleCode));
+  }
+  assert.ok(files['supabase.html'].includes('Maple &amp; Co'));
+  assert.equal(files['supabase.html'], files['index.html'].replace('{{otp_code}}', '{{ .Token }}'));
+  for (const tag of ['{{otp_code}}', '{{ .Token }}', '{{action_url}}']) {
+    state.values[1] = 'Copy ' + tag;
+    assert.throws(() => EmailCore.files(pack, state, common), /verification code/);
+  }
+});
+
 test('rejects invalid colors and keeps unsafe URLs out of markup', () => {
   const pack = EmailPacks[1];
   const state = EmailCore.draft(pack);

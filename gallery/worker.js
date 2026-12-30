@@ -6,6 +6,7 @@
   const worker = String.raw`import messages from './messages.json' with { type: 'json' };
 
 const tag = '{{action_url}}';
+const codeTag = '{{otp_code}}';
 const tokenFormat = /^[a-f0-9]{64}$/i;
 const encoder = new TextEncoder();
 
@@ -69,10 +70,14 @@ export default {
     }
     const body = await payload(request).catch(() => null);
     if (!body || typeof body.key !== 'string' || !Object.hasOwn(messages, body.key) ||
-        !mailbox(body.to) || Object.keys(body).some(k => !['key', 'to', 'action_url'].includes(k))) {
+        !mailbox(body.to) || Object.keys(body).some(k => !['key', 'to', 'action_url', 'otp_code'].includes(k))) {
       return reply(400, { error: 'invalid_message' });
     }
     const { subject, html, text, attachments } = messages[body.key];
+    const needsCode = body.key === 'template-34';
+    if (needsCode ? typeof body.otp_code !== 'string' || !/^[0-9]{6}$/.test(body.otp_code) : Object.hasOwn(body, 'otp_code')) {
+      return reply(400, { error: 'invalid_otp_code' });
+    }
     const needsLink = html.includes(tag) || text.includes(tag);
     if (needsLink && !env.ACTION_ORIGIN) return reply(503, { error: 'not_configured' });
     if (needsLink ? !approvedLink(body.action_url, env.ACTION_ORIGIN) : Object.hasOwn(body, 'action_url')) {
@@ -84,8 +89,8 @@ export default {
         from: env.FROM_EMAIL,
         to: body.to,
         subject,
-        html: html.replaceAll(tag, () => escapeHTML(body.action_url)),
-        text: text.replaceAll(tag, () => body.action_url),
+        html: needsCode ? html.replace(codeTag, body.otp_code) : html.replaceAll(tag, () => escapeHTML(body.action_url)),
+        text: needsCode ? text.replace(codeTag, body.otp_code) : text.replaceAll(tag, () => body.action_url),
         attachments: attachments.map(file => ({
           filename: file.filename,
           type: file.contentType,
@@ -127,11 +132,14 @@ export default {
     const keys = Object.keys(templates);
     const needsLink = key => templates[key].html.includes('{{action_url}}') || templates[key].text.includes('{{action_url}}');
     const example = { key: keys[0], to: 'tester@example.com' };
+    if (keys[0] === 'template-34') example.otp_code = '012345';
     if (needsLink(keys[0])) example.action_url = 'https://app.example.com/confirm?token=demo-only';
     return [
       '# Transactional email Worker',
-      'This Worker sends one of the messages in `messages.json` to one recipient per request through the Cloudflare Email Sending binding. Review every subject, address, link, image and sample detail before deployment. All content is fixed except the recipient and the optional action link.',
-      keys.map(key => '- `' + key + '` ' + (needsLink(key) ? 'requires `action_url`' : 'takes no action URL')).join('\n'),
+      'This Worker sends one of the messages in `messages.json` to one recipient per request through the Cloudflare Email Sending binding. Review every subject, address, link, image and sample detail before deployment. All content is fixed except the recipient and the field listed below.',
+      keys.map(key => '- `' + key + '` ' + (key === 'template-34'
+        ? 'requires `otp_code` as a six-digit string. Generate, expire and verify codes on your server. Match the expiry text to your settings. Never log codes or use the example in production.'
+        : needsLink(key) ? 'requires `action_url`' : 'takes no action URL')).join('\n'),
       '## Try it locally',
       '1. Use a current Node.js LTS and run `npm install`. In `wrangler.jsonc` set `FROM_EMAIL` to `sender@example.com` and `ACTION_ORIGIN` to `https://app.example.com` for this simulation.',
       '2. Generate a local secret with `openssl rand -hex 32`. Save it as `SEND_SECRET=your-64-hex-characters` in `.dev.vars`. Keep that file private.',
@@ -160,12 +168,16 @@ export default {
     const templates = {};
     if (!Array.isArray(messages) || !messages.length) throw new Error('Choose a transactional message.');
     for (const { key, subject, html, text, attachments = [] } of messages) {
-      if (!/^(confirmation|magic-link|recovery|template-(10|11|21|22|23|29|30|31))$/.test(key) ||
+      if (!/^(confirmation|magic-link|recovery|template-(10|11|21|22|23|29|30|31|34|35))$/.test(key) ||
           Object.hasOwn(templates, key)) throw new Error('Invalid or duplicate transactional message.');
       if (!subject.trim() || subject.length > 998 || /[\r\n]/.test(subject) || !html.trim() || !text.trim()) {
         throw new Error('Check the subject, HTML and plain text before exporting.');
       }
       if (!Array.isArray(attachments) || attachments.length > 32) throw new Error('Too many inline images.');
+      if (key === 'template-34') {
+        if (!EmailCore.validOTP({ subject, html, text })) throw new Error(EmailCore.otpError);
+        if (html.includes('{{action_url}}') || text.includes('{{action_url}}')) throw new Error('Verification codes do not take action URLs.');
+      }
       templates[key] = { subject, html, text, attachments };
     }
     return {

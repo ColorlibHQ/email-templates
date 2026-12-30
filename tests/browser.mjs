@@ -53,8 +53,13 @@ try {
   assert.ok(response?.ok(), 'Could not load ' + url);
   assert.equal(await page.locator('meta[name="local-workbench"]').count(), 0);
   assert.equal(await page.locator('.card').count(), EmailCatalog.length);
-  await fill('#search', 'Password');
+  await fill('#search', 'Forgot password');
   assert.equal(await page.locator('.card').count(), 1);
+  for (const [id, query] of [[33, 'survey reminder'], [34, 'one time password'], [35, 'invoice issued'], [36, 'employee newsletter']]) {
+    await fill('#search', query);
+    assert.equal(await page.locator('.shot').count(), 1);
+    assert.equal(await page.locator('.shot').getAttribute('href'), '#preview/' + id);
+  }
   await fill('#search', 'not-a-real-name');
   await click('#clear');
   await click('[data-cat="5"]');
@@ -102,6 +107,28 @@ try {
   await save('#zip', 'template-01-custom.zip');
   await page.reload();
   assert.equal(await input('#field-brand'), 'South & West');
+  for (const id of [33, 34, 35, 36]) {
+    const pack = EmailPacks[id];
+    await page.selectOption('#pick', String(id));
+    await page.locator('#field-brand').waitFor();
+    await page.waitForFunction(brand => document.querySelector('#field-brand')?.value === brand, pack.brand);
+    await fill('#field-brand', 'Maple & Co');
+    await click('[data-action="width"][data-value="mobile"]');
+    await page.waitForFunction(() => {
+      const doc = document.querySelector('#mail')?.contentDocument;
+      return doc?.body?.textContent.includes('Maple & Co') && doc.documentElement.scrollWidth <= doc.documentElement.clientWidth &&
+        [...doc.images].every(img => img.naturalWidth);
+    });
+    if (id === 34) {
+      assert.equal(await page.frameLocator('#mail').locator('.digits div').textContent(), EmailCore.sampleCode);
+      await tab('sections');
+      assert.ok(await page.locator('[data-section="' + pack.otpSection + '"] [data-action="toggle"]').isDisabled());
+      await click('[data-action="format"][data-value="text"]');
+      const plain = await page.textContent('#code');
+      assert.ok(plain.includes('{{otp_code}}') && !plain.includes(EmailCore.sampleCode));
+    }
+    await save('#zip', 'template-' + id + '-custom.zip');
+  }
   await page.selectOption('#pick', 'account');
   await page.selectOption('#destination', 'postmark');
   await fill('#field-brand', 'Acme');

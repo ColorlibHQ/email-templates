@@ -37,6 +37,7 @@
           <h3>${icon('send')} Send a test</h3>
           <p id="test-subject">${escape(subject || 'Missing subject')}</p>
           ${kit ? '<p>Tests use the selected message with a sample link.</p>' : ''}
+          ${pack.otpSection != null ? '<p>Tests use a sample verification code. The Worker requires otp_code from your app.</p>' : ''}
           ${imageCount ? '<p>Local images will be attached inline (' + imageCount + ').</p>' : ''}
           <div class="segments" role="group" aria-label="Test delivery">
             <button data-provider="mailpit">Mailpit</button>

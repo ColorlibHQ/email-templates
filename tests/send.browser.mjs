@@ -87,6 +87,21 @@ try {
   await click('#delivery-open');
   const template = await download('#worker-download', 'cloudflare-10.zip');
   assert.ok(template.includes('cid:image-0@workbench.invalid'));
+  await page.keyboard.press('Escape');
+  await page.selectOption('#pick', '34');
+  await page.waitForURL(local + '/#edit/34');
+  await page.waitForFunction(() => document.querySelector('#field-brand')?.value === 'Relay');
+  await click('#delivery-open');
+  const otp = await download('#worker-download', 'cloudflare-34.zip');
+  assert.ok(otp.includes('{{otp_code}}') && !otp.includes(EmailCore.sampleCode));
+  await page.waitForTimeout(2100);
+  await click('[data-provider="cloudflare"]');
+  await click('#send-test');
+  await page.waitForSelector('#test-result.ok');
+  const message = sent.at(-1).message;
+  assert.equal(message.key, 'template-34');
+  assert.ok(message.html.includes(EmailCore.sampleCode) && message.text.includes(EmailCore.sampleCode));
+  assert.doesNotMatch(message.subject + message.html + message.text, /otp_code|action_url/);
   for (const width of [320, 390, 768, 1366]) {
     await page.setViewportSize({ width, height: 720 });
     assert.ok(await page.locator('#delivery').evaluate(el => el.scrollWidth <= el.clientWidth));

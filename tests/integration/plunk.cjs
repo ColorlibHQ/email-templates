@@ -65,9 +65,16 @@ async function checkRendering(model) {
   };
   const rows = await model.findMany({ select: { subject: true, body: true, type: true } });
   for (const { subject, body, type } of rows) {
+    assert.ok(subject.trim() && renderTemplate(subject, variables) === subject, 'Unexpected subject substitution');
+    if (body.includes('{{otp_code | escape}}')) {
+      assert.equal(type, 'TRANSACTIONAL');
+      const code = '042681';
+      const html = renderTemplate(body, { otp_code: code });
+      assert.ok(!body.includes(code) && html.includes(code) && !html.includes('{{'), 'OTP did not render verbatim');
+      continue;
+    }
     const html = renderTemplate(body, variables);
     const link = type === 'TRANSACTIONAL' ? variables.action_url.replace('&', '&amp;') : variables.unsubscribeUrl;
-    assert.ok(subject.trim() && renderTemplate(subject, variables) === subject, 'Unexpected subject substitution');
     assert.ok(!html.includes('{{') && html.includes(link), 'Missing or unresolved Plunk link');
   }
 }

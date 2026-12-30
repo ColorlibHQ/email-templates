@@ -128,4 +128,20 @@ globalThis.EmailCatalog = [
     id: 32, name: 'Forma', category: 'Ecommerce', purpose: 'Back in stock alert',
     tags: ['back-in-stock', 'restock', 'product', 'waitlist', 'shop', 'lighting', 'red'], accent: '#a82d12', brand: 'Forma',
   },
+  {
+    id: 33, name: 'Patter', category: 'Marketing', purpose: 'Survey reminder',
+    tags: ['feedback', 'customer satisfaction', 'questionnaire', 'follow-up', 'survey invitation', 'pink'], accent: '#512053', brand: 'Patter',
+  },
+  {
+    id: 34, name: 'Relay', category: 'Transactional', purpose: 'OTP verification',
+    tags: ['verification code', 'one-time password', 'one time passcode', 'sign in', 'login', 'authentication', '2fa', 'security', 'teal'], accent: '#006d72', brand: 'Relay',
+  },
+  {
+    id: 35, name: 'Ledgerline', category: 'Transactional', purpose: 'Invoice',
+    tags: ['invoice issued', 'billing', 'payment request', 'itemized', 'finance', 'blue'], accent: '#2447a5', brand: 'Ledgerline',
+  },
+  {
+    id: 36, name: 'Hinge', category: 'Newsletters', purpose: 'Employee newsletter',
+    tags: ['company newsletter', 'internal communications', 'team updates', 'staff', 'HR', 'onboarding', 'orange'], accent: '#a9300b', brand: 'Hinge',
+  },
 ];
