@@ -190,6 +190,7 @@ npm ci
 npm run build            # compile HTML and refresh the browser packs
 npm test                 # verify outputs, edits, ZIPs and provider tags
 npm run test:browser     # exercise the static UI in local Chrome
+npm run test:pages       # compare the public site to this checkout and exercise it in Chrome
 npm run test:integration # verify real Plunk and listmonk APIs in Docker
 npm run workbench        # local gallery with test sending and provider exports
 npm run dev              # gallery with live reload at http://localhost:3000/
@@ -198,6 +199,10 @@ npm run downloads        # build the individual archives in downloads/
 ```
 
 Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip launching a browser. The dev server injects a reload script into served HTML only. Downloads and previews are built from the unmodified files.
+
+### Automated checks
+
+[Regression and browser tests](https://github.com/ColorlibHQ/email-templates/actions/workflows/checks.yml) runs on pull requests, pushes to `master` and manual runs. The regression job tests the committed files, rebuilds the templates and fails if generated files are missing or stale. The Chrome job runs the gallery, local test delivery and provider browser suites. Delivery and provider calls use local test doubles.
 
 ### Provider integration tests
 
@@ -227,7 +232,11 @@ For hosting direct downloads or preparing release assets, run `npm run downloads
 
 ### GitHub Pages
 
-GitHub Pages publishes the root of `master` on each push. The `.nojekyll` file keeps the site static. Run `npm run build` and commit the updated HTML and browser packs with any template changes. To test the live site, run `GALLERY_URL=https://colorlibhq.github.io/email-templates/ npm run test:browser`.
+GitHub Pages publishes the root of `master` on each push. The `.nojekyll` file keeps the site static. Run `npm run build` and commit the updated HTML and browser packs with any template changes.
+
+[Verify GitHub Pages](https://github.com/ColorlibHQ/email-templates/actions/workflows/verify-pages.yml) runs after each successful built-in Pages deployment. It compares the public gallery, styles, scripts, packs and thumbnails to the deployed commit, retrying outdated files for up to three minutes. Chrome checks search, previews, every ZIP download, edits, reload recovery, exports and responsive layouts on the live site. The live test uses only public GET requests and checks that sending and provider actions stay unavailable.
+
+Run `npm run test:pages` from the published revision to repeat the check, or use **Run workflow** on `master`. For a different deployment, set `GALLERY_URL` to its gallery root including the trailing slash.
 
 ### Add a design
 

@@ -16,7 +16,7 @@ function fake(name) {
   };
 }
 
-const server = workbenchServer({ mailpit: fake('mailpit'), smtp: fake('smtp'), cloudflare: fake('cloudflare') });
+const server = workbenchServer({ mailpit: fake('mailpit'), smtp: fake('smtp'), cloudflare: fake('cloudflare') }, {});
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));

@@ -1,0 +1,48 @@
+name: Regression and browser tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [Regression, Browser]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Test the committed templates and Workbench
+        if: matrix.suite == 'Regression'
+        run: npm test
+      - name: Check that the generated HTML and browser packs are current
+        if: matrix.suite == 'Regression'
+        run: |
+          npm run build
+          if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+            git status --short --untracked-files=all
+            echo "::error::Run npm run build and commit the generated files."
+            exit 1
+          fi
+      - name: Run all three browser suites in Chrome
+        if: matrix.suite == 'Browser'
+        run: npm run test:browser

@@ -1,21 +1,27 @@
-// Optional real-browser smoke test. Run with npm run test:browser and local Chrome.
+// Static gallery and Workbench smoke test in Chrome, locally or on Pages.
 // Point GALLERY_URL at the dev server to exercise HTTP instead of file://.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import '../gallery/catalog.js';
+import '../gallery/core.js';
+import '../gallery/zip.js';
+import '../gallery/packs/common.js';
 
 const url = process.env.GALLERY_URL || new URL('../index.html', import.meta.url).href;
 const browser = await chromium.launch({ channel: 'chrome' });
-const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
-page.setDefaultTimeout(5000);
+const page = await browser.newPage({ viewport: { width: 1366, height: 900 }, serviceWorkers: 'block' });
+page.setDefaultTimeout(process.env.GALLERY_URL ? 20000 : 10000);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text().slice(0, 180)); });
-await page.route('**/*', route => {
+const base = new URL('./', url);
+await page.context().route('**/*', route => {
   const request = new URL(route.request().url());
-  if (['http:', 'https:'].includes(request.protocol) && request.origin !== new URL(url).origin) {
-    errors.push('Unexpected request to ' + request.origin);
+  if (['http:', 'https:'].includes(request.protocol) &&
+      (request.origin !== base.origin || !request.pathname.startsWith(base.pathname) || route.request().method() !== 'GET')) {
+    errors.push('Unexpected request to ' + request.origin + request.pathname);
     return route.abort();
   }
   return route.continue();
@@ -24,19 +30,28 @@ const click = selector => page.locator(selector).click();
 const fill = (selector, value) => page.locator(selector).fill(value);
 const tab = name => click('[data-action="tab"][data-value="' + name + '"]');
 const input = selector => page.locator(selector).inputValue();
-async function save(selector, expected) {
+async function save(selector, expected, id) {
   const waiting = page.waitForEvent('download');
   await click(selector);
   const download = await waiting.catch(async error => { console.log(expected, errors, await page.locator('#notice').textContent(),page.url()); throw error; });
   assert.equal(download.suggestedFilename(), expected);
   assert.equal(await download.failure(), null);
+  if (id) {
+    await import('../gallery/packs/' + id + '.js');
+    const pack = EmailPacks[id];
+    const files = EmailCore.files(pack, EmailCore.draft(pack), EmailPacks.common);
+    const archive = Buffer.from(await EmailZip.create(files).arrayBuffer());
+    assert.ok(archive.equals(await readFile(await download.path())), expected + ' differs from the checkout');
+  }
   await download.delete();
 }
 async function fits() {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow');
 }
 try {
-  await page.goto(url);
+  const response = await page.goto(url);
+  assert.ok(response?.ok(), 'Could not load ' + url);
+  assert.equal(await page.locator('meta[name="local-workbench"]').count(), 0);
   assert.equal(await page.locator('.card').count(), EmailCatalog.length);
   await fill('#search', 'Password');
   assert.equal(await page.locator('.card').count(), 1);
@@ -53,15 +68,15 @@ try {
     const images = [...(iframe.contentDocument?.images || [])];
     return iframe.offsetWidth === 375 && images.length > 0 && images.every(img => img.naturalWidth);
   });
-  await save('#preview-zip', 'template-01.zip');
+  await save('#preview-zip', 'template-01.zip', 1);
   await page.keyboard.press('Escape');
   await page.locator('#preview').waitFor({ state: 'hidden' });
   // Chrome throttles bursts of downloads. Pace this batch of user clicks.
   for (const { id } of EmailCatalog) {
     await page.waitForTimeout(140);
-    await save('[data-zip="' + id + '"]', 'template-' + String(id).padStart(2, '0') + '.zip');
+    await save('[data-zip="' + id + '"]', 'template-' + String(id).padStart(2, '0') + '.zip', id);
   }
-  console.log('Gallery search, category, preview and all individual downloads passed.');
+  console.log(`Gallery search, category and preview passed. All ${EmailCatalog.length} individual ZIPs match the checkout.`);
 
   await click('.custom[href="#edit/1"]');
   await fill('#field-brand', 'South & West');
@@ -101,6 +116,18 @@ try {
   await page.selectOption('#destination', 'supabase');
   await save('#zip', 'account-kit-supabase.zip');
   console.log('Editing, local images, history, refresh recovery, exports and both kit formats passed.');
+
+  await page.reload();
+  await page.waitForURL(/#workbench$/);
+  await click('#delivery-open');
+  assert.ok(await page.isVisible('#setup') && await page.isHidden('#send-test'));
+  await click('#platform-tab');
+  for (const provider of ['plunk', 'listmonk']) {
+    await click('[data-platform="' + provider + '"]');
+    assert.ok(await page.isVisible('#connect-platform') && await page.isHidden('#platform-form'));
+  }
+  await page.keyboard.press('Escape');
+  console.log('Direct Workbench load passed. Mail and platform actions require the local companion.');
 
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });

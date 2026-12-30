@@ -9,6 +9,7 @@
     "downloads": "npm run build && node scripts/downloads.mjs",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs && node tests/send.browser.mjs && node tests/providers.browser.mjs",
+    "test:pages": "node tests/pages.mjs",
     "test:integration": "bash tests/integration/run.sh",
     "screenshots": "node scripts/screenshots.mjs"
   },

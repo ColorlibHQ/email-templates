@@ -52,6 +52,7 @@ tests/                  # Node regression tests and Chrome smoke test
 npm ci                 # locked build dependencies
 npm test               # source parity, editor and ZIP tests
 npm run test:browser    # test gallery and Workbench in Chrome
+npm run test:pages      # verify live Pages files and UI against the deployed checkout
 npm run test:integration # real Plunk and listmonk APIs in isolated Docker containers
 npm run downloads       # prepare individual ZIP files for publication
 npm run build          # compile every src/*.mjml → N/index.html

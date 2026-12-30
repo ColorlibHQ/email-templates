@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { createProviders } from '../scripts/providers.mjs';
-import { createTransports } from '../scripts/transports.mjs';
 import { workbenchServer } from '../scripts/workbench.mjs';
 
 const calls = [];
@@ -32,7 +31,7 @@ const providers = createProviders({
   PLUNK_API_KEY: 'sk_private-example', PLUNK_FROM: 'news@example.test',
   LISTMONK_URL: 'https://listmonk.example.test', LISTMONK_USER: 'demo', LISTMONK_TOKEN: 'private-test',
 }, providerAPI);
-const server = workbenchServer(createTransports({}), providers);
+const server = workbenchServer({}, providers);
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
