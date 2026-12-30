@@ -17,7 +17,9 @@ const endpoint = plunk ? 'http://127.0.0.1:19852' : 'http://127.0.0.1:19090';
 const mediaPrefix = plunk ? 'http://127.0.0.1:19202/plunk-tests/' : endpoint + '/uploads/';
 const from = 'studio@example.test';
 // Check the application's classification independently before creating any drafts.
-const transactional = new Set(['account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44']);
+const transactional = new Set([
+  'account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48',
+]);
 const unsubscribeTag = plunk ? '{{unsubscribeUrl}}' : '{{ UnsubscribeURL }}';
 const actionTag = plunk ? '{{action_url | escape}}' : '{{ .Tx.Data.action_url }}';
 const otpTag = plunk ? '{{otp_code}}' : '{{ .Tx.Data.otp_code }}';
@@ -130,10 +132,11 @@ async function verifySave(page, { project, operation, name }, saved) {
   assert.equal(item.body.includes(unsubscribeTag), !tx);
   assert.equal(content.text.includes(unsubscribeTag), !tx);
   assert.equal(item.body.includes(actionTag), tx && !otp);
-  if (['42', '43'].includes(project.id)) {
+  if (['42', '43', '46', '47'].includes(project.id)) {
     assert.deepEqual(content.images.map(image => image.contentType), ['image/jpeg'], name);
+    assert.ok(item.body.includes(`href="${unsubscribeTag}"`), name + ' needs an unsubscribe link');
   }
-  if (['39', '40', '41', '44'].includes(project.id)) {
+  if (['39', '40', '41', '44', '45', '48'].includes(project.id)) {
     assert.equal(urls.size, 0);
     assert.equal(saved.uploaded, 0);
     assert.doesNotMatch(item.body, /<img\b/i);
@@ -183,14 +186,14 @@ async function exerciseCatalog(origin, verify) {
   assert.deepEqual(settings.options, {}, 'Mail transports must be disabled');
   assert.ok(settings.providers[provider].ready);
   const designs = [];
-  const minimumVariants = { 40: 3, 41: 2, 42: 2 };
+  const minimumVariants = { 40: 3, 41: 2, 42: 2, 45: 2 };
   for (const { id } of EmailCatalog) {
     await import('../../gallery/packs/' + id + '.js');
     const variants = EmailPacks[id].presets?.options.length ?? 1;
     assert.ok(variants >= (minimumVariants[id] ?? 1), 'Missing preset for design ' + id);
     for (let preset = 0; preset < variants; preset++) designs.push([String(id), 0, preset]);
   }
-  for (const id of [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44]) {
+  for (const id of [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48]) {
     assert.ok(EmailCatalog.some(design => design.id === id), 'Missing catalog design ' + id);
   }
   await import('../../gallery/packs/account.js');

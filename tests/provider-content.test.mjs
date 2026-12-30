@@ -22,7 +22,7 @@ for (const [provider, tags] of Object.entries(providers)) {
   test(provider + ' maps the whole catalog without changing a draft', () => {
     for (const { id } of EmailCatalog) {
       const pack = EmailPacks[id], state = draft(id);
-      const tx = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40, 41, 44].includes(id);
+      const tx = [10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40, 41, 44, 45, 48].includes(id);
       const out = providerContent(provider, 'template', pack, state);
       assert.equal(out.transactional, tx, provider + ' template ' + id);
       assert.equal(out.html.split(slot).length - 1, provider === 'listmonk' && !tx ? 1 : 0);
@@ -52,6 +52,14 @@ for (const [provider, tags] of Object.entries(providers)) {
       }
       assert.deepEqual(state, draft(id));
     }
+  });
+
+  test(provider + ' keeps the private receipt link when payment details are hidden', () => {
+    const pack = EmailPacks[48], state = draft(48);
+    state.hidden.push(pack.sections.indexOf('Payment details'));
+    const out = providerContent(provider, 'template', pack, state);
+    assert.ok(out.html.includes('href="' + tags.link + '"') && out.text.includes(tags.action));
+    assert.doesNotMatch(out.subject + out.html + out.text, /Willow Press|585\.00|3816|2084/);
   });
 
   test(provider + ' converts only the selected account message, preserving escaped HTML', () => {

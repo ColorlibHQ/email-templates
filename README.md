@@ -1,6 +1,6 @@
 # Free Email Templates by Colorlib
 
-Browse **44 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
+Browse **48 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
 
 **[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#workbench)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
 
@@ -12,7 +12,22 @@ For more email templates like these, [see the full Colorlib list](https://colorl
 
 Select a thumbnail for a live preview, then choose **Customize** or **Download ZIP**.
 
-### New arrivals · 41–44
+### New arrivals · 45–48
+
+|   |   |   |   |
+|:--:|:--:|:--:|:--:|
+| [<img src="screenshots/45.jpg" width="200" alt="Formwell email template">](https://colorlibhq.github.io/email-templates/#preview/45)<br>**45 · Formwell**<br><sub>Interview invitation</sub> | [<img src="screenshots/46.jpg" width="200" alt="Cedar Court email template">](https://colorlibhq.github.io/email-templates/#preview/46)<br>**46 · Cedar Court**<br><sub>HOA newsletter</sub> | [<img src="screenshots/47.jpg" width="200" alt="Westhaven email template">](https://colorlibhq.github.io/email-templates/#preview/47)<br>**47 · Westhaven**<br><sub>Real estate market update</sub> | [<img src="screenshots/48.jpg" width="200" alt="Ledgerline Receipt email template">](https://colorlibhq.github.io/email-templates/#preview/48)<br>**48 · Ledgerline Receipt**<br><sub>Payment confirmation</sub> |
+
+- **Formwell** invites a candidate to schedule an interview. In **Design → Interview stage**, switch between **First conversation** and **Portfolio review**. Workbench keeps the role, host, format and booking link.
+- **Cedar Court** combines a maintenance notice, board meeting and garden gathering in one HOA newsletter. Change the agenda and resident portal links. Hide events individually in **Sections**.
+- **Westhaven** summarizes a neighborhood housing market. Replace the sample figures, reporting period, source, photo and report link. Edit or hide the open house.
+- **Ledgerline Receipt** confirms payment of [invoice 35](https://colorlibhq.github.io/email-templates/#preview/35). The amount, payer, invoice number, date and masked card are fixed at export. Hide **Payment details** before reusing a receipt for multiple customers.
+
+For Formwell and Ledgerline Receipt, leave the primary button URL unset to pass a private `action_url` per recipient through Plunk, listmonk or a Cloudflare Worker. Your scheduling or billing system supplies the link. A URL entered in Workbench is shared by everyone who receives that template.
+
+Cedar Court and Westhaven support image uploads, saved templates and campaign drafts in Plunk and listmonk. Use images suitable for public hosting. Set the unsubscribe link yourself for standalone ZIPs.
+
+### Meetings, schools, fundraising and tickets · 41–44
 
 |   |   |   |   |
 |:--:|:--:|:--:|:--:|
@@ -114,7 +129,7 @@ Replace the sample dates, tracking details, prices and links before using these 
 ## Preview
 
 - Browse the [live gallery](https://colorlibhq.github.io/email-templates/) to preview any template at desktop or phone width.
-- Open `index.html` at the repository root for a local **gallery view** linking to all 44 templates.
+- Open `index.html` at the repository root for a local **gallery view** linking to all 48 templates.
 - Open any individual template's `N/index.html` directly for a quick visual check.
 - For real email client previews, upload a template to your ESP (e.g., Mailchimp, Campaign Monitor, SendGrid) or use a rendering service (Litmus, Email on Acid).
 
@@ -203,7 +218,7 @@ npm run workbench -- /path/to/private.env
 #### Save your work
 
 - **Upload images only** uploads the local images in visible sections, including background images. Uploads are public. Existing remote URLs stay unchanged. Choose **Use hosted images in this draft** to replace local references in the editor. Undo restores those references and leaves the uploads on the provider.
-- **Save a new template** includes image uploads automatically. For the account kit, only the selected message is saved. The kit and designs 10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40, 41 and 44 create transactional templates. All other designs create marketing templates.
+- **Save a new template** includes image uploads automatically. For the account kit, only the selected message is saved. The kit and designs 10, 11, 21, 22, 23, 29, 30, 31, 34, 35, 39, 40, 41, 44, 45 and 48 create transactional templates. All other designs create marketing templates.
 - **Save a campaign draft** is available for marketing designs. Choose a Plunk segment, explicitly select all contacts, or choose an active listmonk mailing list. Review the saved draft, audience, images, links and unsubscribe footer in the provider before sending.
 
 Use HTTPS for provider URLs and permanent, publicly accessible media URLs without query strings. HTTP on loopback is supported for local testing only. Workbench remembers up to 256 uploaded images per provider until the server restarts. If a save fails, check the provider before retrying. Images or a draft may already exist.
@@ -229,7 +244,7 @@ Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk
 
 ### Export a Cloudflare Worker
 
-**Send & export → Download Worker ZIP** works directly from GitHub Pages, from disk and locally. Export all three account messages together, or a single transactional design from [10](https://colorlibhq.github.io/email-templates/#edit/10), [11](https://colorlibhq.github.io/email-templates/#edit/11), [21](https://colorlibhq.github.io/email-templates/#edit/21), [22](https://colorlibhq.github.io/email-templates/#edit/22), [23](https://colorlibhq.github.io/email-templates/#edit/23), [29](https://colorlibhq.github.io/email-templates/#edit/29), [30](https://colorlibhq.github.io/email-templates/#edit/30), [31](https://colorlibhq.github.io/email-templates/#edit/31), [34](https://colorlibhq.github.io/email-templates/#edit/34), [35](https://colorlibhq.github.io/email-templates/#edit/35), [39](https://colorlibhq.github.io/email-templates/#edit/39), [40](https://colorlibhq.github.io/email-templates/#edit/40), [41](https://colorlibhq.github.io/email-templates/#edit/41) or [44](https://colorlibhq.github.io/email-templates/#edit/44). [Cloudflare excludes marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
+**Send & export → Download Worker ZIP** works directly from GitHub Pages, from disk and locally. Export all three account messages together, or a single transactional design from [10](https://colorlibhq.github.io/email-templates/#edit/10), [11](https://colorlibhq.github.io/email-templates/#edit/11), [21](https://colorlibhq.github.io/email-templates/#edit/21), [22](https://colorlibhq.github.io/email-templates/#edit/22), [23](https://colorlibhq.github.io/email-templates/#edit/23), [29](https://colorlibhq.github.io/email-templates/#edit/29), [30](https://colorlibhq.github.io/email-templates/#edit/30), [31](https://colorlibhq.github.io/email-templates/#edit/31), [34](https://colorlibhq.github.io/email-templates/#edit/34), [35](https://colorlibhq.github.io/email-templates/#edit/35), [39](https://colorlibhq.github.io/email-templates/#edit/39), [40](https://colorlibhq.github.io/email-templates/#edit/40), [41](https://colorlibhq.github.io/email-templates/#edit/41), [44](https://colorlibhq.github.io/email-templates/#edit/44), [45](https://colorlibhq.github.io/email-templates/#edit/45) or [48](https://colorlibhq.github.io/email-templates/#edit/48). [Cloudflare excludes marketing email](https://developers.cloudflare.com/email-service/reference/faq/).
 
 The ZIP includes an MIT-licensed Worker, the edited messages, Wrangler configuration, and a README with local simulation and deployment steps. Review sample data, remaining `#` links and image rights. Content such as order details is fixed until you edit it. Account buttons use a runtime `action_url`. For individual designs, leave the primary button URL blank to use that variable or set your own fixed URL. The Worker accepts one recipient and a known message key per authenticated request. A dynamic link must match your configured HTTPS origin. Generate expiring links in your own backend.
 
@@ -286,7 +301,7 @@ The editable source is `src/N.mjml`. Do not hand-edit `N/index.html` or `gallery
 
 The browser loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
 
-For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-44.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
+For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-48.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
 
 ### GitHub Pages
 
@@ -298,8 +313,8 @@ Run `npm run test:pages` from the published revision to repeat the check, or use
 
 ### Add a design
 
-1. Copy a similar design to a free numeric filename, such as `src/45.mjml`. Keep the title, preview, shared partial and top-level section comments. Each four-space-indented `<!-- Section name -->` inside the body starts a movable group. Keep groups self-contained.
-2. Put licensed local images in `45/images/`. Use simple filenames and relative references such as `images/hero.jpg`. Add alternate text and document the asset rights.
+1. Copy a similar design to a free numeric filename, such as `src/49.mjml`. Keep the title, preview, shared partial and top-level section comments. Each four-space-indented `<!-- Section name -->` inside the body starts a movable group. Keep groups self-contained.
+2. Put licensed local images in `49/images/`. Use simple filenames and relative references such as `images/hero.jpg`. Add alternate text and document the asset rights.
 3. Add the ID, name, purpose, category, search tags, original accent and brand to `gallery/catalog.js`. For common nouns, set `genericBrand: true` so edits preserve unrelated copy.
 4. Run the build, tests and screenshots. Review both preview sizes and include the source, assets, thumbnail, generated HTML and pack in the pull request. See [CLAUDE.md](CLAUDE.md) for MJML layout patterns and known quirks.
 
@@ -408,7 +423,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history. The gallery and Email Wor
 
 MIT license, see LICENSE-MIT for details.
 
-The delivery illustration in Switchback, lamp image in Forma, speech bubbles in Patter, studio image in Hinge, supper illustration in Paperclub, coastal photographs in Framewalk, garden illustration in Sprout Hill and book cart photograph in Open Shelf were generated for this project with OpenAI image generation and are included with the templates.
+The delivery illustration in Switchback, lamp image in Forma, speech bubbles in Patter, studio image in Hinge, supper illustration in Paperclub, coastal photographs in Framewalk, garden illustration in Sprout Hill, book cart photograph in Open Shelf, courtyard illustration in Cedar Court and street photograph in Westhaven were generated for this project with OpenAI image generation and are included with the templates.
 
 ## Credits
 

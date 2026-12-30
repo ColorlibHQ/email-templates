@@ -1,0 +1,93 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Let’s schedule your first interview</mj-title>
+    <mj-preview>Choose a time for a video call about the role and your experience.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#2a193e" font-size="17px" line-height="1.5" padding="0" />
+      <mj-button background-color="#522c8f" color="#ffffff" align="left" font-size="17px" font-weight="700" inner-padding="16px 34px" padding="0" border-radius="28px" />
+      <mj-class name="eyebrow" font-size="12px" font-weight="800" text-transform="uppercase" letter-spacing="1.8px" color="#522c8f" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .invite div { font-size: 49px !important; letter-spacing: -2px !important; }
+        .interview td { font-size: 15px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#f4f1fa">
+
+    <!-- Hiring team -->
+    <mj-section background-color="#ebe1ff" padding="28px 7% 0">
+      <mj-column>
+        <mj-table role="presentation" cellpadding="0" cellspacing="0" padding="0" color="#2a193e" line-height="1.15">
+          <tr>
+            <td style="font-size:25px;font-weight:800;letter-spacing:-1.3px;">Formwell</td>
+            <td width="78" valign="middle" align="right">
+              <table role="presentation" aria-hidden="true" cellpadding="0" cellspacing="0" width="72">
+                <tr>
+                  <td width="24" height="32" style="border-radius:24px 0;background-color:#f28460;font-size:0;"></td>
+                  <td width="24" height="32" style="border-radius:24px 0;background-color:#a482ef;font-size:0;"></td>
+                  <td width="24" height="32" style="border-radius:24px 0;background-color:#522c8f;font-size:0;"></td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Invitation -->
+    <mj-section background-color="#ebe1ff" padding="39px 7% 23px">
+      <mj-column>
+        <mj-text mj-class="eyebrow">Interview invitation</mj-text>
+        <mj-text css-class="invite" font-size="67px" font-weight="700" letter-spacing="-3.4px" line-height="1.04" padding="9px 0 16px"><h1 style="font:inherit;margin:0;">Let’s meet.</h1></mj-text>
+        <mj-text>We’d love to hear about your work and tell you more about our team.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Scheduling link -->
+    <mj-section background-color="#ebe1ff" padding="0 7% 32px">
+      <mj-column>
+        <mj-button href="#">Choose a time</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Interview details -->
+    <mj-section background-color="#ffffff" padding="27px 7% 24px">
+      <mj-column>
+        <mj-text mj-class="eyebrow" padding="0 0 6px">First conversation</mj-text>
+        <mj-text font-size="27px" letter-spacing="-0.8px" font-weight="700" line-height="1.25" padding="0 0 18px">Product Designer</mj-text>
+        <mj-table css-class="interview" role="presentation" cellpadding="0" cellspacing="0" padding="0" font-size="16px" line-height="1.45" color="#2a193e">
+          <tr>
+            <td width="32%" valign="top" style="padding:11px 6px 11px 0;border-top:1px solid #e4dcee;color:#685878;">Your host</td>
+            <td style="padding:11px 0;border-top:1px solid #e4dcee;font-weight:700;">Mina Patel, Design Lead</td>
+          </tr>
+          <tr>
+            <td valign="top" style="padding:11px 6px 0 0;border-top:1px solid #e4dcee;color:#685878;">Format</td>
+            <td style="padding:11px 0 0;border-top:1px solid #e4dcee;font-weight:700;">Video call · 30 minutes</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Preparation -->
+    <mj-section background-color="#ffffff" padding="0 7% 26px">
+      <mj-column background-color="#fff0e7" padding="18px 20px" border-radius="12px">
+        <mj-text font-size="18px" font-weight="700" padding="0 0 4px">What to expect</mj-text>
+        <mj-text font-size="16px">We’ll talk about a project you enjoyed and leave time for your questions. No slides needed.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Scheduling help -->
+    <mj-section background-color="#ffffff" padding="0 7% 28px">
+      <mj-column>
+        <mj-text font-size="15px" color="#5e526e">Need a different time or an accommodation? Reply to this email and we’ll work it out together.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

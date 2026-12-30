@@ -1,0 +1,12 @@
+{
+  "label": "Interview stage",
+  "hint": "Switch the subject, preview, invitation, stage and preparation notes. Your role, host, meeting format and scheduling link stay the same.",
+  "options": ["First conversation", "Portfolio review"],
+  "fields": [
+    ["Let’s schedule your first interview", "Choose a time for your portfolio review"],
+    ["Choose a time for a video call about the role and your experience.", "Pick a time to walk us through one project from your portfolio."],
+    ["We’d love to hear about your work and tell you more about our team.", "We enjoyed meeting you. We’d like to see how you took a project from a first idea to a finished design."],
+    ["First conversation", "Portfolio review"],
+    ["We’ll talk about a project you enjoyed and leave time for your questions. No slides needed.", "Choose one project to share on screen. Show us a decision you made, what informed it and what you learned."]
+  ]
+}

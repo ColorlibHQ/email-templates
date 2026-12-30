@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added templates 45–48 for interview invitations, HOA newsletters, real estate market updates and payment confirmations. Both newsletters include local artwork and support Plunk and listmonk campaign drafts.
+- Added two interview stages and a payment details section that can be hidden for reusable receipts. Interviews and receipts support per-recipient links in Plunk, listmonk and Cloudflare Worker exports.
 - Added templates 41–44 for online meeting reminders, classroom newsletters, fundraising appeals and event ticket confirmations. The two campaign designs include local images. The two transactional designs support private links and Worker exports.
 - Added meeting timing and class group presets in Email Workbench. The Plunk and listmonk integration suites now test every preset, including unsent campaign drafts.
 - Added templates 37–40 for event RSVPs, course launches, partial refunds and service incidents. The two campaign designs include local images. The two transactional designs support Worker exports.

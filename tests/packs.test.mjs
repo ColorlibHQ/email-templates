@@ -254,6 +254,72 @@ test('Ticket matches the studio invitation and has a single pass link', () => {
   assert.deepEqual(ticket.fields.filter(f => f.type === 'button').map(f => f.raw), ['View my ticket']);
 });
 
+test('Interview stages change the invitation while retaining the role, host, format and booking link', async () => {
+  const pack = EmailPacks[45], initial = EmailCore.draft(pack);
+  const edits = [
+    ['Product Designer', 'Design Engineer'], ['Mina Patel, Design Lead', 'Jo Lee'],
+    ['Video call · 30 minutes', 'On site · 1 hour'], ['#', 'https://example.test/book'],
+  ];
+  for (const [label, value] of edits) initial.values[pack.fields.findIndex(f => f.raw === label)] = value;
+  const review = EmailCore.withPreset(pack, initial, 1);
+  const files = EmailCore.files(pack, review, common);
+  assert.equal(files['index.html'], await compile(files['template.mjml'], path('src/45.mjml')));
+  assert.match(files['subject.txt'], /portfolio review\nPick a time/);
+  for (const name of ['message.txt', 'index.html', 'template.mjml']) {
+    for (const [, value] of edits) assert.ok(files[name].includes(value), value);
+    assert.match(files[name], /Portfolio review[\s\S]+Choose one project/);
+    assert.doesNotMatch(files[name], /First conversation|No slides/);
+  }
+  assert.deepEqual(EmailCore.withPreset(pack, review, 0), initial);
+});
+
+test('HOA news keeps the agenda and portal links without the illustration or garden event', () => {
+  const pack = EmailPacks[46], state = EmailCore.draft(pack);
+  state.hidden.push(pack.sections.indexOf('Courtyard illustration'), pack.sections.indexOf('Garden gathering'));
+  for (const [label, slug] of [['Read the agenda', 'agenda'], ['Open resident portal', 'portal']]) {
+    state.values[pack.fields.findIndex(f => f.raw === label) - 1] = 'https://example.test/' + slug;
+  }
+  const files = EmailCore.files(pack, state, common);
+  assert.equal(checkAssets(files).size, 0);
+  assert.match(files['message.txt'], /May 12\s+Board meeting/);
+  for (const name of ['message.txt', 'index.html', 'template.mjml']) {
+    assert.ok(files[name].includes('https://example.test/agenda') && files[name].includes('https://example.test/portal'));
+    assert.doesNotMatch(files[name], /plant swap|courtyard\.jpg/);
+  }
+});
+
+test('Market update retains figures and attribution with a hosted photo and no open house', () => {
+  const pack = EmailPacks[47], state = EmailCore.draft(pack);
+  state.hidden.push(pack.sections.indexOf('Open house'));
+  state.values[pack.fields.findIndex(f => f.type === 'image')] = 'https://example.test/homes.jpg';
+  state.values[pack.fields.findIndex(f => f.raw === '$628,000')] = '$639,000';
+  const files = EmailCore.files(pack, state, common);
+  assert.equal(checkAssets(files).size, 0);
+  assert.ok(files['index.html'].includes('https://example.test/homes.jpg'));
+  for (const name of ['message.txt', 'index.html', 'template.mjml']) {
+    for (const item of ['$639,000', 'Homes sold', '18 days', 'Westhaven sales records', 'Read the report']) {
+      assert.ok(files[name].includes(item), item);
+    }
+    assert.doesNotMatch(files[name], /28 Maple Avenue|Get directions|brookside\.jpg/);
+  }
+});
+
+test('Payment confirmation matches the sample invoice and can omit all transaction details', () => {
+  const pack = EmailPacks[48], state = EmailCore.draft(pack);
+  const { text } = EmailCore.render(pack, state);
+  const invoice = EmailCore.render(EmailPacks[35], EmailCore.draft(EmailPacks[35])).text;
+  for (const detail of ['Willow Press', '2084', '$585.00', 'USD']) {
+    assert.ok(text.includes(detail) && invoice.includes(detail), detail);
+  }
+  assert.match(text, /April 12, 2027[\s\S]+Visa •••• 3816/);
+  state.hidden.push(pack.sections.indexOf('Payment details'));
+  const files = EmailCore.files(pack, state, common);
+  for (const name of ['subject.txt', 'index.html', 'message.txt', 'template.mjml']) {
+    assert.doesNotMatch(files[name], /Willow Press|585\.00|2084|April 12|3816/);
+    if (name !== 'subject.txt') assert.match(files[name], /View receipt/);
+  }
+});
+
 test('Invoice text separates the customer, issue date, itemized charges and total', () => {
   const pack = EmailPacks[35], state = EmailCore.draft(pack);
   state.values[pack.fields.findIndex(f => f.raw === 'Willow Press')] = 'Maple & Co';

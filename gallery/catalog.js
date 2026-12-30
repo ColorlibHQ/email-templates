@@ -184,4 +184,24 @@ globalThis.EmailCatalog = [
     guide: 'Match the date, venue and arrival instructions to your event. Leave the ticket button unset for a private action_url from your app, or link to a sign-in page. Your ticketing system issues the pass.',
     tags: ['transactional', 'registration confirmation', 'booking', 'admission', 'entry pass', 'studio supper', 'red'], accent: '#a42a1d', brand: 'Paperclub',
   },
+  {
+    id: 45, name: 'Formwell', category: 'Transactional', purpose: 'Interview invitation',
+    guide: 'Choose the interview stage, then edit the role, host, duration and preparation notes. Link the button to a booking page or leave it unset for a private action_url. Your calendar handles scheduling.',
+    tags: ['recruiting', 'hiring', 'candidate', 'job interview', 'schedule', 'booking', 'portfolio review', 'HR', 'purple'], accent: '#522c8f', brand: 'Formwell',
+  },
+  {
+    id: 46, name: 'Cedar Court', category: 'Newsletters', purpose: 'HOA newsletter',
+    guide: 'Set the month, maintenance window, meeting dates, contact details and address. Add the agenda and resident portal links. Hide unused events in Sections and keep private notices in the portal.',
+    tags: ['homeowners association', 'community newsletter', 'residents', 'condo', 'property management', 'maintenance', 'board meeting', 'blue'], accent: '#144c61', brand: 'Cedar Court',
+  },
+  {
+    id: 47, name: 'Westhaven', category: 'Newsletters', purpose: 'Real estate market update',
+    guide: 'Replace the sample neighborhood, figures, reporting period, source, photo and address. Edit the report link. Update the open house or hide it in Sections. Figures are fixed text.',
+    tags: ['real estate newsletter', 'realtor', 'housing', 'neighborhood', 'monthly market report', 'homes sold', 'open house', 'green'], accent: '#234f3d', brand: 'Westhaven',
+  },
+  {
+    id: 48, name: 'Ledgerline Receipt', category: 'Transactional', purpose: 'Payment confirmation',
+    guide: 'Replace the sample transaction or hide Payment details before reusing this receipt. Those values are fixed at export. Leave the button unset for a private action_url from your billing system.',
+    tags: ['payment received', 'payment receipt', 'paid invoice', 'billing', 'finance', 'blue'], accent: '#2447a5', brand: 'Ledgerline',
+  },
 ];

@@ -1,0 +1,109 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Cedar Court in May · Garage work and neighborhood news</mj-title>
+    <mj-preview>Please move cars by 8 am on May 6. Visitor parking will be open to residents.</mj-preview>
+    <mj-font name="Public Sans" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Public Sans, Arial, sans-serif" />
+      <mj-text color="#193f4a" font-size="17px" line-height="1.45" padding="0" />
+      <mj-button background-color="#144c61" color="#ffffff" font-size="17px" font-weight="700" inner-padding="14px 28px" border-radius="6px" padding="0" />
+      <mj-class name="label" font-size="13px" font-weight="700" text-transform="uppercase" letter-spacing="1.8px" />
+      <mj-class name="serif" font-family="Georgia, Times New Roman, serif" line-height="1.1" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .masthead div { font-size: 45px !important; letter-spacing: -1.6px !important; }
+        .headline div { font-size: 25px !important; }
+        .calendar td { font-size: 16px !important; }
+        .calendar strong { font-size: 19px !important; }
+        .calendar .day { font-size: 34px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#e9efee">
+
+    <!-- Association and issue -->
+    <mj-section background-color="#fff5da" padding="21px 6% 20px">
+      <mj-column>
+        <mj-text mj-class="label" color="#8f4427" align="center">Community news &nbsp; · &nbsp; May 2027</mj-text>
+        <mj-text mj-class="serif" css-class="masthead" color="#144c61" align="center" font-size="64px" letter-spacing="-2.7px" padding="4px 0 0"><h1 style="font:inherit;margin:0;">Cedar Court</h1></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Courtyard illustration -->
+    <mj-section background-color="#fff5da" padding="0">
+      <mj-column>
+        <mj-image src="images/courtyard.jpg" width="600px" padding="0" alt="Cottages around a shared garden, with a red bicycle by the fence" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Maintenance notice -->
+    <mj-section background-color="#fff5da" padding="27px 7% 29px">
+      <mj-column>
+        <mj-text mj-class="label" color="#8f4427" padding="0 0 7px">Garage maintenance</mj-text>
+        <mj-text mj-class="serif" css-class="headline" font-size="35px" letter-spacing="-0.8px" padding="0 0 10px"><h2 style="font:inherit;margin:0;">Move your car by May&nbsp;6</h2></mj-text>
+        <mj-text>We’re repainting the garage lines on Thursday, May 6. Please move your car to the visitor lot by <strong>8 am</strong>. The garage reopens at 5 pm.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Board meeting -->
+    <mj-section background-color="#ffffff" padding="27px 7% 0">
+      <mj-column>
+        <mj-table role="presentation" css-class="calendar" color="#193f4a" cellpadding="0" cellspacing="0" padding="0" font-size="17px" line-height="1.4">
+          <tr>
+            <td width="21%" align="center" valign="top" style="border-right:1px solid #bfd2d5;padding-right:4%;color:#144c61;">
+              <span style="font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;">May</span>
+              <span class="day" style="display:block;font-family:Georgia,serif;font-size:43px;line-height:1;">12</span>
+            </td>
+            <td valign="top" style="padding-left:5%;">
+              <strong style="font-size:22px;line-height:1.2;">Board meeting</strong>
+              <p style="margin:3px 0 0;">Wednesday · 6 pm · Clubhouse</p>
+              <p style="margin:7px 0;">We’ll review the courtyard plans and take questions from residents.</p>
+              <a href="#" style="color:#144c61;font-weight:700;text-decoration:underline;">Read the agenda</a>
+            </td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#d8e4e6" border-width="1px" padding="23px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Garden gathering -->
+    <mj-section background-color="#ffffff" padding="22px 7% 0">
+      <mj-column>
+        <mj-table role="presentation" css-class="calendar" color="#193f4a" cellpadding="0" cellspacing="0" padding="0" font-size="17px" line-height="1.4">
+          <tr>
+            <td width="21%" align="center" valign="top" style="border-right:1px solid #bfd2d5;padding-right:4%;color:#144c61;">
+              <span style="font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;">May</span>
+              <span class="day" style="display:block;font-family:Georgia,serif;font-size:43px;line-height:1;">22</span>
+            </td>
+            <td valign="top" style="padding-left:5%;">
+              <strong style="font-size:22px;line-height:1.2;">Spring plant swap</strong>
+              <p style="margin:3px 0 0;">Saturday · 10 am · Courtyard</p>
+              <p style="margin:7px 0 0;">Bring a cutting or take a seedling home. We’ll have coffee by the garden gate.</p>
+            </td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#d8e4e6" border-width="1px" padding="23px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Resident portal -->
+    <mj-section background-color="#ffffff" padding="27px 7%">
+      <mj-column>
+        <mj-button href="#">Open resident portal</mj-button>
+        <mj-text align="center" padding="13px 0 0" font-size="15px">Questions? Reply to reach the association office.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Newsletter preferences -->
+    <mj-section padding="22px 6% 25px">
+      <mj-column>
+        <mj-text font-size="14px" align="center">Cedar Court Homeowners Association<br/>16 Grove Lane, Portland, OR 97214</mj-text>
+        <mj-text font-size="14px" align="center" padding="7px 0 0"><a href="#" style="color:#144c61;text-decoration:underline;">Unsubscribe</a> from community news</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

@@ -1,0 +1,107 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>Your payment receipt from Ledgerline</mj-title>
+    <mj-preview>Your invoice is paid in full. Save a copy of your receipt for your records.</mj-preview>
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="Arial, Helvetica, sans-serif" />
+      <mj-text color="#15294d" font-size="16px" line-height="1.5" padding="0" />
+      <mj-button background-color="#2447a5" color="#ffffff" font-size="16px" font-weight="700" inner-padding="16px 24px" border-radius="6px" padding="0" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:510px) {
+        .inset > table > tbody > tr > td { padding-left: 20px !important; padding-right: 20px !important; }
+        .headline { font-size: 39px !important; letter-spacing: -1.5px !important; }
+        .thanks { font-size: 14px !important; }
+        .seal { width: 58px !important; height: 58px !important; font-size: 33px !important; line-height: 58px !important; }
+        .amount { font-size: 28px !important; letter-spacing: -1px !important; }
+        .details { padding-left: 15px !important; padding-right: 15px !important; }
+        .details table { font-size: 14px !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eef1f7">
+
+    <!-- Letterhead -->
+    <mj-section background-color="#15294d" padding="24px 40px 0" css-class="inset">
+      <mj-column>
+        <mj-table role="presentation" padding="0" color="#ffffff" line-height="1.2">
+          <tr>
+            <td width="32" valign="middle">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="22">
+                <tr><td colspan="2" height="4" style="font-size:0;line-height:4px;border-top:4px solid #b6d2ff;border-bottom:4px solid #b6d2ff;"></td></tr>
+                <tr><td width="13" height="4" style="font-size:0;line-height:4px;border-bottom:4px solid #b6d2ff;"></td><td width="9"></td></tr>
+              </table>
+            </td>
+            <td style="font-size:23px;font-weight:700;letter-spacing:-1px;">Ledgerline</td>
+            <td align="right" style="font-size:11px;letter-spacing:1.6px;font-weight:700;text-transform:uppercase;color:#b6d2ff;">Receipt</td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#465d85" border-width="1px" padding="20px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment confirmation -->
+    <mj-section background-color="#15294d" padding="35px 40px 40px" css-class="inset">
+      <mj-column>
+        <mj-table role="presentation" color="#ffffff" padding="0" font-size="16px" line-height="1.5">
+          <tr>
+            <td valign="middle" style="padding-right:10px;">
+              <h1 class="headline" style="margin:0 0 8px;font-family:Georgia, Times New Roman, serif;font-size:66px;line-height:1.05;font-weight:400;letter-spacing:-2.7px;">Paid in full.</h1>
+              <span class="thanks" style="color:#e2ebff;">Thank you for your payment.</span>
+            </td>
+            <td align="right" valign="middle">
+              <span class="seal" aria-hidden="true" style="display:inline-block;width:90px;height:90px;line-height:90px;border-radius:50%;background-color:#b9f1dc;color:#124a42;font-size:50px;text-align:center;font-weight:700;">✓</span>
+            </td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Payment details -->
+    <mj-section background-color="#ffffff" padding="32px 40px 0" css-class="inset">
+      <mj-column background-color="#edf3ff" border-radius="12px">
+        <mj-table padding="22px 26px" css-class="details" font-size="16px" line-height="1.4" color="#15294d">
+          <tr>
+            <th scope="row" width="48%" align="left" style="padding:0 8px 18px 0;border-bottom:1px solid #bfd0ed;">Amount paid</th>
+            <td align="right" style="padding-bottom:18px;border-bottom:1px solid #bfd0ed;"><strong class="amount" style="font-size:36px;line-height:1.2;letter-spacing:-1.6px;">$585.00</strong> <span style="font-size:12px;font-weight:700;letter-spacing:0.6px;">USD</span></td>
+          </tr>
+          <tr>
+            <th scope="row" align="left" style="padding:19px 8px 8px 0;color:#475e82;font-weight:400;">Invoice</th>
+            <td align="right" style="padding:19px 0 8px;">#2084</td>
+          </tr>
+          <tr>
+            <th scope="row" align="left" style="padding:8px 8px 8px 0;color:#475e82;font-weight:400;">Paid by</th>
+            <td align="right" style="padding:8px 0;">Willow Press</td>
+          </tr>
+          <tr>
+            <th scope="row" align="left" style="padding:8px 8px 8px 0;color:#475e82;font-weight:400;">Payment date</th>
+            <td align="right" style="padding:8px 0;">April 12, 2027</td>
+          </tr>
+          <tr>
+            <th scope="row" align="left" style="padding:8px 8px 0 0;color:#475e82;font-weight:400;">Paid with</th>
+            <td align="right" style="padding-top:8px;">Visa •••• 3816</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <!-- Receipt link -->
+    <mj-section background-color="#ffffff" padding="26px 40px 32px" css-class="inset">
+      <mj-column>
+        <mj-button href="#" width="100%">View receipt</mj-button>
+        <mj-text align="center" font-size="14px" color="#475e82" padding="14px 0 0">Save a copy for your records.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Billing support -->
+    <mj-section background-color="#e2ebff" padding="23px 40px 26px" css-class="inset">
+      <mj-column>
+        <mj-text font-size="16px" font-weight="700" padding="0 0 4px">Questions about your payment?</mj-text>
+        <mj-text font-size="14px" color="#405575">Reply to reach Ledgerline’s billing team.</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

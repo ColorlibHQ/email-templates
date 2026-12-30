@@ -5,7 +5,7 @@
   const modal = $('preview');
   const frame = modal.querySelector('iframe');
   const categories = ['All templates', ...new Set(EmailCatalog.map(t => t.category))];
-  const featured = [41, 42, 43, 44, 37, 38, 39, 40, 33, 34, 36, 35, 29, 32, 30, 31, 25, 5, 28, 27, 26, 6, 21, 1, 24, 22, 3, 10, 23, 12, 4, 20];
+  const featured = [45, 46, 47, 48, 41, 42, 43, 44, 37, 38, 39, 40, 33, 34, 36, 35, 29, 32, 30, 31, 25, 5, 28, 27, 26, 6, 21, 1, 24, 22, 3, 10, 23, 12, 4, 20];
   const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length + id;
   const orders = {
     featured: (a, b) => rank(a.id) - rank(b.id),

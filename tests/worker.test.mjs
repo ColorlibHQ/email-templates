@@ -85,11 +85,12 @@ test('Worker exports round-trip every transactional design and reject every mark
   }
 });
 
-test('Meeting and ticket links remain private to each Worker request', async () => {
-  for (const id of [41, 44]) {
+test('Meeting, ticket, interview and receipt links stay private to each Worker request', async () => {
+  for (const [id, label] of [[41, 'Starting soon'], [44, 'View my ticket'], [45, 'Portfolio review'], [48, 'View receipt']]) {
     await import('../gallery/packs/' + id + '.js');
     const pack = EmailPacks[id], draft = EmailCore.draft(pack);
-    const state = id === 41 ? EmailCore.withPreset(pack, draft, 1) : draft;
+    const state = pack.presets ? EmailCore.withPreset(pack, draft, 1) : draft;
+    if (id === 48) state.hidden.push(pack.sections.indexOf('Payment details'));
     const message = EmailDelivery.prepare(pack, state, 0, true);
     const { call, sent } = setup({}, await loadWorker(WorkerExport.files([message], 'MIT')));
     const urls = ['https://auth.example.com/first', 'https://auth.example.com/second'];
@@ -99,7 +100,8 @@ test('Meeting and ticket links remain private to each Worker request', async () 
       assert.equal(sent[i].to, recipient);
       for (const body of [sent[i].html, sent[i].text]) {
         assert.ok(body.includes(url) && !body.includes(urls[1 - i]));
-        assert.ok(body.includes(id === 41 ? 'Starting soon' : 'View my ticket'));
+        assert.ok(body.includes(label));
+        if (id === 48) assert.doesNotMatch(body, /Willow Press|585\.00|3816|2084/);
       }
     }
   }

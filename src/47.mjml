@@ -1,0 +1,108 @@
+<mjml lang="en" dir="ltr">
+  <mj-head>
+    <mj-title>What sold in Brookside this month?</mj-title>
+    <mj-preview>The April report covers local prices, homes sold and time on the market.</mj-preview>
+    <mj-font name="DM Sans" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" />
+    <mj-include path="./partials/base.mjml" />
+    <mj-attributes>
+      <mj-all font-family="DM Sans, Arial, sans-serif" />
+      <mj-text color="#243b31" font-size="16px" line-height="1.55" padding="0" />
+      <mj-button background-color="#234f3d" color="#ffffff" align="left" border-radius="2px" font-weight="700" font-size="16px" inner-padding="16px 27px" padding="0" />
+      <mj-class name="display" font-family="Georgia, Times New Roman, serif" line-height="1.06" />
+      <mj-class name="label" font-size="12px" font-weight="700" letter-spacing="1.7px" text-transform="uppercase" />
+    </mj-attributes>
+    <mj-style>
+      td, th, a { overflow-wrap: anywhere; }
+      @media only screen and (max-width:480px) {
+        .neighborhood div { font-size: 41px !important; letter-spacing: -1.6px !important; }
+        .figures td { display: block !important; width: 100% !important; text-align: left !important; padding: 9px 0 !important; border: 0 !important; }
+        .figures .number { display: inline-block !important; vertical-align: middle; width: 49%; font-size: 25px !important; }
+        .figures .metric { display: inline-block !important; vertical-align: middle; width: 48%; padding: 0 !important; }
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body width="600px" background-color="#eaede8">
+
+    <!-- Agency and reporting month -->
+    <mj-section background-color="#183d30" padding="23px 6% 0">
+      <mj-column>
+        <mj-table role="presentation" cellpadding="0" cellspacing="0" padding="0" color="#ffffff" line-height="1.2">
+          <tr>
+            <td width="60%" style="font-size:20px;font-weight:700;letter-spacing:-0.8px;">Westhaven</td>
+            <td align="right" style="font-size:13px;font-weight:500;letter-spacing:1px;color:#eddfbb;">April 2027</td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#6e8878" border-width="1px" padding="18px 0 0" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Neighborhood -->
+    <mj-section background-color="#183d30" padding="22px 6% 27px">
+      <mj-column>
+        <mj-text mj-class="label" color="#eddfbb" padding="0 0 6px">Neighborhood market report</mj-text>
+        <mj-text mj-class="display" css-class="neighborhood" color="#fffdf3" font-size="62px" letter-spacing="-2.6px"><h1 style="font:inherit;margin:0;">Brookside</h1></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Neighborhood photo -->
+    <mj-section background-color="#f9f6ec" padding="0">
+      <mj-column>
+        <mj-image src="images/brookside.jpg" width="600px" padding="0" alt="A tree-lined street of Craftsman homes with front porches" />
+      </mj-column>
+    </mj-section>
+
+    <!-- Market figures and source -->
+    <mj-section background-color="#f9f6ec" padding="27px 6% 21px">
+      <mj-column>
+        <mj-table css-class="figures" role="presentation" cellpadding="0" cellspacing="0" padding="0" color="#234f3d" line-height="1.3">
+          <tr>
+            <td width="38%" valign="top" align="left">
+              <span class="number" style="display:block;font-family:Georgia,serif;font-size:33px;letter-spacing:-1px;">$628,000</span>
+              <span class="metric" style="display:block;font-size:14px;padding-top:4px;">Median sale price</span>
+            </td>
+            <td width="28%" valign="top" align="center" style="border-left:1px solid #c9c6b5;border-right:1px solid #c9c6b5;">
+              <span class="number" style="display:block;font-family:Georgia,serif;font-size:33px;">24</span>
+              <span class="metric" style="display:block;font-size:14px;padding-top:4px;">Homes sold</span>
+            </td>
+            <td width="34%" valign="top" align="right">
+              <span class="number" style="display:block;font-family:Georgia,serif;font-size:33px;">18 days</span>
+              <span class="metric" style="display:block;font-size:14px;padding-top:4px;">Median time to sell</span>
+            </td>
+          </tr>
+        </mj-table>
+        <mj-divider border-color="#cfcebf" border-width="1px" padding="20px 0 13px" />
+        <mj-text font-size="13px" color="#57645a">Source · Westhaven sales records, April 1–30, 2027 (sample data)</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Market commentary and report -->
+    <mj-section background-color="#ffffff" padding="27px 6% 30px">
+      <mj-column>
+        <mj-text mj-class="display" font-size="29px" letter-spacing="-0.6px" padding="0 0 11px"><h2 style="font:inherit;margin:0;">A busier spring</h2></mj-text>
+        <mj-text padding="0 0 20px">Six more homes sold than in March. The median time on the market fell by four days, with the quickest sales near the park.</mj-text>
+        <mj-button href="#">Read the report</mj-button>
+      </mj-column>
+    </mj-section>
+
+    <!-- Open house -->
+    <mj-section background-color="#ffffff" padding="0 6% 30px">
+      <mj-column>
+        <mj-divider border-color="#d5ded5" border-width="1px" padding="0 0 23px" />
+        <mj-text mj-class="label" color="#234f3d" padding="0 0 6px">Open house</mj-text>
+        <mj-text mj-class="display" font-size="26px" padding="0 0 7px">28 Maple Avenue</mj-text>
+        <mj-text padding="0 0 11px">Saturday, May 8 · 1–3 pm Pacific</mj-text>
+        <mj-text font-weight="700"><a href="#" style="color:#234f3d;text-decoration:underline;">Get directions</a></mj-text>
+      </mj-column>
+    </mj-section>
+
+    <!-- Agency contact and preferences -->
+    <mj-section padding="22px 6% 27px">
+      <mj-column>
+        <mj-text font-size="14px" font-weight="700">Alex Chen · Westhaven</mj-text>
+        <mj-text font-size="14px" padding="4px 0 9px">32 Bay Street, Portland, OR 97214</mj-text>
+        <mj-text font-size="14px"><a href="#" style="color:#234f3d;text-decoration:underline;">Unsubscribe</a> from monthly reports</mj-text>
+      </mj-column>
+    </mj-section>
+
+  </mj-body>
+</mjml>

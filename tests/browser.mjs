@@ -60,6 +60,7 @@ try {
     [37, 'event rsvp'], [38, 'course launch'], [39, 'refund confirmation'], [40, 'service incident'],
     [41, 'online meeting reminder'], [42, 'classroom newsletter'], [42, 'preschool newsletter'],
     [43, 'fundraising appeal'], [44, 'event ticket confirmation'],
+    [45, 'interview invitation'], [46, 'hoa newsletter'], [47, 'real estate market update'], [48, 'payment confirmation'],
   ]) {
     await fill('#search', query);
     assert.equal(await page.locator('.shot').count(), 1);
@@ -135,8 +136,8 @@ try {
       const plain = await page.textContent('#code');
       assert.ok(plain.includes('{{otp_code}}') && !plain.includes(EmailCore.sampleCode));
     }
-    if (id === 41 || id === 42) {
-      const sample = id === 41 ? 'Starting soon' : 'Preschool news';
+    const sample = { 41: 'Starting soon', 42: 'Preschool news', 45: 'Portfolio review' }[id];
+    if (sample) {
       assert.equal(await input('#preset'), '0');
       await page.selectOption('#preset', '1');
       await page.frameLocator('#mail').getByText(sample, { exact: true }).waitFor();
@@ -173,6 +174,14 @@ try {
       const text = await page.textContent('#code');
       assert.match(text, /This is our final update/);
       assert.doesNotMatch(text, /Next update by|Investigating|Monitoring/);
+    }
+    if (id === 48) {
+      await tab('sections');
+      await click('[data-section="' + pack.sections.indexOf('Payment details') + '"] [data-action="toggle"]');
+      await click('[data-action="format"][data-value="text"]');
+      const plain = await page.textContent('#code');
+      assert.match(plain, /View receipt/);
+      assert.doesNotMatch(plain, /Willow Press|585\.00|3816|2084/);
     }
     await save('#zip', 'template-' + id + '-custom.zip');
   }
