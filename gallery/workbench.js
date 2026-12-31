@@ -5,6 +5,7 @@
   const root = document.getElementById('bench');
   const $ = id => root.querySelector('#' + id);
   const sessions = new Map();
+  const wide = matchMedia('(min-width: 1180px)');
   const providerFields = { subject: 'Subject', preheader: 'Preview text', headline: 'Headline', body: 'Body', button: 'Button label', note: 'Security note' };
   const labels = { title: 'Subject', preview: 'Preview text', button: 'Button label', copy: 'Text', link: 'Link URL', alt: 'Alternative text', image: 'Image URL' };
   const schemes = ['#6045e8', '#245dd5', '#11765e', '#d74924', '#a42d64', '#202239'];
@@ -23,10 +24,14 @@
     if (!saved) {
       try {
         const previous = JSON.parse(sessionStorage.getItem(sessionKey));
-        if (previous?.signature === signature()) saved = previous;
+        if (previous?.signature === signature()) {
+          saved = EmailDelivery.restore(pack, EmailDelivery.project(pack, previous.state, previous.message));
+        }
       } catch { /* file: storage is optional */ }
     }
     let state = saved?.state || fresh();
+    let layout, marked, profile, dragging;
+    const split = () => !kit && wide.matches;
     let message = kit && Number.isInteger(saved?.message) && state.messages[saved.message] ? saved.message : 0;
     let mode = 'preview', width = 'desktop', tab = 'design', section = null;
     let activeFrame, pendingScroll = 0, selectedSection = null, output, frameTimer;
@@ -88,6 +93,7 @@
         <a class="icon" href="#gallery" aria-label="Back to templates" title="Back to templates">${icon('back')}</a>
         <div class="picker">${select('pick', 'Choose a template or kit', [['account', 'Account access · 3 emails'], ...options], id)}</div>
         <span class="hint" id="save-state"></span>
+        <button id="projects" data-action="projects" aria-label="Projects" title="Saved projects">${icon('folder')}<span>Projects</span></button>
         <div class="history">
           <button class="icon" id="undo" data-action="undo" aria-label="Undo" title="Undo">${icon('undo')}</button>
           <button class="icon" id="redo" data-action="redo" aria-label="Redo" title="Redo">${icon('redo')}</button>
@@ -96,9 +102,10 @@
         <button id="delivery-open" data-action="delivery">${icon('send')}Send &amp; export</button>
         <button id="zip" class="primary" data-action="zip">${icon('download')}<span></span></button>
       </div>
-      <div class="editor" id="editor">
+      <div class="editor ${kit ? 'account' : 'template'}" id="editor">
+        <aside id="outline" aria-label="Email sections" hidden></aside>
         <aside class="inspector">
-          <div class="panel-top"><h1>Email Workbench</h1><p class="hint">${kit ? 'Brand three account emails together.' : 'Customize the design, content and links.'}</p>
+          <div class="panel-top"><h1>Email Workbench</h1><p class="hint">${kit ? 'Brand three account emails together.' : 'Edit text in the preview or choose a section.'}</p>
           <div class="tabs" id="tabs"></div></div>
           <div id="panel"></div>
         </aside>
@@ -109,7 +116,7 @@
             <div id="source-actions" hidden><button data-action="copy">${icon('copy')} Copy</button><button data-action="single">${icon('download')} Save</button></div>
           </div>
           <div id="stage">
-            <div class="mail-top"><b id="mail-title"></b><span id="mail-preview"></span></div>
+            <div class="mail-top"><button id="mail-title" data-action="inbox" data-value="${kit ? 'subject' : '0'}" title="Edit subject"></button><button id="mail-preview" data-action="inbox" data-value="${kit ? 'preheader' : '1'}" title="Edit preview text"></button></div>
             <iframe title="Edited email preview" id="mail" referrerpolicy="no-referrer" sandbox="allow-same-origin"></iframe>
             <pre id="code" tabindex="0" hidden></pre>
           </div>
@@ -118,28 +125,44 @@
       </div>
       <button id="jump" data-action="jump">Preview email ${icon('arrow')}</button>`;
     activeFrame = $('mail');
+    function updateLayout() {
+      layout = kit ? pack : EmailCore.expand(pack, state);
+      marked = EmailInline.annotate(layout, kit);
+    }
+    updateLayout();
     historyButtons();
     function showEditor() {
       $('editor').classList.remove('show-preview');
       $('jump').innerHTML = 'Preview email ' + icon('arrow');
     }
     function fieldControl(index) {
-      const f = pack.fields[index], val = valueOf(pack, state, index);
+      const f = layout.fields[index], val = valueOf(layout, state, index);
       const isUrl = f.type === 'link', image = f.type === 'image';
       const original = EmailCore.unescape(f.raw);
       let label = labels[f.type];
+      if (f.type === 'copy') {
+        const source = layout.mjml[f.section + 1].split('WB_FIELD_' + index + '_END')[0];
+        const tag = source.match(/<([a-z0-9-]+)\b[^>]*>\s*$/i)?.[1];
+        if (tag === 'a') label = 'Link label';
+        else if (f.branded && original === pack.brand) label = 'Brand text';
+        else if (/^h[1-6]$/.test(tag)) label = 'Heading';
+        else if (tag === 'strong') label = 'Emphasis';
+        else if (tag === 'p' || original.length > 70) label = 'Body text';
+        else if (tag === 'td' || tag === 'th') label = 'Table text';
+      }
       if (isUrl) {
-        const next = pack.fields.slice(index + 1, index + 4).find(x => x.section === f.section && ['copy', 'button', 'alt'].includes(x.type));
+        const next = layout.fields.slice(index + 1, index + 4).find(x => x.section === f.section && ['copy', 'button', 'alt'].includes(x.type));
         if (next) label = 'Link · ' + EmailCore.unescape(next.raw).slice(0, 40);
       }
       const invalid = (isUrl && !validURL(val)) || (image && val !== f.raw && !validURL(val, true));
       const control = field(index, image && f.background ? 'Background URL' : label,
         isUrl && val === '#' || image && val === original ? '' : val, {
-          lines: ['copy', 'button', 'preview'].includes(f.type) && original.length > 36 ? Math.min(7, Math.ceil(original.length / 37) + 1) : 0,
+          lines: ['copy', 'button', 'preview'].includes(f.type) && (original.length > 36 || val.includes('\n')) ?
+            Math.min(7, Math.ceil(original.length / 37) + 1) : 0,
           placeholder: image ? original : isUrl ? 'https://…' : '',
           hint: '',
         });
-      if (!image) return control;
+      if (!image) return control + profileOptions(index, f);
       const uploaded = state.uploads[index];
       const data = uploaded ? uploaded.data : pack.assets[f.raw];
       const mime = uploaded?.type || (f.raw.endsWith('.png') ? 'image/png' : 'image/jpeg');
@@ -159,7 +182,8 @@
       </label><p class="hint">${escape(hint)}</p>`;
     }
     function designPanel() {
-      return `<h2>${kit ? 'Shared brand' : 'Brand'}</h2>
+      return `<div class="panel-heading"><h2>${kit ? 'Shared brand' : 'Brand'}</h2>
+        <button id="brands" data-action="brands">${icon('edit')} Brand profiles</button></div>
         ${field('brand', 'Brand name', state.brand, { max: 65 })}
         <div class="field">Accent color
           <div class="swatches">
@@ -188,23 +212,123 @@
             lines: ['note', 'body'].includes(k) ? 4 : 0, max: k === 'button' ? 45 : 800,
           })).join('');
       }
-      if (section !== null) {
-        const controls = pack.fields.flatMap((f, index) => f.section === section ? [fieldControl(index)] : []);
-        return `<button class="back-link" data-action="list">${icon('back')} All sections</button>
-          <h2>${escape(pack.sections[section])}</h2>` +
-          (controls.join('') || '<p class="hint">This is a decorative section. Use the section list to move or hide it.</p>');
-      }
-      return `<h2>Sections</h2><p class="hint">Select a section to edit its contents. Move or hide sections using the controls.</p>` +
+      if (section === null) return outline();
+      const controls = layout.fields.flatMap((f, index) => f.section === section ? [fieldControl(index)] : []);
+      const copy = section >= pack.sections.length;
+      const repeat = copy || EmailCore.repeatable(pack, section);
+      return `<button class="back-link" data-action="list">${icon('back')} All sections</button>
+        <h2>${escape(sectionName(section))}</h2>
+        <div class="section-tools">
+          ${repeat ? `<button data-action="duplicate" ${limit() ? 'disabled' : ''}>${icon('copy')} Duplicate</button>` : ''}
+          ${button('move-up', 'up', 'Move section up', state.order[0] === section)}
+          ${button('move-down', 'down', 'Move section down', state.order.at(-1) === section)}
+          ${copy ? button('remove', 'remove', 'Remove this copy') : ''}
+        </div>` + (controls.join('') || '<p class="hint">Move or hide this decorative section from the section list.</p>');
+    }
+    function limit() {
+      return (state.copies?.length || 0) >= EmailCore.maxCopies;
+    }
+    function sectionName(n) {
+      const copy = n - pack.sections.length;
+      if (copy < 0) return layout.sections[n];
+      const id = state.copies[copy];
+      const number = state.copies.slice(0, copy + 1).filter(k => k === id).length + 1;
+      return layout.sections[n] + ' · ' + number;
+    }
+    function blockIcon(n) {
+      const fields = pack.fields.filter(f => f.section === n);
+      return icon(fields.some(f => f.type === 'image') ? 'picture' : fields.some(f => f.type === 'link') ? 'link' : 'text');
+    }
+    function outline() {
+      return `<div class="panel-heading"><h2>Sections <small>${state.order.length - state.hidden.length}</small></h2>
+        <button data-action="add" ${limit() ? 'disabled' : ''}>${icon('plus')} Add block</button></div>
+        <p class="hint">${limit() ? 'Remove a copy to add another block.' : 'Drag to reorder or use the arrows.'}</p>` +
         state.order.map((n, pos) => {
           const hidden = state.hidden.includes(n);
-          return `<div class="block ${hidden ? 'off' : ''}" data-section="${n}">
-            <button data-action="section" ${hidden ? 'disabled' : ''}>${escape(pack.sections[n])}</button>
+          return `<div class="block ${hidden ? 'off' : ''} ${section === n ? 'selected' : ''}" data-section="${n}" draggable="true">
+            <span class="grip" aria-hidden="true">${icon('grip')}</span>
+            <button data-action="section" ${hidden ? 'disabled' : ''}>${escape(sectionName(n))}</button>
             ${button('up', 'up', 'Move up', pos === 0)}
             ${button('down', 'down', 'Move down', pos === state.order.length - 1)}
             ${button('toggle', hidden ? 'hide' : 'eye', hidden ? 'Show section' : 'Hide section', n === pack.otpSection || (!hidden && state.hidden.length === state.order.length - 1))}
           </div>`;
         }).join('');
     }
+    function chooseBlock() {
+      const dialog = document.createElement('dialog');
+      dialog.id = 'add-block';
+      dialog.setAttribute('aria-labelledby', 'add-title');
+      dialog.innerHTML = `<div class="preview-header"><h2 id="add-title">Add a block</h2>
+        <button class="icon" aria-label="Close">${icon('close')}</button></div>
+        <p class="hint">Start with a section from ${escape(pack.name)}. Choose Duplicate in a section to reuse your edits.</p>
+        <div class="block-picker">` + pack.sections.map((name, n) => {
+          if (!EmailCore.repeatable(pack, n)) return '';
+          const sample = pack.fields.find(f => f.section === n && ['copy', 'button', 'alt'].includes(f.type));
+          return `<button data-add="${n}">${blockIcon(n)}<span>${escape(name)}
+            <small>${sample ? escape(EmailCore.unescape(sample.raw)) : 'Decorative block'}</small></span>${icon('plus')}</button>`;
+        }).join('') + '</div>';
+      root.append(dialog);
+      dialog.onclick = event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        dialog.close();
+        if (button.hasAttribute('data-add')) addSection(Number(button.dataset.add), true);
+      };
+      dialog.onclose = () => dialog.remove();
+      dialog.showModal();
+    }
+    function addSection(n, fresh = false) {
+      if (limit()) return;
+      const next = EmailCore.duplicate(pack, state, n, fresh);
+      const newId = layout.sections.length;
+      if (fresh && section !== null && n !== section) {
+        next.order.splice(next.order.indexOf(newId), 1);
+        next.order.splice(next.order.indexOf(section) + 1, 0, newId);
+      }
+      remember();
+      state = next;
+      selectedSection = section = newId;
+      tab = 'sections';
+      showEditor();
+      changed(true);
+      panel();
+      $('panel').querySelector('[data-key]')?.focus({ preventScroll: true });
+      notice(fresh ? 'Block added' : 'Section duplicated');
+    }
+    function moveSection(n, pos) {
+      const from = state.order.indexOf(n);
+      if (from < 0 || from === pos || pos < 0 || pos >= state.order.length) return;
+      remember();
+      state.order.splice(from, 1);
+      state.order.splice(pos, 0, n);
+      selectedSection = n;
+      changed(true);
+    }
+    root.ondragstart = event => {
+      dragging = event.target.closest('.block')?.dataset.section;
+      if (dragging == null) return;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', dragging);
+    };
+    root.ondragover = event => {
+      const row = event.target.closest('.block');
+      if (dragging == null || !row) return;
+      event.preventDefault();
+      const after = state.order.indexOf(+dragging) < state.order.indexOf(+row.dataset.section);
+      row.dataset.drop = after ? 'after' : 'before';
+    };
+    root.ondragleave = event => event.target.closest('.block')?.removeAttribute('data-drop');
+    root.ondragend = () => {
+      dragging = null;
+      root.querySelectorAll('[data-drop]').forEach(node => node.removeAttribute('data-drop'));
+    };
+    root.ondrop = event => {
+      const row = event.target.closest('.block');
+      if (dragging == null || !row) return;
+      event.preventDefault();
+      moveSection(+dragging, state.order.indexOf(+row.dataset.section));
+      root.ondragend();
+    };
     function issues(delivery = false) {
       const problems = [];
       if (!state.brand.trim()) problems.push('Enter a brand name.');
@@ -238,16 +362,45 @@
       return `<h2>Before sending</h2><div id="checks-list"></div>
         <p class="hint">${kit ? 'Test the authentication flow with a staging account.' : 'You can download a draft at any time. Replace demo images, contact details and placeholders. Configure unsubscribe links with your provider.'} Verify the result in real inboxes.</p>
         ${links.length ? '<hr><h2>Links</h2><p class="hint">Use http, https, mailto or tel destinations. Blank links export as #.</p>' : ''}
-        ${links.map(f => fieldControl(f.index)).join('')}`;
+        ${links.map(f => `<button class="jump-link" data-action="locate" data-value="${f.index}">${escape(sectionName(f.section))}${icon('arrow')}</button>` + fieldControl(f.index)).join('')}`;
     }
 
     function panel(reset = true) {
+      if (!kit && section !== null && (!state.order.includes(section) || state.hidden.includes(section))) section = null;
+      if (split() && tab === 'sections' && section === null) section = state.order.find(n => !state.hidden.includes(n));
+      $('outline').hidden = !split();
+      $('outline').innerHTML = split() ? outline() : '';
       const scroll = $('panel').scrollTop;
-      $('tabs').innerHTML = [['design', 'Design'], ['sections', kit ? 'Messages' : 'Sections'], ['checks', 'Checks']]
+      $('tabs').innerHTML = [['design', 'Design'], ['sections', kit ? 'Messages' : split() ? 'Block' : 'Sections'], ['checks', 'Checks']]
         .map(([v, label]) => choice('tab', v, label, tab === v)).join('');
       $('panel').innerHTML = tab === 'design' ? designPanel() : tab === 'sections' ? sectionsPanel() : checksPanel();
       $('panel').scrollTop = reset ? 0 : scroll;
       if (tab === 'checks') checkStatus();
+      highlight();
+    }
+    wide.onchange = () => panel(false);
+
+    function highlight() {
+      const selected = tab === 'sections' ? section : null;
+      activeFrame.contentDocument?.querySelectorAll('[data-section]').forEach(node => {
+        node.classList.toggle('selected', Number(node.dataset.section) === selected);
+      });
+    }
+
+    function selectField(n, key, inline) {
+      if (n == null && key == null) return;
+      const inbox = kit ? key === 'brand' : n == null;
+      tab = inbox ? 'design' : 'sections';
+      section = n == null ? null : Number(n);
+      if (!inline) showEditor();
+      panel();
+      const target = $('field-' + key);
+      if (target) {
+        if (!inline) target.focus({ preventScroll: true });
+        target.closest('.field').classList.add('editing-field');
+        target.scrollIntoView({ block: 'nearest' });
+      }
+      $('outline').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
     }
     function checkStatus() {
       const list = issues();
@@ -268,37 +421,43 @@
     function scrollFrame() {
       const doc = activeFrame.contentDocument;
       const block = doc?.querySelector('[data-section="' + selectedSection + '"]');
+      selectedSection = null;
       if (block) {
         activeFrame.contentWindow.scrollTo(0, block.offsetTop);
-        selectedSection = null;
       } else activeFrame.contentWindow?.scrollTo(0, pendingScroll);
-      if (kit || !doc) return;
-      doc.addEventListener('click', event => {
-        const target = event.target.closest('[data-section]');
-        if (!target) return;
-        event.preventDefault();
-        section = +target.dataset.section;
-        tab = 'sections';
-        showEditor();
-        panel();
+      if (!doc) return;
+      highlight();
+      EmailInline.bind(doc, {
+        select: selectField,
+        edit(key, value) {
+          if (kit || !['copy', 'button'].includes(layout.fields[key]?.type)) return;
+          remember(key);
+          state.values[key] = value;
+          const input = $('field-' + key);
+          if (input) input.value = value;
+          persist();
+          display(false, true);
+        },
+        end() { lastInput = ''; },
       });
     }
     activeFrame.onload = scrollFrame;
 
-    function display(debounce = false) {
-      output = kit ? AccountKit.render(state.messages[message], state, pack) : EmailCore.render(pack, state);
+    function display(debounce = false, keepFrame = false) {
+      output = kit ? AccountKit.render(state.messages[message], state, pack) : EmailCore.render(layout, state);
       const viewing = mode === 'preview';
       $('stage').classList.toggle('source', !viewing);
       $('devices').hidden = !viewing;
       $('source-actions').hidden = viewing;
       $('code').hidden = viewing;
-      $('mail-title').textContent = output.subject;
-      $('mail-preview').textContent = output.preheader;
+      $('mail-title').textContent = output.subject || 'Add subject';
+      $('mail-preview').textContent = output.preheader || 'Add preview text';
       $('stage').classList.toggle('phone', width === 'mobile' && viewing);
       $('render-info').textContent = (new Blob([output.html]).size / 1000).toFixed(1) + ' kB HTML · ' +
-        (kit ? state.messages[message].name : viewing ? 'Click a section to edit' : 'Source');
+        (kit ? state.messages[message].name : viewing ? 'Click to edit' : 'Source');
       checkStatus();
       clearTimeout(frameTimer);
+      if (keepFrame) return;
       if (!viewing) {
         $('code').textContent = output[mode];
         return;
@@ -306,11 +465,12 @@
       frameTimer = setTimeout(() => {
         if (!activeFrame.isConnected) return;
         pendingScroll = activeFrame.contentWindow?.scrollY || 0;
-        const html = kit ? output.html : EmailCore.render(pack, state, true).html;
-        activeFrame.srcdoc = preview(html, pack, state.uploads).replace('</head>', '<style>[data-section]{cursor:pointer}[data-section]:hover{outline:2px solid #947df4;outline-offset:-2px}</style></head>');
+        const html = kit ? AccountKit.render(state.messages[message], state, marked).html : EmailCore.render(marked, state, true).html;
+        activeFrame.srcdoc = preview(html, pack, state.uploads);
       }, debounce ? 130 : 0);
     }
     function changed(rebuild = false, debounce = false) {
+      if (rebuild) updateLayout();
       persist();
       display(debounce);
       if (rebuild) panel(false);
@@ -341,7 +501,7 @@
         swatches();
       } else if (kit) state.messages[message][key] = value;
       else {
-        const f = pack.fields[key];
+        const f = layout.fields[key];
         if (f.type === 'image') {
           delete state.uploads[key];
           value = value.trim() || f.raw;
@@ -373,6 +533,36 @@
       reader.onerror = () => notice('This image could not be opened.');
       reader.readAsDataURL(file);
     }
+    function onImport(next, saved) {
+      const key = next.id ?? 'account';
+      sessions.set(key, saved);
+      if (key === id) open(pack, kit);
+      else location.hash = key === 'account' ? 'workbench' : 'edit/' + key;
+    }
+    function library(mode) {
+      EmailLibrary.open({
+        mode, pack, project: EmailDelivery.project(pack, state, message), onImport,
+        onBrand(next) {
+          remember();
+          profile = next;
+          state.brand = next.brand;
+          state.accent = next.accent;
+          changed(true);
+        },
+      });
+    }
+    // Contact details are inserted into explicitly selected fields only.
+    // Never auto-fill a private action or unsubscribe URL.
+    function profileOptions(index, f) {
+      if (!profile || state.brand !== profile.brand || !['copy', 'link'].includes(f.type)) return '';
+      const { link, fallback } = EmailCore.actionFields(pack);
+      if (index === link || index === fallback || /unsubscribe/i.test(f.raw) ||
+          (f.type === 'link' && /unsubscribe/i.test(layout.fields[index + 1]?.raw))) return '';
+      const entries = [['website', 'Website'], ['email', 'Email'], ['address', 'Address']];
+      const buttons = entries.filter(([k]) => profile[k] && (f.type !== 'link' || k !== 'address'))
+        .map(([k, label]) => `<button data-action="insert" data-index="${index}" data-value="${k}">${label}</button>`);
+      return buttons.length ? `<div class="profile-insert">Use ${buttons.join('')}</div>` : '';
+    }
     function delivery() {
       EmailSend.open({
         pack, project: EmailDelivery.project(pack, state, message), subject: output.subject, issues: issues(true), imageCount: output.images?.size,
@@ -391,15 +581,7 @@
           changed(true);
           notice('Hosted images applied. Undo to restore local files.');
         },
-        onImport(next, saved) {
-          const key = next.id ?? 'account';
-          sessions.set(key, saved);
-          if (key === id) {
-            open(pack, kit);
-          } else {
-            location.hash = key === 'account' ? 'workbench' : 'edit/' + key;
-          }
-        },
+        onImport,
       });
     }
     function zip() {
@@ -446,8 +628,8 @@
       else if (['destination', 'headings'].includes(target.id)) {
         remember(); state[target.id] = value; changed(true);
       } else if (target.id === 'hex') swatches();
-      else if (!kit && pack.fields[target.dataset.key]?.type === 'image') {
-        const original = pack.fields[target.dataset.key].raw;
+      else if (!kit && layout.fields[target.dataset.key]?.type === 'image') {
+        const original = layout.fields[target.dataset.key].raw;
         const thumb = target.closest('.asset').querySelector('img');
         if (validURL(value, true)) thumb.src = value;
         else thumb.src = 'data:image/' + (original.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + pack.assets[original];
@@ -459,6 +641,36 @@
       if (!b) return;
       const { action, value } = b.dataset;
       const n = Number(b.closest('[data-section]')?.dataset.section);
+      if (action === 'projects' || action === 'brands') library(action);
+      if (action === 'inbox') selectField(null, value, false);
+      if (action === 'locate') {
+        const n = layout.fields[value].section;
+        selectField(n, value, false);
+        reveal(n);
+      }
+      if (action === 'insert') {
+        const index = b.dataset.index;
+        const input = $('field-' + index);
+        input.value = (value === 'email' && layout.fields[index].type === 'link' ? 'mailto:' : '') + profile[value];
+        lastInput = '';
+        textChange(input);
+        input.focus();
+      }
+      if (action === 'add') chooseBlock();
+      if (action === 'duplicate') addSection(section);
+      if (action === 'remove') {
+        const next = EmailCore.removeCopy(pack, state, section);
+        remember();
+        state = next;
+        section = null;
+        if (split()) tab = 'design';
+        changed(true);
+        notice('Block removed. Undo to bring it back.');
+      }
+      if (action === 'move-up' || action === 'move-down') {
+        moveSection(section, state.order.indexOf(section) + (action === 'move-up' ? -1 : 1));
+        root.querySelector('[data-action="' + action + '"]')?.focus({ preventScroll: true });
+      }
       if (action === 'delivery') delivery();
       if (action === 'zip') zip();
       if (action === 'copy') copy();
@@ -468,16 +680,16 @@
         b.innerHTML = on ? icon('back') + ' Edit email' : 'Preview email ' + icon('arrow');
       }
       if (['tab', 'next', 'checks', 'list', 'section'].includes(action)) {
+        const previous = section;
         section = action === 'section' ? n : null;
         tab = action === 'checks' ? 'checks' : action === 'tab' ? value : 'sections';
+        if (action === 'list' && split()) tab = 'design';
         showEditor();
         panel();
-        if (section !== null) {
-          if (mode !== 'preview') $('formats').querySelector('[data-value="preview"]').click();
-          selectedSection = section;
-          const el = activeFrame.contentDocument?.querySelector('[data-section="' + n + '"]');
-          if (el) { activeFrame.contentWindow.scrollTo(0, el.offsetTop); selectedSection = null; }
+        if (action === 'list' && split()) {
+          $('outline').querySelector('[data-section="' + previous + '"] [data-action="section"]')?.focus();
         }
+        if (section !== null) reveal(section);
       }
       if (['format', 'width'].includes(action)) {
         if (action === 'format') mode = value;
@@ -492,17 +704,15 @@
         remember(); delete state.uploads[value]; delete state.values[value]; changed(true);
       }
       if (['toggle', 'up', 'down'].includes(action)) {
-        remember();
         if (action === 'toggle') {
+          remember();
           if (state.hidden.includes(n)) state.hidden.splice(state.hidden.indexOf(n), 1);
           else state.hidden.push(n);
+          selectedSection = n;
+          changed(true);
         } else {
-          const pos = state.order.indexOf(n);
-          state.order.splice(pos, 1);
-          state.order.splice(pos + (action === 'up' ? -1 : 1), 0, n);
+          moveSection(n, state.order.indexOf(n) + (action === 'up' ? -1 : 1));
         }
-        selectedSection = n;
-        changed(true);
         root.querySelector('[data-section="' + n + '"] [data-action="' + action + '"]')?.focus({ preventScroll: true });
       }
       if (action === 'reset' && confirm('Restore the original design and content?')) {
@@ -519,14 +729,27 @@
         }
       }
     };
+    function reveal(n) {
+      if (mode !== 'preview') {
+        selectedSection = n;
+        $('formats').querySelector('[data-value="preview"]').click();
+        return;
+      }
+      const el = activeFrame.contentDocument?.querySelector('[data-section="' + n + '"]');
+      if (el) activeFrame.contentWindow.scrollTo(0, el.offsetTop);
+      else selectedSection = n;
+    }
+
     display();
     panel();
     persist();
   }
 
   function close() {
+    wide.onchange = null;
     root.replaceChildren();
     root.onclick = root.oninput = root.onchange = null;
+    root.ondragstart = root.ondragover = root.ondragleave = root.ondrop = root.ondragend = null;
   }
   globalThis.EmailWorkbench = { open, close };
 })();

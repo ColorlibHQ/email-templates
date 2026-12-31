@@ -119,6 +119,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf - package.json index.html LICENSE-MIT gal
 counts=$(docker exec -i "$runner" node --input-type=module <<'JS'
 import './gallery/catalog.js';
 import './gallery/kit.js';
+import './gallery/core.js';
 import './gallery/delivery.js';
 let templates = AccountKit.defaults.length + 4;
 let drafts = 2;

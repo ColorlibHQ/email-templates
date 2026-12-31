@@ -21,7 +21,7 @@ const message = {
   from: 'extra@example.test', envelope: { to: 'extra@example.test' }, headers: { Bcc: 'extra@example.test' },
 };
 
-test('templates and presets preserve HTML, text and inline assets in each supported test transport', async () => {
+test('templates, presets and repeated blocks preserve HTML, text and inline assets in each supported test transport', async () => {
   const captured = [];
   const transports = createTransports(env, {
     createTransport() {
@@ -38,8 +38,11 @@ test('templates and presets preserve HTML, text and inline assets in each suppor
   for (const { id } of EmailCatalog) {
     await import('../gallery/packs/' + id + '.js');
     const pack = EmailPacks[id], draft = EmailCore.draft(pack);
-    for (let i = 0; i < (pack.presets?.options.length ?? 1); i++) {
-      const email = EmailDelivery.prepare(pack, i ? EmailCore.withPreset(pack, draft, i) : draft);
+    const variants = pack.presets ? pack.presets.options.map((_, i) => EmailCore.withPreset(pack, draft, i)) : [draft];
+    const section = pack.sections.findIndex((_, n) => EmailCore.repeatable(pack, n));
+    variants.push(EmailCore.duplicate(pack, draft, section));
+    for (const state of variants) {
+      const email = EmailDelivery.prepare(pack, state);
       for (const provider of ['mailpit', 'smtp', 'cloudflare']) {
         if (provider === 'cloudflare' && !EmailDelivery.transactional(id)) continue;
         await transports[provider].send(email);

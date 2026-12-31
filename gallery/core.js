@@ -3,6 +3,10 @@
   'use strict';
   const otpTag = '{{otp_code}}';
   const sampleCode = '482913';
+  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48'].includes(String(id));
+  const maxCopies = 12;
+  // A shallow copy of the expanded pack can carry preview annotations into render().
+  const expanded = Symbol('expanded');
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const decode = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", copy: '©', middot: '·', nbsp: '\u00a0' };
   const escape = value => value.replace(/[&<>"']/g, ch => entities[ch]);
@@ -21,8 +25,93 @@
     };
   }
 
+  // The primary transactional button and its plain URL fallback are one action.
+  function actionFields(pack) {
+    const button = transactional(pack.id) ? pack.fields.findIndex(f => f.type === 'button') : -1;
+    const link = button > 0 && pack.fields[button - 1].type === 'link' ? button - 1 : -1;
+    const fallback = String(pack.id) === '23' ? pack.fields.findIndex(f => f.raw.startsWith('https://strata.app/reset?')) : -1;
+    return { link, fallback };
+  }
+
+  function repeatable(base, n) {
+    if (!Number.isInteger(n) || !base.sections?.[n] || n === base.otpSection || /^footer\b/i.test(base.sections[n])) return false;
+    const { link, fallback } = actionFields(base);
+    return !base.fields.some((f, i) => f.section === n &&
+      (i === link || i === fallback || /unsubscribe/i.test(f.raw)));
+  }
+
+  // Keep the original field and section IDs stable. Copies reference original
+  // sections only, never markup supplied by a draft or another copy.
+  function expand(base, { copies = [] }) {
+    if (!Array.isArray(copies) || copies.length > maxCopies) throw new Error('Invalid Workbench draft sections.');
+    if (!copies.length || base[expanded]) return base;
+    if (!base.sections) throw new Error('This draft does not support sections.');
+    const sections = [...base.sections], fields = [...base.fields];
+    const html = base.html.slice(0, -1), mjml = base.mjml.slice(0, -1);
+    for (const n of copies) {
+      if (!repeatable(base, n)) throw new Error('Invalid Workbench draft section.');
+      const section = sections.length;
+      sections.push(base.sections[n]);
+      const indexes = new Map();
+      base.fields.forEach((field, i) => {
+        if (field.section !== n) return;
+        indexes.set(i, fields.length);
+        fields.push({ ...field, section });
+      });
+      const remap = part => part.replace(/WB_FIELD_(\d+)_END/g, (_, i) => 'WB_FIELD_' + indexes.get(+i) + '_END');
+      html.push(remap(base.html[n + 1]));
+      mjml.push(remap(base.mjml[n + 1]));
+    }
+    html.push(base.html.at(-1));
+    mjml.push(base.mjml.at(-1));
+    return { ...base, [expanded]: true, sections, fields, html, mjml };
+  }
+
+  function copyField(state, i, next, j) {
+    if (Object.hasOwn(state.values, i)) next.values[j] = state.values[i];
+    const file = state.uploads[i];
+    if (file) next.uploads[j] = { ...file, path: 'images/custom-' + j + '.' + file.path.split('.').pop() };
+  }
+
+  function duplicate(base, state, n, fresh = false) {
+    const pack = expand(base, state);
+    const source = n < base.sections.length ? n : state.copies?.[n - base.sections.length];
+    const position = state.order.indexOf(n);
+    if (position < 0 || !repeatable(base, source)) throw new Error('This section cannot be repeated.');
+    if (state.copies?.length >= maxCopies) throw new Error('Remove a copy before adding another section.');
+    const next = {
+      ...state, copies: [...(state.copies || []), source], order: [...state.order], hidden: [...state.hidden],
+      values: { ...state.values }, uploads: { ...state.uploads },
+    };
+    next.order.splice(position + 1, 0, pack.sections.length);
+    if (!fresh) {
+      let j = pack.fields.length;
+      pack.fields.forEach((field, i) => {
+        if (field.section === n) copyField(state, i, next, j++);
+      });
+    }
+    return next;
+  }
+
+  function removeCopy(base, state, n) {
+    const pack = expand(base, state);
+    const offset = n - base.sections.length;
+    if (!Number.isInteger(n) || offset < 0 || n >= pack.sections.length) throw new Error('Choose a copy to remove.');
+    const renumber = list => list.filter(i => i !== n).map(i => i > n ? i - 1 : i);
+    const next = { ...state, order: renumber(state.order), hidden: renumber(state.hidden), values: {}, uploads: {} };
+    // Reveal the original when the removed copy was the only visible section.
+    if (next.hidden.length === next.order.length) next.hidden = next.hidden.filter(i => i !== state.copies[offset]);
+    if (state.copies.length === 1) delete next.copies;
+    else next.copies = state.copies.filter((_, i) => i !== offset);
+    let j = 0;
+    pack.fields.forEach((field, i) => {
+      if (field.section !== n) copyField(state, i, next, j++);
+    });
+    return next;
+  }
+
   function valueOf(pack, state, index) {
-    const field = pack.fields[index];
+    const field = pack.fields[index] ?? expand(pack, state).fields[index];
     if (Object.hasOwn(state.values, index)) return state.values[index];
     const value = unescape(field.raw);
     if (!field.branded || state.brand === pack.brand) return value;
@@ -63,6 +152,7 @@
   }
 
   function render(pack, state, preview = false, actionIndex = -1) {
+    pack = expand(pack, state);
     const order = state.order.filter(idx => !state.hidden.includes(idx));
     if (pack.otpSection != null && !order.includes(pack.otpSection)) throw new Error('Keep the verification code visible.');
     const active = [];
@@ -169,5 +259,9 @@
     return files;
   }
 
-  globalThis.EmailCore = { escape, unescape, ink, draft, valueOf, presetIndex, withPreset, validURL, render, files, otpTag, sampleCode, validOTP, otpError };
+  globalThis.EmailCore = {
+    escape, unescape, ink, draft, valueOf, presetIndex, withPreset, validURL, render, files,
+    otpTag, sampleCode, validOTP, otpError, transactional, actionFields,
+    maxCopies, repeatable, expand, duplicate, removeCopy,
+  };
 })();

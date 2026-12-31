@@ -90,7 +90,8 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   const values = { ...state.values };
   for (const value of Object.values(values)) checkLiteral(value);
   const marker = 'https://workbench.invalid/' + randomUUID();
-  const link = transactional ? pack.fields.findIndex(f => f.type === 'button') - 1 : -1;
+  const { link, fallback } = EmailCore.actionFields(pack);
+  pack = EmailCore.expand(pack, state);
   for (const [i, field] of pack.fields.entries()) {
     if (field.type !== 'link' || state.hidden.includes(field.section)) continue;
     const url = EmailCore.valueOf(pack, state, i);
@@ -100,10 +101,7 @@ export function providerContent(provider, operation, pack, state, message = 0) {
     if (i === link || (!transactional && label?.type === 'copy' && /unsubscribe/i.test(label.raw) &&
         EmailCore.valueOf(pack, state, i + 1).trim())) values[i] = marker;
   }
-  if (id === '23') {
-    const fallback = pack.fields.findIndex(f => f.raw.startsWith('https://strata.app/reset?'));
-    if (fallback >= 0 && !Object.hasOwn(values, fallback)) values[fallback] = values[link] || '#';
-  }
+  if (fallback >= 0 && !Object.hasOwn(values, fallback)) values[fallback] = values[link] || '#';
   const rendered = EmailCore.render(pack, { ...state, values });
   const { subject } = rendered;
   let { html, text } = rendered;

@@ -93,7 +93,7 @@ footer { border-top:1px solid var(--edge); padding:25px 0 40px; font-size:13px; 
 .segments { gap:2px; padding:3px; border-radius:9px; background:#f0f0f5 }
 .segments button { padding:7px 11px; font-size:13px; border-radius:6px; border:0; color:var(--muted); background:transparent }
 .segments button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #16153520; color:var(--ink) }
-#notice { position:fixed; z-index:20; bottom:22px; left:50%; width:max-content; max-width:90%; transform:translateX(-50%); border-radius:10px; padding:14px 18px; color:white; background:#191a2b; font-size:14px; box-shadow:0 5px 14px #191a2b29 }
+#notice { position:fixed; z-index:20; bottom:22px; left:50%; width:max-content; max-width:90%; transform:translateX(-50%); border-radius:10px; padding:14px 18px; color:white; background:#191a2b; font-size:14px; box-shadow:0 5px 14px #191a2b29; pointer-events:none }
 body:has(dialog[open]) { overflow:hidden }
 dialog { width:min(880px,94vw); height:92dvh; max-height:96vh; border:0; border-radius:16px; padding:0; color:var(--ink); box-shadow:0 20px 80px #17112d40 }
 dialog::backdrop { background:#10102087 }

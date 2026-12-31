@@ -29,6 +29,7 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
     page.setDefaultTimeout(15000);
     page.on('pageerror', error => errors.push(error.message));
     const click = selector => page.locator(selector).click();
+    const openSection = n => click(`#outline .block[data-section="${n}"] [data-action="section"]`);
     const restore = page.getByText('Restore', { exact: true });
 
     async function openPlatform() {
@@ -73,11 +74,9 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
     await page.goto(origin + '/#edit/26');
     await page.fill('#field-brand', brand);
     await page.fill('#field-0', subject);
-    await click('[data-action="tab"][data-value="sections"]');
-    await click('[data-section="1"] [data-action="section"]');
+    await openSection(1);
     await page.fill('#field-10', link);
-    await click('[data-action="list"]');
-    await click('[data-section="4"] [data-action="section"]');
+    await openSection(4);
     await page.locator('input[data-upload]').first().setInputFiles(screenshot);
     await restore.waitFor();
     await openPlatform();
@@ -90,12 +89,24 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
     await click('#undo');
     await restore.waitFor();
 
+    // Repeat the text-only details block so image reuse remains independently testable.
+    const original = 'Webinar logistics', copy = 'Follow-up workshop';
+    await openSection(7);
+    const heading = page.locator('#panel input[data-key]').first();
+    await heading.fill(original);
+    await click('#panel [data-action="duplicate"]');
+    assert.equal(await heading.inputValue(), original);
+    await heading.fill(copy);
+    await openSection(7);
+    assert.equal(await heading.inputValue(), original);
+
     await openPlatform();
     for (const operation of ['template', 'campaign']) {
       const { result, record } = await save(operation, 'Webinar ' + operation);
       assert.equal(result.uploaded, 0);
       assert.deepEqual(result.images, uploaded.images);
       assert.ok(record.body.includes(brand) && record.body.includes(link.replace('&', '&amp;')));
+      for (const title of [original, copy]) assert.equal(record.body.split(title).length, 2, title);
       // listmonk stores marketing subjects on the campaign only.
       if (provider === 'plunk' || operation === 'campaign') assert.equal(record.subject, subject);
     }

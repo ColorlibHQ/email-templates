@@ -43,7 +43,7 @@
 .block { border:1px solid var(--edge); border-radius:9px; gap:0; margin-bottom:8px; padding-right:4px }
 .block button { background:transparent; color:var(--muted); padding:7px 6px; border:none }
 .block button:hover { color:var(--primary); background:var(--tint) }
-.block button:first-child { padding:14px 8px 14px 12px; font-size:13px; text-align:left; justify-content:start; word-break:break-word; flex:1; color:var(--ink) }
+.block [data-action=section] { padding:12px 5px; font-size:13px; text-align:left; justify-content:start; overflow-wrap:anywhere; flex:1; color:var(--ink) }
 .block svg { width:16px; height:16px }
 .block.off { background:var(--paper) }
 .back-link { background:transparent; color:var(--primary); padding:0; border:0; margin-bottom:20px }
@@ -56,6 +56,8 @@
 .file-row button { margin-left:auto; background:transparent; border:none; padding:6px 2px; color:var(--muted) }
 #checks-list ul { padding:14px 15px 14px 30px; border-radius:9px; font-size:13px; background:#fff3e4; color:#7f3b12; margin:8px 0 }
 #checks-list li + li { margin-top:5px }
+.jump-link { border:none; padding:3px 0; gap:4px; color:var(--primary); font-size:12px; text-align:left }
+.jump-link svg { width:14px; height:14px }
 .ok { color:#08704c; font-size:14px }
 .canvas {
   min-height:0; display:flex; flex-direction:column; align-items:center; padding:0 28px;
@@ -70,8 +72,8 @@
 #stage.phone { max-width:375px }
 #stage.source { max-width:900px }
 .mail-top { background:#fff; border-bottom:1px solid var(--edge); padding:14px 20px; font-size:14px }
-.mail-top b,.mail-top span { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
-.mail-top span { color:var(--muted); margin-top:2px; font-size:13px }
+.mail-top button { display:block; width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:2px 0; text-align:left; border:none; border-radius:3px }
+#mail-preview { color:var(--muted); font-size:13px; font-weight:400 }
 #mail { min-height:0; flex:1 }
 #stage.source :is(.mail-top,#mail) { display:none }
 #code { margin:0; height:100%; overflow:auto; padding:23px; white-space:pre-wrap; overflow-wrap:anywhere; color:#e4e6fa; background:#191a2b; font:13px/1.65 ui-monospace,Menlo,monospace }
@@ -176,4 +178,72 @@
   .delivery-tabs { padding:0 16px; gap:14px }
   .delivery-tabs button { font-size:13px }
   #platforms select,#platforms .field input { font-size:16px }
+}
+
+/* Template outline and field inspector */
+#outline { min-height:0; overflow:auto; padding:21px 14px; background:white; border-right:1px solid var(--edge) }
+#outline .hint { margin:8px 6px 16px; font-size:12px }
+#outline h2 { font-size:17px; letter-spacing:-.03em }
+#outline .panel-heading { margin:0 6px }
+.panel-heading,.section-tools,.profile-insert { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.panel-heading { justify-content:space-between; margin-bottom:13px }
+.panel-heading h2 small { padding:3px 6px; margin-left:3px; border-radius:5px; background:#f2f2f7; font-size:12px; color:var(--muted) }
+#panel .panel-heading h2 { margin:0 }
+.panel-heading button { background:var(--tint); color:var(--primary); padding:7px 10px; font-size:12px; border-color:transparent; gap:6px }
+.panel-heading button:hover { background:#e5deff }
+.panel-heading svg,.section-tools svg { width:16px; height:16px }
+.block { cursor:grab; border-radius:8px; min-height:44px }
+.block .grip { padding-left:6px; color:#a0a0b2 }
+.grip svg { stroke-width:3px }
+.block .icon { width:28px; height:34px }
+.block.selected { border-color:#d6ccff; background:var(--tint) }
+.block.selected button,.block:hover .grip { color:var(--primary) }
+.block.off [data-action=section] { text-decoration:line-through }
+.block[data-drop=before] { box-shadow:0 -3px 0 var(--violet) }
+.block[data-drop=after] { box-shadow:0 3px 0 var(--violet) }
+.section-tools { margin:0 0 20px }
+.section-tools button { min-height:36px; border-color:var(--edge); font-size:13px; padding:7px 10px }
+.section-tools [data-action=duplicate] { flex:1 }
+.section-tools [data-action=remove]:hover { color:#b12739; background:#fff0f4 }
+.editing-field input,.editing-field textarea { outline:2px solid #bbaeff; outline-offset:1px }
+#panel:focus-within .editing-field :is(input,textarea):not(:focus) { outline:none }
+.profile-insert { font-size:12px; color:var(--muted); margin:-11px 0 14px; gap:4px }
+.profile-insert button { padding:4px 5px; font-size:12px; border:none; color:var(--primary); background:var(--tint); border-radius:5px }
+#add-block { width:min(440px,94vw); height:fit-content; max-height:86dvh; grid-template-rows:auto auto minmax(0,1fr) }
+#add-block .preview-header { padding-bottom:6px }
+#add-block .hint { margin:0 22px 15px }
+.block-picker { display:flex; flex-direction:column; gap:7px; padding:3px 21px 20px; overflow:auto }
+.block-picker button { justify-content:start; text-align:left; gap:12px; min-width:0 }
+.block-picker span { flex:1; min-width:0; overflow-wrap:anywhere }
+.block-picker small { display:block; color:var(--muted); font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:4px }
+.block-picker svg { color:var(--primary) }
+@media (min-width:1180px) {
+  .template.editor { grid-template-columns:clamp(245px,20vw,318px) minmax(0,1fr) clamp(305px,24vw,390px) }
+  .template .inspector { grid-column:3; grid-row:1; border-right:0; border-left:1px solid var(--edge) }
+  .template .canvas { grid-column:2; grid-row:1; padding-inline:clamp(12px,1.4vw,25px) }
+  .template .canvas-tools { max-width:650px; margin:15px 0 }
+  .template .panel-top { padding:20px 20px 0 }
+  .template .panel-top h1 { font-size:21px }
+  .template #panel { padding:20px }
+  .template .swatches { gap:10px }
+  .template .block { margin-bottom:5px; border-color:transparent }
+  .template .block.selected { border-color:#d6ccff }
+  .template .block:hover:not(.selected) { background:#f7f7fb }
+}
+@media (max-width:1230px) {
+  #save-state { display:none }
+}
+@media (max-width:930px) {
+  #projects span { display:none }
+  #projects { padding:8px }
+}
+@media (max-width:760px) {
+  .bar .history { gap:0 }
+  .editing #notice { bottom:74px }
+  #projects { border-color:transparent }
+  .picker { flex:1; width:auto; max-width:calc(100% - 88px) }
+  .bar::after { content:''; order:1; flex-basis:100%; height:0 }
+  .bar .history,#delivery-open,#zip { order:2 }
+  .block .icon { width:34px; height:38px }
+  .block { min-height:48px }
 }

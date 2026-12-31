@@ -4,7 +4,7 @@ Browse **48 responsive email templates**, customize them in **Email Workbench** 
 
 **[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#workbench)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
 
-Preview, edit and export in your browser without an account or installation. To work offline, download the project, extract it and open the root `index.html`.
+Edit directly in the preview, repeat blocks, save projects and reuse brand profiles in your browser without an account or installation. To work offline, download the project, extract it and open the root `index.html`.
 
 For more email templates like these, [see the full Colorlib list](https://colorlib.com/wp/responsive-html-email-templates/).
 
@@ -154,11 +154,25 @@ The gallery and editor run directly from disk. No installation, account, API key
 1. Search by use case, name, color or template number. Select a thumbnail for the full email at desktop or phone width.
 2. Choose **Download ZIP** to take the original, or **Customize** to start a draft. The gallery always downloads the unedited version.
 3. In **Design**, change your brand, accent, subject and preview text. Brand edits affect matching sample copy until you override that field.
-4. In **Sections**, select a group to edit text, button labels, images, alternative text and links. Move or hide groups. You can also click a section in the desktop preview. Uploaded JPG, PNG, GIF and WebP files up to 4 MB each stay in the browser. Entering a remote image URL loads that image from its host.
-5. Review **Checks** for unfinished links, sample copy, local images and large emails. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
+4. Click a heading, paragraph or button in a template preview to type directly. Click an image to edit its source and alternative text. The subject and preview at the top open the corresponding fields. You can always edit through the controls in **Sections** or **Block**. Uploaded JPG, PNG, GIF and WebP files up to 4 MB each stay in the browser. Entering a remote image URL loads that image from its host.
+5. Review **Checks** for unfinished links, sample copy, local images and large emails. Click the section name above a URL to locate its block. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
 6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
 
-Drafts live in the current tab. Where session storage is enabled and has room, edits survive a refresh. Download your work before closing the tab. Use **Send & export** to save an editable draft, [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+### Add or repeat a block
+
+Try [Westhaven](https://colorlibhq.github.io/email-templates/#edit/47). In **Sections**, select **Open house → Duplicate**. Change the second address and time in the preview. Each copy keeps its own text, links and images. Drag sections or use the arrows to reorder them. The eye hides a section. Remove a copy with the trash button and use **Undo** to bring it back.
+
+**Add block** starts with a fresh section from the current design. On wide screens the section list stays open next to the preview. On smaller screens use **Sections** and **All sections** to return to the list. On phones use **Preview email** to switch between the preview and controls.
+
+All 48 numbered designs support up to 12 added blocks per draft. Single-use content such as verification codes, primary transactional actions and unsubscribe sections stays out of the picker. The three-message account kit keeps its fixed layout. Select its preview text to open the corresponding message field.
+
+### Save a project or brand
+
+- **Projects → Save new** stores a named snapshot of the current draft, including hidden blocks and uploaded images. Save more than one version of a design. Open **Projects → Update** to replace a snapshot after editing. You can open, rename or delete projects at any time.
+- **Design → Brand profiles** saves a name and accent color for use across templates and the account kit. Optionally enter a website, support email and mailing address. Apply a profile, then choose which compatible fields should use those details. Workbench keeps custom text and links intact until you change them.
+- These saves use IndexedDB in the current browser and site. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Ordinary edits use tab storage for refresh recovery when space permits.
+
+**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts without extra blocks still use the original file format. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
@@ -275,7 +289,7 @@ Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip laun
 
 ### Automated checks
 
-[Regression and browser tests](https://github.com/ColorlibHQ/email-templates/actions/workflows/checks.yml) runs on pull requests, pushes to `master` and manual runs. The regression job tests the committed files, rebuilds the templates and fails if generated files are missing or stale. The Chrome job runs the gallery, local test delivery and provider browser suites. Delivery and provider calls use local test doubles.
+[Regression and browser tests](https://github.com/ColorlibHQ/email-templates/actions/workflows/checks.yml) runs on pull requests, pushes to `master` and manual runs. The regression job tests the committed files, rebuilds the templates and fails if generated files are missing or stale. The Chrome job covers the gallery, block editor, projects, brand profiles, local test delivery and provider integrations. Delivery and provider calls use local test doubles.
 
 ### Provider integration tests
 
@@ -291,7 +305,7 @@ npm run test:integration -- listmonk    # listmonk only
 
 Each run creates a fresh database and temporary API key. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience.
 
-The tests save every catalog message and each preset variation, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
+The tests save every catalog message and each preset variation, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, duplicate and independently edit a section, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
 
 When updating providers, review the fixtures and pinned image digests in [tests/integration](tests/integration). Keep the Playwright image version in sync with `playwright-core` in `package-lock.json`.
 
@@ -307,7 +321,7 @@ For hosting direct downloads or preparing release assets, run `npm run downloads
 
 GitHub Pages publishes the root of `master` on each push. The `.nojekyll` file keeps the site static. Run `npm run build` and commit the updated HTML and browser packs with any template changes.
 
-[Verify GitHub Pages](https://github.com/ColorlibHQ/email-templates/actions/workflows/verify-pages.yml) runs after each successful built-in Pages deployment. It compares the public gallery, styles, scripts, packs and thumbnails to the deployed commit, retrying outdated files for up to three minutes. Chrome checks search, previews, every ZIP download, edits, reload recovery, exports and responsive layouts on the live site. The live test uses only public GET requests and checks that sending and provider actions stay unavailable.
+[Verify GitHub Pages](https://github.com/ColorlibHQ/email-templates/actions/workflows/verify-pages.yml) runs after each successful built-in Pages deployment. It compares the public gallery, styles, scripts, packs and thumbnails to the deployed commit, retrying outdated files for up to three minutes. Chrome checks search, previews, every ZIP download, inline editing and repeated sections across the catalog, reload recovery, exports and responsive layouts on the live site. The live test uses only public GET requests and checks that sending and provider actions stay unavailable.
 
 Run `npm run test:pages` from the published revision to repeat the check, or use **Run workflow** on `master`. For a different deployment, set `GALLERY_URL` to its gallery root including the trailing slash.
 

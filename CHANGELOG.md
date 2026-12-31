@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added inline editing, a block picker, independent section copies, drag and keyboard reordering and links from Checks to the relevant fields across all 48 numbered templates.
+- Added named local projects and reusable brand profiles with optional contact details. Portable drafts retain the original format unless a template contains added blocks.
+- Extended regression, browser, Pages and isolated Plunk and listmonk tests to cover repeated sections and edited exports.
 - Added templates 45–48 for interview invitations, HOA newsletters, real estate market updates and payment confirmations. Both newsletters include local artwork and support Plunk and listmonk campaign drafts.
 - Added two interview stages and a payment details section that can be hidden for reusable receipts. Interviews and receipts support per-recipient links in Plunk, listmonk and Cloudflare Worker exports.
 - Added templates 41–44 for online meeting reminders, classroom newsletters, fundraising appeals and event ticket confirmations. The two campaign designs include local images. The two transactional designs support private links and Worker exports.

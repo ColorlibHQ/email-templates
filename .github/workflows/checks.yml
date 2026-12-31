@@ -43,6 +43,6 @@ jobs:
             echo "::error::Run npm run build and commit the generated files."
             exit 1
           fi
-      - name: Run all three browser suites in Chrome
+      - name: Run browser suites in Chrome
         if: matrix.suite == 'Browser'
         run: npm run test:browser

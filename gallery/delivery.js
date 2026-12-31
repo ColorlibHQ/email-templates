@@ -5,13 +5,13 @@
   const maxBytes = 16 * 1024 * 1024;
   const actionTag = '{{action_url}}';
   const testURL = 'https://example.invalid/workbench-test';
-  const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48'].includes(String(id));
+  const { transactional } = EmailCore;
   const types = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';
 
   function project(pack, state, message = 0) {
-    return { version: 1, id: idOf(pack), layout: signature(pack), state, message };
+    return { version: state.copies?.length ? 2 : 1, id: idOf(pack), layout: signature(pack), state, message };
   }
 
   function check(ok) {
@@ -23,12 +23,15 @@
   }
 
   function restore(pack, draft) {
-    check(draft?.version === 1 && draft.id === idOf(pack) && draft.layout === signature(pack));
+    check(draft && draft.id === idOf(pack) && draft.layout === signature(pack));
     const { state: s, message } = draft;
     check(s && Number.isInteger(message) && message >= 0);
+    const { copies = [] } = s;
+    check(Array.isArray(copies) && draft.version === (copies.length ? 2 : 1));
     const brand = string(s.brand, 65), accent = string(s.accent, 7);
     check(/^#[a-f0-9]{6}$/i.test(accent));
     if (draft.id === 'account') {
+      check(!copies.length);
       check(['sans', 'serif'].includes(s.headings) && Object.hasOwn(AccountKit.providers, string(s.destination, 30)));
       check(Array.isArray(s.messages) && s.messages.length === AccountKit.defaults.length && message < s.messages.length);
       const messages = AccountKit.defaults.map(({ key, name }, i) => {
@@ -42,12 +45,13 @@
       });
       return { state: { brand, accent, messages, destination: s.destination, headings: s.headings }, message };
     }
+    pack = EmailCore.expand(pack, s);
     const { order, hidden } = s;
     const indexes = list => Array.isArray(list) && list.length <= pack.sections.length &&
       list.every(i => Number.isInteger(i) && i >= 0 && i < pack.sections.length) && new Set(list).size === list.length;
     check(message === 0 && indexes(order) && order.length === pack.sections.length && indexes(hidden) && hidden.length < order.length);
     check(!hidden.includes(pack.otpSection));
-    check(s.values && s.uploads && typeof s.values === 'object' && typeof s.uploads === 'object');
+    check([s.values, s.uploads].every(v => v && typeof v === 'object' && !Array.isArray(v)));
     const values = {}, uploads = {};
     for (const [k, value] of Object.entries(s.values)) {
       check(/^(0|[1-9]\d*)$/.test(k) && pack.fields[k]);
@@ -63,7 +67,9 @@
       check({ jpg: /^\xff\xd8\xff/, png: /^\x89PNG\r\n\x1a\n/, gif: /^GIF8[79]a/, webp: /^RIFF[\s\S]{4}WEBP/ }[ext].test(header));
       uploads[k] = { path: file.path, type: types[ext], data };
     }
-    return { state: { brand, accent, order, hidden, values, uploads }, message };
+    const state = { brand, accent, order, hidden, values, uploads };
+    if (copies.length) state.copies = [...copies];
+    return { state, message };
   }
 
   function prepare(pack, state, message = 0, worker = false) {
@@ -80,21 +86,17 @@
       output = AccountKit.render(row, { ...state, destination: 'cloudflare' }, pack);
     } else {
       key = 'template-' + id;
-      const button = pack.fields.findIndex(f => f.type === 'button');
-      const link = button - 1;
-      const dynamic = transactional(id) && pack.fields[link]?.type === 'link' &&
+      const { link, fallback } = EmailCore.actionFields(pack);
+      const dynamic = link >= 0 &&
         !state.hidden.includes(pack.fields[link].section) && ['', '#'].includes(EmailCore.valueOf(pack, state, link));
       // Leave custom links alone. Only an unset primary action is dynamic.
       const values = { ...state.values };
       if (worker && [state.brand, ...Object.values(values)].some(v => v.includes(actionTag))) {
         throw new Error('Remove the reserved action tag from your content.');
       }
-      if (id === '23') {
-        const fallback = pack.fields.findIndex(f => f.raw.startsWith('https://strata.app/reset?'));
+      if (fallback >= 0 && !Object.hasOwn(values, fallback)) {
         const url = EmailCore.valueOf(pack, state, link);
-        if (fallback >= 0 && !Object.hasOwn(values, fallback)) {
-          values[fallback] = dynamic ? actionTag : EmailCore.validURL(url) ? url : '#';
-        }
+        values[fallback] = dynamic ? actionTag : EmailCore.validURL(url) ? url : '#';
       }
       output = EmailCore.render(pack, { ...state, values }, false, dynamic ? link : -1);
     }

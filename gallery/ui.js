@@ -22,6 +22,13 @@
     reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
     check: 'm5 12 4 4L19 6',
     expand: 'M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5',
+    folder: 'M3 6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18',
+    plus: 'M12 5v14M5 12h14',
+    remove: 'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
+    grip: 'M9 5h.2M15 5h.2M9 12h.2M15 12h.2M9 19h.2M15 19h.2',
+    picture: 'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 7a1.5 1.5 0 1 0 .1 0',
+    text: 'M4 5h16M4 10h16M4 15h16M4 20h10',
+    link: 'M9 15l6-6m-4-2 2-2a4.25 4.25 0 0 1 6 6l-2 2m-4 4-2 2a4.25 4.25 0 0 1-6-6l2-2',
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
