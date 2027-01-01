@@ -54,11 +54,23 @@ try {
   await pair.locator('.mj-column-per-60').waitFor();
   await ready();
   assert.equal(await pair.locator('img').count(), 1);
-  const geometry = () => columns.evaluateAll(nodes => nodes.map(n => {
-    const { x, y, width } = n.getBoundingClientRect();
-    return { x, y, width };
-  }));
-  const [a, b] = await geometry();
+  // Read both boxes in the parent page in one pass. The preview document
+  // can be replaced between a width change and a second frame evaluation.
+  async function geometry(mobile) {
+    const result = await page.waitForFunction(phone => {
+      const doc = document.querySelector('#mail')?.contentDocument;
+      const nodes = doc?.querySelectorAll('[data-section="1"] .mj-outlook-group-fix');
+      if (nodes?.length !== 2) return false;
+      const boxes = Array.from(nodes, node => {
+        const { x, y, width } = node.getBoundingClientRect();
+        return { x, y, width };
+      });
+      if (boxes.some(box => !box.width) || (boxes[1].y > boxes[0].y) !== phone) return false;
+      return boxes;
+    }, mobile);
+    return result.jsonValue();
+  }
+  const [a, b] = await geometry(false);
   assert.ok(a.x < b.x && Math.abs(a.y - b.y) < 1 && Math.abs(a.width / b.width - 1.5) < 0.01);
   await openStyle();
   await page.fill('[data-hex=background]', '#eef4e2');
@@ -81,12 +93,7 @@ try {
       && css.color === 'rgb(20, 52, 26)';
   });
   await click('[data-action=width][data-value=mobile]');
-  await page.waitForFunction(() => {
-    const frame = document.querySelector('#mail');
-    const nodes = frame?.contentDocument?.querySelectorAll('[data-section="1"] .mj-outlook-group-fix');
-    return nodes?.length === 2 && nodes[1].getBoundingClientRect().y > nodes[0].getBoundingClientRect().y;
-  });
-  const [mobileA, mobileB] = await geometry();
+  const [mobileA, mobileB] = await geometry(true);
   assert.ok(mobileA.x === mobileB.x && mobileA.width === mobileB.width && mobileA.y < mobileB.y);
   await click('[data-action=width][data-value=desktop]');
   await click('[data-style=swap]');
@@ -120,6 +127,13 @@ try {
   await page.fill('[data-palette-hex]', '#d3efde');
   await page.waitForFunction(() => document.querySelector('#mail')?.contentDocument?.body?.style.backgroundColor === 'rgb(211, 239, 222)');
   assert.equal((await draft()).state.palette[original], '#d3efde');
+  // An original palette edit can be the only change in a fresh draft.
+  await page.evaluate(() => EmailRecovery.flush());
+  assert.equal(await page.textContent('#save-state'), 'Saved locally');
+  await page.reload();
+  await page.locator('.design-palette summary').click();
+  assert.equal(await page.inputValue('[data-palette-hex]'), '#d3efde');
+  await page.waitForFunction(() => document.querySelector('#mail')?.contentDocument?.body?.style.backgroundColor === 'rgb(211, 239, 222)');
   await click('[data-palette-reset-all]');
   assert.equal((await draft()).version, 1);
   await click('#undo');

@@ -167,6 +167,13 @@
     job.finally(() => writes.delete(job));
   }
 
+  function unedited(state, initial) {
+    // Palette and style overrides only exist on edited drafts. Comparing
+    // just the initial fields would silently discard a color-only edit.
+    return Object.keys(state).length === Object.keys(initial).length &&
+      Object.entries(initial).every(([k, v]) => JSON.stringify(state[k]) === JSON.stringify(v));
+  }
+
   function save(pack, state, message, fresh) {
     const project = EmailDelivery.project(pack, state, message);
     const { id } = project;
@@ -183,8 +190,7 @@
       session.restored = false;
       session.saved = state;
       session.tab = cache(session, project, false);
-    } else if (!session.row && !session.saving && !state.copies?.length && !Object.keys(state.uploads || {}).length &&
-      Object.entries(fresh()).every(([k, v]) => JSON.stringify(state[k]) === JSON.stringify(v))) {
+    } else if (!session.row && !session.saving && !Object.keys(state.uploads || {}).length && unedited(state, fresh())) {
       clearTimeout(session.timer);
       session.pending = null;
       session.failed = false;
