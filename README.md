@@ -156,7 +156,7 @@ The gallery and editor run directly from disk. No installation, account, API key
 
 ### Build a blank email
 
-Choose **New blank email** to start a separate draft. Add your subject and preview text in **Design**. Choose **Add block** to insert a heading, paragraph, image, button, article or divider. Add up to 32 blocks, type in the preview, then select **Footer** to edit your address and unsubscribe details. The footer stays last. Add visible content before exporting.
+Choose **New blank email** to start a separate draft. Add your subject and preview text in **Design**. Use **Add block** to combine up to 32 blocks. Type in the preview, then select **Footer** to edit your address and unsubscribe details. The footer stays last. Add visible content before exporting.
 
 Blank emails use the marketing workflow. Export HTML, MJML, text or a ZIP, test through local Mailpit or SMTP, save a template to Plunk, listmonk or Mautic, or create a Plunk or listmonk campaign draft. Cloudflare options are reserved for transactional designs and the account kit.
 
@@ -173,13 +173,24 @@ Blank emails use the marketing workflow. Export HTML, MJML, text or a ZIP, test 
 
 Try [Westhaven](https://colorlibhq.github.io/email-templates/#edit/47). In **Sections**, select **Open house → Duplicate**. Change the second address and time in the preview. Each copy keeps its own text, links and images. Drag sections or use the arrows to reorder them. The eye hides a section. Remove a copy with the trash button and use **Undo** to bring it back.
 
-**Add block** offers six shared blocks and fresh sections from the current design. On wide screens the section list stays open next to the preview. On smaller screens use **Sections** and **All sections** to return to the list. On phones use **Preview email** to switch between the preview and controls.
+**Add block** offers 12 shared blocks and fresh sections from the current design. Choose from Two columns, Hero, Article, Callout, Quote, Link bar, Heading, Paragraph, Image, Button, Divider and Spacer. On wide screens the section list stays open next to the preview. On smaller screens use **Sections** and **All sections** to return to the list. On phones use **Preview email** to switch between the preview and controls.
 
 All 48 numbered designs support up to 12 added blocks per draft. Single-use content such as verification codes, primary transactional actions and unsubscribe sections stays out of the picker. The three-message account kit keeps its fixed layout. Select its preview text to open the corresponding message field.
 
+### Build a two-column layout
+
+Choose **Add block → Two columns**. Set the widths to **40 / 60**, **50 / 50** or **60 / 40** and adjust the gap in pixels. For example, choose **Image only** on the left and **Text & link** on the right to pair a photo with a short description. Use **Swap sides** to reverse the content. The left column appears first when the layout stacks below 480 px in clients that support media queries.
+
+Each side can show an image with text and a link, text with a link, an image alone or text alone. Switching modes keeps hidden edits in your draft and saved block. Only visible content and its images go into the exported email or provider upload.
+
+### Style an email
+
+- Select a shared block and open **Style** to adjust its background, text and heading colors, font, sizes, line height, alignment and spacing. Controls depend on the block. Try rounding image corners, changing a button color or setting the thickness of a divider.
+- For existing templates, open **Design → Design colors**. Select a swatch, then use the color picker or enter a six-digit hex value to replace matching colors across the original design. You can reset one color or all of them. Added shared blocks keep their own styles.
+
 ### Reuse a saved block
 
-Select a section, choose **Save block** and give it a name. Choose **Add block → Saved** to insert an independent copy. The six shared block types work in blank emails and all 48 numbered designs. Sections specific to a design can be reused in other drafts of that design. The picker shows which designs are compatible. Brand defaults follow the receiving draft. Text overrides, links and uploaded images travel with the block. Replacing or deleting a saved block leaves existing emails unchanged.
+Select a section, choose **Save block** and give it a name. Choose **Add block → Saved** to insert an independent copy. All 12 shared block types work in blank emails and all 48 numbered designs. Sections specific to a design can be reused in other drafts of that design. The picker shows which designs are compatible. Brand defaults follow the receiving draft. Text overrides, layout, styling, links and uploaded images travel with the block. Replacing or deleting a saved block leaves existing emails unchanged.
 
 ### Recover a draft or save a project
 
@@ -190,7 +201,7 @@ Select a section, choose **Save block** and give it a name. Choose **Add block �
 - **Design → Brand profiles** saves a name and accent color for use across templates and the account kit. Optionally enter a website, support email and mailing address. Apply a profile, then choose which compatible fields should use those details. Workbench keeps custom text and links intact until you change them.
 - Autosaves, projects, saved blocks and brand profiles use IndexedDB in the current browser and site. When browser hashing is available, new saves share identical uploaded images and release them after the last reference is removed. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Workbench also keeps a refresh snapshot in tab storage when space permits.
 
-**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Earlier draft versions still open. Blank emails and shared blocks use the new version 3 format. A file includes the blocks in that draft and excludes your private library. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts with the six new blocks, custom styles or design color changes use version 4. Workbench still opens versions 1–3. A file includes the blocks in that draft and excludes your private library. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
@@ -344,7 +355,7 @@ When updating providers, review the fixtures and pinned image digests in [tests/
 
 The editable source is `src/N.mjml`. Do not hand-edit `N/index.html` or `gallery/packs/*.js`. Each build compiles both the original and a version with field and section boundaries. It verifies that the unedited Workbench HTML and MJML match the originals byte for byte. Section changes can leave unused responsive rules in the HTML head. Recompiling the edited MJML may prune them.
 
-The shared block pack comes from `src/kits/blank.mjml`. Its first section provides the blank email footer. The other six sections compile at both supported email widths. The browser also loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
+The shared block pack comes from `src/kits/blank.mjml`. Its first section provides the blank email footer. The 12 shared sections compile at both supported email widths (600 and 640 px). The browser also loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
 
 For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-48.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
 

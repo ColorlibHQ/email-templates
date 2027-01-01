@@ -1,6 +1,19 @@
 (() => {
   'use strict';
   const paths = {
+    'block-grid': 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    'block-columns': 'M2.5 4.5h7.5v9H2.5zM14 4.5h7.5v9H14zM2.5 17h7.5M14 17h7.5M2.5 20h5M14 20h5',
+    'block-hero': 'M4 3.5h16q2 0 2 2v13q0 2-2 2H4q-2 0-2-2v-13q0-2 2-2zM6.5 8h11M8.5 11h7M10 15.5h4',
+    'block-article': 'M3 4h7v8H3zM13.5 5h7.5M13.5 8.5h7.5M13.5 12h5M3 16h18M3 20h13',
+    'block-callout': 'M5 3.5h14q2 0 2 2v10q0 2-2 2h-8l-5 4v-4H5q-2 0-2-2v-10q0-2 2-2zM12 7v4M12 14h.05',
+    'block-heading': 'M3 5h6M15 5h6M3 19h6M15 19h6M6 5v14M18 5v14M6 12h12',
+    'block-paragraph': 'M3 5h18M3 9.5h14M3 14h18M3 18.5h10',
+    'block-image': 'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2zM3 16l5-5 5 5 3-3 5 5M16 8.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+    'block-button': 'M9 17H5q-3 0-3-3V8q0-3 3-3h14q3 0 3 3v4M6 11h3M12 11l9 4.5-4 1.5-1.5 4zM17 17l4 4',
+    'block-quote': 'M9.5 5.5C5 7 3 10.5 3 15v3.5h7v-7H6.5q.5-2 4-3.5zM20.5 5.5C16 7 14 10.5 14 15v3.5h7v-7h-3.5q.5-2 4-3.5z',
+    'block-links': 'M2 8.5h4M10 8.5h4M18 8.5h4M2 12h4M10 12h4M18 12h4M2 16.5h20',
+    'block-divider': 'M2 12h6M16 12h6M12 9l3 3-3 3-3-3z',
+    'block-spacer': 'M3 3h18M3 21h18M12 6v12M9 9l3-3 3 3M9 15l3 3 3-3',
     heading: 'M5 5v14M19 5v14M5 12h14',
     divider: 'M3 12h18',
     article: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',

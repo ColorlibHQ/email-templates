@@ -3,6 +3,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildBlocks } from './blocks.mjs';
 import '../gallery/catalog.js';
 import '../gallery/core.js';
 
@@ -101,7 +102,10 @@ export async function buildPack(id, source, original, compile) {
           if (key === 'href') return 'href="' + add('link', value) + '"';
           if (key === 'alt') return 'alt="' + add('alt', value) + '"';
           if (!/^images\/[\w.-]+$/.test(value)) throw new Error('Expected local asset in ' + id + ': ' + value);
-          const path = id === 'blank' && value === 'images/workbench-photo.jpg' ? '4/images/work-2.jpg' : join(id, value);
+          const path = id === 'blank' ? {
+            'images/workbench-photo.jpg': '4/images/work-2.jpg',
+            'images/workbench-studio.jpg': '4/images/work-4.jpg',
+          }[value] : join(id, value);
           assets[value] ??= readFileSync(join(root, path)).toString('base64');
           return key + '="' + add('image', value, { background: key === 'background-url' }) + '"';
         });
@@ -133,26 +137,6 @@ export async function buildPack(id, source, original, compile) {
       ' — expected ' + JSON.stringify(original.slice(offset - 30, offset + 55)) +
       ', got ' + JSON.stringify(output.html.slice(offset - 30, offset + 55)));
   }
-  if (id === 'blank') {
-    // The first section is the permanent footer. Ship the other sections once
-    // as trusted fragments with field indexes local to each block.
-    const wide = (await compile(marked.replace('<mj-body width="600px"', '<mj-body width="640px"'),
-      join(root, 'src/kits/blank.mjml'))).split('WB_SPLIT');
-    pack.blocks = {};
-    for (const [n, name] of sections.entries()) {
-      if (!n) continue;
-      const local = fields.filter(f => f.section === n);
-      const remap = part => part.replace(/WB_FIELD_(\d+)_END/g, (_, i) => 'WB_FIELD_' + local.indexOf(fields[i]) + '_END');
-      pack.blocks[name.toLowerCase()] = {
-        name, fields: local, html: remap(html[n + 1]), wide: remap(wide[n + 1]), mjml: remap(mjml[n + 1]),
-      };
-    }
-    pack.fields = fields.filter(f => f.section <= 0);
-    // The title and preview needed real text during instrumentation only.
-    pack.fields[0].raw = pack.fields[1].raw = '';
-    pack.sections = sections.slice(0, 1);
-    pack.html = [html[0], html[1], html.at(-1)];
-    pack.mjml = [mjml[0], mjml[1], mjml.at(-1)];
-  }
+  if (id === 'blank') await buildBlocks(pack, input => compile(input, join(root, 'src/kits/blank.mjml')));
   writePack(id, pack);
 }

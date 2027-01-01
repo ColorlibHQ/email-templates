@@ -7,12 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added responsive two-column layouts with independent content choices, adjustable widths, spacing and a swap control. Hero, Quote, Callout, Link bar and Spacer bring the shared library to 12 blocks.
+- Added per-block typography, colors, alignment and spacing, plus a palette for editing colors in existing templates. Version 4 drafts preserve layout and styling. Earlier drafts still open.
 - Added Workbench home with recent autosaves, named projects and portable draft import. Browser-local recovery keeps separate drafts for conflicting edits and offers a backup when storage fails.
 - Added a blank email builder and six shared blocks for all 48 templates. Save edited blocks with their images and reuse them across drafts.
 - Extended the regression, Chrome, Pages and isolated Plunk, listmonk and Mautic tests to cover the new workflows.
 - Added Mautic image uploads and unpublished template emails to the local Workbench, with saved-status checks and isolated API and browser tests. Renamed the provider tab to **Platforms**.
 - Added inline editing, a block picker, independent section copies, drag and keyboard reordering and links from Checks to the relevant fields across all 48 numbered templates.
-- Added named local projects and reusable brand profiles with optional contact details. Portable drafts retain the original format unless a template contains added blocks.
+- Added named local projects and reusable brand profiles with optional contact details. Portable drafts use the earliest format that supports the selected edits.
 - Extended regression, browser, Pages and isolated Plunk and listmonk tests to cover repeated sections and edited exports.
 - Added templates 45–48 for interview invitations, HOA newsletters, real estate market updates and payment confirmations. Both newsletters include local artwork and support Plunk and listmonk campaign drafts.
 - Added two interview stages and a payment details section that can be hidden for reusable receipts. Interviews and receipts support per-recipient links in Plunk, listmonk and Cloudflare Worker exports.

@@ -1,6 +1,7 @@
 // The browser supplies a validated draft, never raw provider templates.
 import { randomUUID } from 'node:crypto';
 import '../gallery/core.js';
+import '../gallery/styles.js';
 import '../gallery/packs/blank.js';
 import '../gallery/kit.js';
 import '../gallery/delivery.js';
@@ -103,7 +104,7 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   const { link, fallback } = EmailCore.actionFields(pack);
   pack = EmailCore.expand(pack, state);
   for (const [i, field] of pack.fields.entries()) {
-    if (field.type !== 'link' || state.hidden.includes(field.section)) continue;
+    if (field.type !== 'link' || field.inactive || state.hidden.includes(field.section)) continue;
     const url = EmailCore.valueOf(pack, state, i);
     if (!EmailCore.validURL(url)) throw new Error('Correct invalid links before exporting.');
     if (url && url !== '#') continue;

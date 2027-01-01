@@ -10,15 +10,17 @@
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';
 
-  function version(pack, copies = []) {
+  function version(pack, { copies = [], styles, palette }) {
+    if (styles !== undefined || palette !== undefined ||
+        copies.some(type => ['columns', 'hero', 'quote', 'callout', 'links', 'spacer'].includes(type))) return 4;
     if (pack.id === 'blank' || copies.some(type => typeof type === 'string')) return 3;
     return copies.length ? 2 : 1;
   }
 
   function project(pack, state, message = 0) {
-    const v = version(pack, state.copies);
+    const v = version(pack, state);
     // Include the new block field shapes without changing legacy signatures.
-    const layout = signature(v === 3 ? EmailCore.expand(pack, state) : pack);
+    const layout = signature(v >= 3 ? EmailCore.expand(pack, state) : pack);
     return { version: v, id: idOf(pack), layout, state, message };
   }
 
@@ -35,13 +37,13 @@
     const { state: s, message } = draft;
     check(s && Number.isInteger(message) && message >= 0);
     const { copies = [] } = s;
-    check(Array.isArray(copies) && draft.version === version(pack, copies));
+    check(Array.isArray(copies) && draft.version === version(pack, s));
     const layout = draft.id === 'account' ? pack : EmailCore.expand(pack, s);
-    check(draft.layout === signature(draft.version === 3 ? layout : pack));
+    check(draft.layout === signature(draft.version >= 3 ? layout : pack));
     const brand = string(s.brand, 65), accent = string(s.accent, 7);
     check(/^#[a-f0-9]{6}$/i.test(accent));
     if (draft.id === 'account') {
-      check(!copies.length);
+      check(!copies.length && s.styles === undefined && s.palette === undefined);
       check(['sans', 'serif'].includes(s.headings) && Object.hasOwn(AccountKit.providers, string(s.destination, 30)));
       check(Array.isArray(s.messages) && s.messages.length === AccountKit.defaults.length && message < s.messages.length);
       const messages = AccountKit.defaults.map(({ key, name }, i) => {
@@ -80,6 +82,8 @@
     }
     const state = { brand, accent, order, hidden, values, uploads };
     if (copies.length) state.copies = [...copies];
+    if (s.styles) state.styles = structuredClone(s.styles);
+    if (s.palette) state.palette = { ...s.palette };
     return { state, message };
   }
 

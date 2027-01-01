@@ -27,7 +27,7 @@
     const saved = sessions.get(id) || await EmailRecovery.resume(pack, () => current === generation);
     if (current !== generation) return;
     let state = saved?.state || fresh();
-    let layout, marked, profile, dragging;
+    let layout, marked, profile, dragging, styleSection, paletteOpen = false;
     const split = () => !kit && wide.matches;
     let message = kit && Number.isInteger(saved?.message) && state.messages[saved.message] ? saved.message : 0;
     let mode = 'preview', width = 'desktop', tab = 'design', section = null;
@@ -130,6 +130,7 @@
     }
     function fieldControl(index) {
       const f = layout.fields[index], val = valueOf(layout, state, index);
+      if (f.inactive) return '';
       const isUrl = f.type === 'link', image = f.type === 'image';
       const original = EmailCore.unescape(f.raw);
       let label = labels[f.type];
@@ -143,9 +144,12 @@
         else if (tag === 'p' || original.length > 70) label = 'Body text';
         else if (tag === 'td' || tag === 'th') label = 'Table text';
       }
-      // Shared blocks have a single URL. Keep its label independent of the
-      // editable button or article text.
-      if (isUrl && !EmailCore.portable(state.copies?.[f.section - pack.sections.length])) {
+      const source = EmailStyles.source(pack, state, f.section);
+      if (source === 'links') {
+        const number = 1 + layout.fields.slice(0, index).filter(item => item.section === f.section && item.type === 'copy').length;
+        label = 'Link ' + number + (isUrl ? ' URL' : ' label');
+      }
+      if (isUrl && !EmailCore.portable(source)) {
         const next = layout.fields.slice(index + 1, index + 4).find(x => x.section === f.section && ['copy', 'button', 'alt'].includes(x.type));
         if (next) label = 'Link · ' + EmailCore.unescape(next.raw).slice(0, 40);
       }
@@ -190,6 +194,7 @@
           </div>
           <div class="color-value"><input id="accent" type="color" data-key="accent" aria-label="Custom accent color" value="${state.accent}"><input type="text" maxlength="7" id="hex" aria-label="Hex color" value="${state.accent.toUpperCase()}"></div>
         </div>
+        ${kit ? '' : EmailInspector.palette(EmailStyles.palette(pack), state.palette || {}, paletteOpen)}
         ${pack.presets ? presetControl() : ''}
         ${kit ? `<label class="field">Heading style${select('headings', 'Heading style', [['sans', 'Modern sans'], ['serif', 'Editorial serif']], state.headings)}</label>
           <hr><h2>Export destination</h2>
@@ -212,6 +217,15 @@
       }
       if (section === null) return outline();
       const controls = layout.fields.flatMap((f, index) => f.section === section ? [fieldControl(index)] : []);
+      const type = EmailStyles.source(pack, state, section);
+      let content = controls.join('') || '<p class="hint">Move or hide this decorative section from the section list.</p>';
+      if (EmailCore.portable(type)) {
+        const overrides = state.styles?.[section];
+        const style = EmailStyles.effective(type, overrides, state.accent);
+        if (style.reversed) controls.push(...controls.splice(0, 6));
+        content = EmailInspector.panel(type, style, controls, EmailStyles.appearance(overrides),
+          styleSection === section || !controls.length);
+      }
       const copy = section >= pack.sections.length;
       const repeat = copy || EmailCore.repeatable(pack, section);
       return `<button class="back-link" data-action="list">${icon('back')} All sections</button>
@@ -224,7 +238,20 @@
         </div>
         ${repeat ? `<button data-action="save-block" class="keep-block">${icon('folder')} Save block</button>` : ''}
         ${fixed(section) ? '<p class="hint">The footer stays at the end. Update your address and unsubscribe details before sending.</p>' : ''}
-        ${controls.join('') || '<p class="hint">Move or hide this decorative section from the section list.</p>'}` + narrowAdd();
+        ${content}` + narrowAdd();
+    }
+    function changeStyle(key, value) {
+      const next = key === 'reset' ? EmailStyles.reset(pack, state, section)
+        : key === 'swap' ? EmailStyles.swap(pack, state, section)
+        : EmailStyles.update(pack, state, section, { [key]: value });
+      const redraw = ['reset', 'swap', 'left', 'right'].includes(key);
+      const continuous = !redraw && !['align', 'ratio', 'font'].includes(key);
+      remember(continuous ? 'style-' + section + '-' + key : '');
+      state = next;
+      updateLayout();
+      changed(false, continuous);
+      if (redraw) panel(false);
+      return EmailStyles.appearance(state.styles?.[section]);
     }
     function limit() {
       return (state.copies?.length || 0) >= EmailCore.limit(pack);
@@ -267,7 +294,7 @@
       showEditor();
       changed(true);
       panel();
-      $('panel').querySelector('[data-key]')?.focus({ preventScroll: true });
+      $('panel').querySelector('[data-key], .block-style[open] summary')?.focus({ preventScroll: true });
       notice(fresh ? 'Block added' : 'Section duplicated');
     }
     function moveSection(n, pos) {
@@ -350,6 +377,23 @@
       $('tabs').innerHTML = [['design', 'Design'], ['sections', kit ? 'Messages' : split() ? 'Block' : 'Sections'], ['checks', 'Checks']]
         .map(([v, label]) => choice('tab', v, label, tab === v)).join('');
       $('panel').innerHTML = tab === 'design' ? designPanel() : tab === 'sections' ? sectionsPanel() : checksPanel();
+      const palette = $('panel').querySelector('.design-palette');
+      if (palette) {
+        palette.ontoggle = () => { if (palette.isConnected) paletteOpen = palette.open; };
+        EmailInspector.bindPalette($('panel'), (key, value) => {
+          const next = EmailStyles.paint(pack, state, key, value);
+          remember(!key || key === value ? '' : 'palette-' + key);
+          state = next;
+          changed(false, true);
+        });
+      }
+      const details = $('panel').querySelector('.block-style');
+      if (details) {
+        details.ontoggle = () => {
+          if (details.isConnected) styleSection = details.open ? section : null;
+        };
+        EmailInspector.bind($('panel'), changeStyle);
+      }
       $('panel').scrollTop = reset ? 0 : scroll;
       if (tab === 'checks') checkStatus();
       highlight();

@@ -34,7 +34,7 @@
     <mj-section background-color="#ffffff" padding="12px 28px">
       <mj-column>
         <mj-text align="center" font-family="Arial, sans-serif" font-size="16px" color="#434b5b" line-height="1" padding="0">
-          <img width="540" style="display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border:0" src="images/workbench-photo.jpg" alt="A bright desk with a chair and a vase" />
+          <img width="540" style="display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border:0;border-radius:0px" src="images/workbench-photo.jpg" alt="A bright desk with a chair and a vase" />
         </mj-text>
       </mj-column>
     </mj-section>
@@ -48,7 +48,7 @@
     <mj-section background-color="#ffffff" padding="20px 28px">
       <mj-column>
         <mj-text align="center" font-family="Arial, sans-serif" font-size="16px" color="#434b5b" line-height="1" padding="0">
-          <img width="540" style="display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border:0" src="images/workbench-photo.jpg" alt="A bright desk with a chair and a vase" />
+          <img width="540" style="display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border:0;border-radius:0px" src="images/workbench-photo.jpg" alt="A bright desk with a chair and a vase" />
         </mj-text>
         <mj-text align="left" font-family="Arial, sans-serif" color="#192133" padding="18px 0 6px" font-size="22px" line-height="1.3"><strong>Featured story</strong></mj-text>
         <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0 0 12px" font-size="16px" line-height="1.6">Share an introduction to your story.</mj-text>
@@ -59,6 +59,63 @@
     <mj-section background-color="#ffffff" padding="12px 28px">
       <mj-column>
         <mj-divider padding="0" border-width="1px" border-color="#dee1e8" />
+      </mj-column>
+    </mj-section>
+    <!-- Two columns -->
+    <mj-section background-color="#ffffff" padding="12px 18px">
+      <mj-column width="50%" padding="10px 10px">
+        <mj-text align="center" font-family="Arial, sans-serif" font-size="16px" color="#434b5b" line-height="1" padding="0">
+          <img width="262" style="display:block;width:100%;height:auto;border-radius:8px" src="images/workbench-photo.jpg" alt="A bright desk with a chair and a vase" />
+        </mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#192133" padding="14px 0 6px" font-size="21px" line-height="1.25"><h3 style="margin:0;font:inherit;font-weight:bold">At the studio</h3></mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0 0 12px" font-size="16px" line-height="1.5">Give readers a look behind the scenes.</mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0" font-size="16px" line-height="1.5"><a href="#" style="color:#6045e8;font-weight:bold">Explore the space</a></mj-text>
+      </mj-column>
+      <mj-column width="50%" padding="10px 10px">
+        <mj-text align="center" font-family="Arial, sans-serif" font-size="16px" color="#434b5b" line-height="1" padding="0">
+          <img width="262" style="display:block;width:100%;height:auto;border-radius:8px" src="images/workbench-studio.jpg" alt="A designer working at a laptop" />
+        </mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#192133" padding="14px 0 6px" font-size="21px" line-height="1.25"><h3 style="margin:0;font:inherit;font-weight:bold">Meet the team</h3></mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0 0 12px" font-size="16px" line-height="1.5">Introduce the people behind your work.</mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0" font-size="16px" line-height="1.5"><a href="#" style="color:#6045e8;font-weight:bold">Read their stories</a></mj-text>
+      </mj-column>
+    </mj-section>
+    <!-- Hero -->
+    <mj-section background-color="#f0edff" padding="36px 28px">
+      <mj-column>
+        <mj-text align="center" font-family="Arial, sans-serif" color="#192133" padding="0 0 14px" font-size="36px" line-height="1.15"><h1 style="margin:0;font:inherit;font-weight:bold">An invitation to our studio</h1></mj-text>
+        <mj-text align="center" font-family="Arial, sans-serif" color="#434b5b" padding="0 0 22px" font-size="18px" line-height="1.5">Join us for an afternoon of art and conversation.</mj-text>
+        <mj-button border="none" font-family="Arial, sans-serif" align="center" border-radius="8px" background-color="#6045e8" color="#ffffff" font-size="16px" font-weight="700" inner-padding="14px 24px" padding="0" href="#">Reserve a place</mj-button>
+      </mj-column>
+    </mj-section>
+    <!-- Quote -->
+    <mj-section background-color="#ffffff" padding="28px 32px">
+      <mj-column>
+        <mj-text align="center" font-family="Georgia, serif" color="#434b5b" padding="0 0 12px" font-size="24px" line-height="1.4"><em>“A little space to experiment makes all the difference.”</em></mj-text>
+        <mj-text align="center" font-family="Georgia, serif" color="#192133" padding="0" font-size="16px" line-height="1.4"><strong>Alex Chen, designer</strong></mj-text>
+      </mj-column>
+    </mj-section>
+    <!-- Callout -->
+    <mj-section background-color="#e6f4f0" padding="24px 28px">
+      <mj-column>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#192133" padding="0 0 6px" font-size="20px" line-height="1.3"><strong>Good to know</strong></mj-text>
+        <mj-text align="left" font-family="Arial, sans-serif" color="#434b5b" padding="0" font-size="16px" line-height="1.6">Highlight a key date, a useful tip or an important change.</mj-text>
+      </mj-column>
+    </mj-section>
+    <!-- Link bar -->
+    <mj-section background-color="#ffffff" padding="18px 24px">
+      <mj-column>
+        <mj-text align="center" font-family="Arial, sans-serif" color="#434b5b" padding="0" font-size="15px" line-height="1.8">
+          <a style="color:#6045e8;font-weight:bold" href="#">Website</a> ·
+          <a style="color:#6045e8;font-weight:bold" href="#">Journal</a> ·
+          <a style="color:#6045e8;font-weight:bold" href="#">Contact</a>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <!-- Spacer -->
+    <mj-section background-color="#ffffff" padding="0">
+      <mj-column>
+        <mj-spacer height="24px" padding="0" />
       </mj-column>
     </mj-section>
   </mj-body>

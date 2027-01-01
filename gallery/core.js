@@ -47,18 +47,20 @@
 
   // Keep original field and section IDs stable. Drafts select trusted
   // fragments by local section number or shared block name, never markup.
-  function expand(base, { copies = [] }) {
+  function expand(base, state) {
+    const { copies = [] } = state;
     if (!Array.isArray(copies) || copies.length > limit(base)) throw new Error('Invalid Workbench draft sections.');
+    if (!base[expanded] && (state.styles !== undefined || state.palette !== undefined)) EmailStyles.check(base, state);
     if (!copies.length || base[expanded]) return base;
     if (!base.sections) throw new Error('This draft does not support sections.');
     const sections = [...base.sections], fields = [...base.fields];
     const html = base.html.slice(0, -1), mjml = base.mjml.slice(0, -1);
-    const variant = /<mj-body\b[^>]*width="640px"/.test(mjml[0]) ? 'wide' : 'html';
+    const wide = /<mj-body\b[^>]*width="640px"/.test(mjml[0]);
     for (const n of copies) {
-      const block = portable(n) ? blocks()[n] : null;
-      if (!block && !repeatable(base, n)) throw new Error('Invalid Workbench draft section.');
       const section = sections.length;
-      sections.push(block ? block.name : base.sections[n]);
+      const block = portable(n) ? EmailStyles.fragment(n, blocks()[n], state.styles?.[section], wide) : null;
+      if (!block && !repeatable(base, n)) throw new Error('Invalid Workbench draft section.');
+      sections.push(block ? blocks()[n].name : base.sections[n]);
       const indexes = new Map();
       (block || base).fields.forEach((field, i) => {
         if (!block && field.section !== n) return;
@@ -66,7 +68,7 @@
         fields.push({ ...field, section });
       });
       const remap = part => part.replace(/WB_FIELD_(\d+)_END/g, (_, i) => 'WB_FIELD_' + indexes.get(+i) + '_END');
-      html.push(remap(block ? block[variant] : base.html[n + 1]));
+      html.push(remap(block ? block.html : base.html[n + 1]));
       mjml.push(remap(block ? block.mjml : base.mjml[n + 1]));
     }
     html.push(base.html.at(-1));
@@ -101,6 +103,7 @@
     if (!state.order.includes(n)) throw new Error('This section cannot be repeated.');
     const next = insert(base, state, source, n);
     if (!fresh) {
+      if (state.styles?.[n]) next.styles = { ...state.styles, [state.order.length]: { ...state.styles[n] } };
       let j = pack.fields.length;
       pack.fields.forEach((field, i) => {
         if (field.section === n) copyField(state, i, next, j++);
@@ -122,6 +125,13 @@
     }
     if (state.copies.length === 1) delete next.copies;
     else next.copies = state.copies.filter((_, i) => i !== offset);
+    if (state.styles) {
+      next.styles = {};
+      for (const [i, style] of Object.entries(state.styles)) {
+        if (+i !== n) next.styles[+i > n ? +i - 1 : +i] = style;
+      }
+      if (!Object.keys(next.styles).length) delete next.styles;
+    }
     let j = 0;
     pack.fields.forEach((field, i) => {
       if (field.section !== n) copyField(state, i, next, j++);
@@ -180,7 +190,7 @@
     const changed = state.accent !== pack.accent;
     const values = pack.fields.map((field, index) => {
       const val = valueOf(pack, state, index);
-      const included = field.section < 0 || order.includes(field.section);
+      const included = !field.inactive && (field.section < 0 || order.includes(field.section));
       if (included) active.push({ ...field, index, value: val });
       if (field.type === 'image') {
         if (state.uploads[index]) {
@@ -200,11 +210,15 @@
       return escape(val).replaceAll('\n', '<br/>');
     });
     function fill(parts, html) {
+      const paint = part => state.palette ? EmailStyles.recolor(part, state.palette) : part;
+      const originals = pack.sections.length - (state.copies?.length || 0);
       const blocks = order.map(idx => {
-        const part = parts[idx + 1];
+        const part = portable(state.copies?.[idx - originals]) ? parts[idx + 1] : paint(parts[idx + 1]);
         return preview && html ? '<div data-section="' + idx + '">' + part + '</div>' : part;
       });
-      let result = parts[0] + blocks.join('') + parts.at(-1);
+      const body = blocks.join('');
+      const header = html && state.copies?.includes('columns') ? EmailStyles.responsive(parts[0], body) : parts[0];
+      let result = paint(header) + body + parts.at(-1);
       if (pack.id === 'blank' && html) {
         // MJML omits these optional elements when the inbox fields are empty.
         if (!values[0]) result = result.replace('aria-label="WB_FIELD_0_END" ', '');
@@ -213,7 +227,8 @@
       if (pack.otpSection != null && preview && html) result = result.replace(otpTag, sampleCode);
       // MJML combines adjacent Outlook conditionals when there is no intervening raw node.
       if (html && !preview) result = result.replace(/<!\[endif\]-->\s*<!--\[if mso \| IE\]>/g, '');
-      return result.replace(/WB_FIELD_(\d+)_END|#bada55|#feedcb/g, (token, n) => {
+      return result.replace(/WB_FIELD_(\d+)_END|WB_HEX_([0-9a-fA-F]{6})_END|#bada55|#feedcb/g, (token, n, hex) => {
+        if (hex) return '#' + hex;
         if (token === '#bada55') return state.accent;
         if (token === '#feedcb') return changed ? ink(state.accent) : pack.foreground;
         return values[n];

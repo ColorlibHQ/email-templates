@@ -10,14 +10,17 @@ export const transactional = new Set([
   'account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48',
 ]);
 
-// Assemble a marketing email from the blank canvas. The photo and article
-// intentionally share one image, which must be hosted once for both blocks.
+// The photo, article and left column share a single hosted file.
 function newsletter(pack, state) {
   state.values[0] = 'New studio newsletter — Test';
   state.values[1] = 'Short preview';
-  for (const type of ['heading', 'paragraph', 'image', 'button', 'divider', 'article']) {
+  for (const type of ['heading', 'paragraph', 'image', 'button', 'divider', 'article', 'columns']) {
     state = EmailCore.insert(pack, state, type);
   }
+  const columns = state.order.at(-2);
+  state = EmailStyles.update(pack, state, columns, {
+    background: '#f8ebd1', ratio: 60, left: 'story', right: 'text', headingColor: '#14341a',
+  });
   const { fields } = EmailCore.expand(pack, state);
   assert.equal(state.order.at(-1), 0, 'Keep the footer below the added blocks');
   for (const [position, type, text] of [
@@ -28,7 +31,47 @@ function newsletter(pack, state) {
     assert.ok(index >= 0, 'Missing ' + type + ' in the new email');
     state.values[index] = text;
   }
+  const slots = fields.flatMap((f, index) => f.section === columns ? [index] : []);
+  assert.equal(slots.length, 12);
+  function editColumn([, alt, heading, body, link, label], description, title, text, slug, cta) {
+    state.values[alt] = description;
+    state.values[heading] = title;
+    state.values[body] = text;
+    state.values[link] = 'https://example.test/' + slug;
+    state.values[label] = cta;
+  }
+  editColumn(slots, 'Studio workbench', 'Morning workshop', 'Bring a sketchbook.', 'workshop', 'Join the workshop');
+  editColumn(slots.slice(6), 'Hidden second photo', 'Afternoon talk', 'Doors open at two.', 'talk', 'Book a seat');
   return state;
+}
+
+// Inspect the saved provider preview, including visible text and computed CSS.
+async function checkNewsletter(page, body, images) {
+  assert.deepEqual(images.map(image => image.path), ['images/workbench-photo.jpg']);
+  assert.match(body, /Studio open day[\s\S]+Join us on Friday\.[\s\S]+href="https:\/\/example\.test\/open-day"[\s\S]+Reserve a spot/);
+  assert.doesNotMatch(body, /Hidden second photo/);
+  const photos = page.locator('img');
+  assert.deepEqual(await photos.evaluateAll(nodes => nodes.map(img => img.src)), Array(3).fill(images[0].url));
+  assert.ok(await page.locator('img[alt="Studio workbench"]').isVisible());
+  for (const [slug, label] of [['workshop', 'Join the workshop'], ['talk', 'Book a seat']]) {
+    const cta = page.locator('a[href="https://example.test/' + slug + '"]');
+    assert.ok(await cta.isVisible());
+    assert.equal((await cta.innerText()).trim(), label);
+  }
+  for (const text of ['Morning workshop', 'Bring a sketchbook.', 'Afternoon talk', 'Doors open at two.']) {
+    assert.ok(await page.getByText(text, { exact: true }).isVisible(), text);
+  }
+  const [left, right] = await page.locator('.mj-column-per-60, .mj-column-per-40')
+    .evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+  assert.ok(left && right && right.x > left.x && Math.abs(left.width / (left.width + right.width) - 0.6) < 0.01,
+    'Expected two visible columns with a 60/40 split');
+  const colors = await page.getByText('Morning workshop', { exact: true }).evaluate(heading => {
+    const backgrounds = [];
+    for (let node = heading; node; node = node.parentElement) backgrounds.push(getComputedStyle(node).backgroundColor);
+    return { heading: getComputedStyle(heading).color, backgrounds };
+  });
+  assert.equal(colors.heading, 'rgb(20, 52, 26)');
+  assert.ok(colors.backgrounds.includes('rgb(248, 235, 209)'));
 }
 
 let byteChecks = 0;
@@ -65,7 +108,7 @@ export async function checkPreview(page, html, expected, tx, provider, mediaPref
   if (!tx) assert.ok(info.unsubscribe, 'Missing unsubscribe link');
 }
 
-async function exerciseCatalog(origin, verify, provider, audience) {
+async function exerciseCatalog(origin, verify, provider, audience, preview) {
   const html = await (await fetch(origin, { redirect: 'error' })).text();
   const meta = html.match(/name="local-workbench" content="([^"]+)"/)[1];
   const settings = JSON.parse(Buffer.from(meta, 'base64'));
@@ -95,7 +138,7 @@ async function exerciseCatalog(origin, verify, provider, audience) {
     if (id === 'blank') state = newsletter(pack, state);
     if (pack.presets) assert.equal(EmailCore.presetIndex(pack, state), preset);
     const project = EmailDelivery.project(pack, state, message);
-    if (id === 'blank') assert.equal(project.version, 3);
+    if (id === 'blank') assert.equal(project.version, 4);
     const tx = transactional.has(id);
     assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
     if (tx) assert.throws(() => providerContent(provider, 'campaign', pack, state, message), /transactional/);
@@ -113,11 +156,7 @@ async function exerciseCatalog(origin, verify, provider, audience) {
         assert.ok(saved.images.length, name + ' should include hosted images');
       }
       const item = await verify(request, saved);
-      if (id === 'blank') {
-        assert.deepEqual(saved.images.map(image => image.path), ['images/workbench-photo.jpg']);
-        assert.ok(item.body.split(saved.images[0].url).length >= 3, 'Both pictures should use the hosted image');
-        assert.match(item.body, /Studio open day[\s\S]+Join us on Friday\.[\s\S]+href="https:\/\/example\.test\/open-day"[\s\S]+Reserve a spot/);
-      }
+      if (id === 'blank') await checkNewsletter(preview, item.body, saved.images);
       if (pack.presets && operation === 'template') {
         assert.ok(!presetBodies.has(item.body), name + ' duplicated a previous preset');
         presetBodies.add(item.body);
@@ -146,7 +185,7 @@ export async function exerciseProvider({ provider, env, guardedFetch, mediaPrefi
       return route.abort();
     });
     const verify = (request, saved) => verifySave(preview, request, saved);
-    await exerciseCatalog(origin, verify, provider, audience);
+    await exerciseCatalog(origin, verify, provider, audience, preview);
     await exerciseBrowser({ browser, origin, provider, audience, mediaPrefix, verify });
     console.log(`${provider} UI passed. Checked ${byteChecks} image references across ${media.size} hosted files.`);
     return media.size;

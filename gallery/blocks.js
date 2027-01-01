@@ -16,13 +16,20 @@
       const upload = file ? { type: file.type, data: file.data, ext: file.path.split('.').pop() } : null;
       return [{ type: f.type, value: state.values[i] ?? null, upload }];
     });
-    return { version: 1, template: scope(pack, source), source, name: layout.sections[n], fields };
+    const saved = { version: 1, template: scope(pack, source), source, name: layout.sections[n], fields };
+    if (state.styles?.[n]) {
+      saved.version = 2;
+      saved.style = { ...state.styles[n] };
+    }
+    return saved;
   }
 
   function apply(pack, state, block, after) {
     const invalid = () => { throw new Error('Incompatible block.'); };
-    if (block?.version !== 1 || block.template !== scope(pack, block.source) || !Array.isArray(block.fields)) invalid();
+    if (block?.version !== (block?.style === undefined ? 1 : 2) ||
+        block.template !== scope(pack, block.source) || !Array.isArray(block.fields)) invalid();
     const next = EmailCore.insert(pack, state, block.source, after);
+    if (block.style !== undefined) next.styles = { ...next.styles, [state.order.length]: block.style };
     const layout = expand(pack, next);
     const n = layout.sections.length - 1;
     if (block.name !== layout.sections[n]) invalid();
@@ -85,9 +92,17 @@
 
   function choose(pack, add, reuse) {
     const { icon } = EmailUI;
-    const icons = { heading: 'heading', paragraph: 'text', image: 'picture', button: 'link', article: 'article', divider: 'divider' };
-    const shared = Object.entries(EmailPacks.blank.blocks).map(([type, block]) =>
-      `<button data-block="${type}">${icon(icons[type])}${escape(block.name)}</button>`).join('');
+    const blocks = EmailPacks.blank.blocks;
+    const groups = [
+      ['Layout', ['columns', 'hero', 'article', 'callout']],
+      ['Content', ['heading', 'paragraph', 'image', 'button']],
+      ['Details', ['quote', 'links', 'divider', 'spacer']],
+    ];
+    const shared = groups.map(([title, types]) => {
+      const tiles = types.filter(type => Object.hasOwn(blocks, type)).map(type =>
+        `<button data-block="${type}">${icon('block-' + type)}${escape(blocks[type].name)}</button>`).join('');
+      return tiles ? `<section aria-label="${title}"><h3>${title}</h3><div class="block-grid">${tiles}</div></section>` : '';
+    }).join('');
     const native = pack.sections.map((name, n) => {
       if (!EmailCore.repeatable(pack, n)) return '';
       const fields = pack.fields.filter(f => f.section === n);
@@ -97,17 +112,21 @@
         <small>${sample ? escape(EmailCore.unescape(sample.raw)) : 'Decorative block'}</small></span>${icon('plus')}</button>`;
     }).join('');
     const dialog = modal('add-block', 'Add a block', `
-      <div class="segments"><button aria-pressed="true" aria-controls="starter-blocks">Blocks</button>
-        <button aria-pressed="false" aria-controls="saved-blocks">Saved</button></div>
+      <div class="segments" role="group" aria-label="Block source">
+        <button aria-pressed="true" aria-controls="starter-blocks">${icon('block-grid')} Blocks</button>
+        <button aria-pressed="false" aria-controls="saved-blocks">${icon('folder')} Saved</button>
+      </div>
       <div class="block-picker">
-        <div id="starter-blocks"><div class="block-grid">${shared}</div>
+        <div id="starter-blocks">${shared}
           ${native ? '<h3>From ' + escape(pack.name) + '</h3>' + native : ''}
         </div>
         <div id="saved-blocks" hidden></div>
         <p role="alert"></p>
       </div>`);
     const saved = dialog.querySelector('#saved-blocks');
+    const picker = dialog.querySelector('.block-picker');
     const alert = dialog.querySelector('[role=alert]');
+    const tabs = [...dialog.querySelectorAll('[aria-controls]')];
     let rows = [];
     function list(items) {
       rows = items.sort((a, b) => b.updated - a.updated);
@@ -117,8 +136,41 @@
         return `<div class="saved-block"><button data-reuse="${i}" ${available ? '' : 'disabled'}>
           ${icon('plus')}<span>${escape(row.name)}<small>${escape(row.label)} · ${escape(context)}</small></span></button>
           <button data-delete="${i}" aria-label="Delete ${escape(row.name)}">${icon('remove')}</button></div>`;
-      }).join('') || '<p class="hint">Select a section in your email and choose Save block to reuse it here.</p>';
+      }).join('') || `<div class="blocks-empty" role="status">${icon('folder')}<h3>No saved blocks yet</h3>
+        <p class="hint">Select a section in your email and choose <strong>Save block</strong> to reuse it here.</p></div>`;
     }
+    // Keep native Tab, Enter, Space and Escape. Arrows follow the rendered
+    // columns, including narrow windows and browser zoom.
+    tabs[0].focus();
+    dialog.addEventListener('close', () => {
+      // Resizing across the editor breakpoint can replace the original opener.
+      if (document.activeElement === document.body) {
+        document.querySelector('#bench [data-action="add"]:enabled')?.focus();
+      }
+    });
+    dialog.onkeydown = event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const button = event.target;
+      const index = tabs.indexOf(button);
+      const key = event.key;
+      if (index >= 0 && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+        event.preventDefault();
+        tabs[1 - index].focus();
+        tabs[1 - index].click();
+        return;
+      }
+      const items = [...picker.querySelectorAll('button:enabled')].filter(el => el.getClientRects().length);
+      const i = items.indexOf(button);
+      if (i < 0 && (index < 0 || key !== 'ArrowDown')) return;
+      const grid = button.closest('.block-grid');
+      const columns = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 1;
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + columns, ArrowUp: i - columns,
+        Home: 0, End: items.length - 1 }[key];
+      if (next == null) return;
+      event.preventDefault();
+      if (next < 0) tabs[saved.hidden ? 0 : 1].focus();
+      else items[Math.min(next, items.length - 1)]?.focus();
+    };
     dialog.addEventListener('click', async event => {
       const button = event.target.closest('button');
       if (!button || !dialog.open) return;
@@ -126,20 +178,22 @@
       const tab = button.getAttribute('aria-controls');
       alert.textContent = '';
       if (tab) {
-        for (const control of dialog.querySelectorAll('[aria-controls]')) {
+        for (const control of tabs) {
           control.setAttribute('aria-pressed', control === button);
           dialog.querySelector('#' + control.getAttribute('aria-controls')).hidden = control !== button;
         }
-        dialog.querySelector('.block-picker').scrollTop = 0;
+        picker.scrollTop = 0;
         if (saved.hidden) return;
       }
-      button.disabled = true;
+      if (!tab) button.disabled = true;
       try {
         if (tab) list(await store('list'));
         else if ('delete' in data) {
           const row = rows[data.delete];
           if (confirm('Delete “' + row.name + '” from saved blocks? Existing emails will keep their copies.')) {
             list(await store('delete', row));
+            const next = saved.children[Math.min(+data.delete, rows.length - 1)];
+            (next?.querySelector('button:enabled') || tabs[1]).focus();
           }
         } else {
           const block = 'reuse' in data ? await store('open', rows[data.reuse]) : null;
@@ -147,11 +201,17 @@
           if ('reuse' in data) reuse(block);
           else add(data.block ?? Number(data.add));
           dialog.close();
+          const field = document.querySelector('#panel [data-key]') || document.querySelector('#panel .section-tools button:enabled');
+          field?.focus({ preventScroll: true });
         }
       } catch {
         alert.textContent = tab ? 'Browser storage is unavailable. You can still add starter blocks.'
           : 'This block could not be opened or changed. Reopen the library and try again.';
-      } finally { button.disabled = false; }
+        alert.scrollIntoView({ block: 'nearest' });
+      } finally {
+        button.disabled = false;
+        if (!tab && button.isConnected && dialog.open) button.focus();
+      }
     });
   }
 

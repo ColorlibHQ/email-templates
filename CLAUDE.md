@@ -59,6 +59,9 @@ gallery/home.js         # #studio, recent autosaves, project snapshots and draft
 gallery/library.js      # IndexedDB storage, named projects and brand profiles
 gallery/recovery.js     # tab snapshots and automatic draft recovery
 gallery/blocks.js       # block library, insertion and saved section validation
+gallery/inspector.js    # block styling, column controls and design palette
+gallery/styles.js       # shared style validation, responsive rendering and design colors
+scripts/blocks.mjs      # build typed style slots from trusted MJML at both body widths
 src/kits/blank.mjml      # protected footer followed by portable block definitions
 gallery/delivery.js     # project validation and message rendering for browser and server
 gallery/providers.js    # Plunk, listmonk and Mautic panel in Send & export
@@ -92,7 +95,7 @@ npm run screenshots    # re-render README thumbnails (needs Google Chrome instal
 
 MJML still pulls in older selectors. `scripts/domutils-compat` re-exports patched `domutils` and restores the `isTag` export from `domhandler` for Cheerio. The `nopt` override keeps `js-beautify` installable on Node 20.19. Recheck these overrides when updating MJML. Run `npm ci`, `npm audit`, the build and both test suites, including the selector test in `tests/packs.test.mjs`.
 
-Always pass the original template pack to draft serialization and validation. Version 1 stores ordinary edits. Version 2 adds an ordered list of source section indexes in `state.copies`. Version 3 supports the blank design and shared block names mixed with numeric source indexes. The client and server derive the expanded fields and markup from the trusted packs. Keep shared block names and field order stable. Test new sections for safe duplication with `tests/blocks.test.mjs` and cross-template rebuilding with `tests/composer.test.mjs`, especially when introducing one-time actions or provider placeholders.
+Always pass the original template pack to draft serialization and validation. Version 1 stores ordinary edits. Version 2 adds an ordered list of source section indexes in `state.copies`. Version 3 supports the blank design and shared block names mixed with numeric source indexes. Version 4 adds the new block types, per-section styles and design palette. Only use validated properties from `gallery/styles.js`. Keep inactive column fields available in drafts and out of message exports and provider uploads. The client and server derive the expanded fields and markup from the trusted packs. Keep shared block names and field order stable. Test new sections for safe duplication with `tests/blocks.test.mjs` and cross-template rebuilding with `tests/composer.test.mjs` and `tests/layouts.test.mjs`, especially when introducing one-time actions or provider placeholders.
 
 Keep the account kit at `#workbench` and the blank builder at `#edit/blank`. Use `#studio` for Workbench home. Autosaves must never overwrite named projects. A new draft or import gets a fresh recovery session. The block library stores only the selected section's overrides and images.
 

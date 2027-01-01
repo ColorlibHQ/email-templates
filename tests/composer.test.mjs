@@ -91,7 +91,7 @@ test('Reusable sections contain only their own inputs, rebind images and keep in
 });
 
 test('Draft validation protects the footer, trusted block catalog, limits and provider boundaries', () => {
-  assert.deepEqual(Object.keys(blank.blocks), types);
+  assert.deepEqual(Object.keys(blank.blocks), [...types, 'columns', 'hero', 'quote', 'callout', 'links', 'spacer']);
   const empty = draft(blank);
   assert.throws(() => prepare(blank, empty), /block/);
   assert.throws(() => providerContent('plunk', 'campaign', blank, empty), /block/);

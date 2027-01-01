@@ -8,28 +8,71 @@
 .narrow-add,.keep-block { width:100%; margin-bottom:18px; color:var(--primary); background:#faf9ff; border-color:#dcd4ff }
 .keep-block { margin-top:-10px; font-size:13px }
 .narrow-add svg,.keep-block svg { width:16px; height:16px }
-#add-block .segments { margin:9px 21px 16px; justify-self:start }
-#add-block .block-picker { gap:0 }
-.block-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
-#starter-blocks .block-grid button {
-  flex-direction:column; gap:8px; align-items:center; justify-content:center;
-  padding:15px 3px; border-radius:10px; font-size:13px; background:#faf9ff; border-color:#e4defb;
+#add-block {
+  --inset:24px;
+  width:556px; max-width:94vw; height:min(90dvh,520px); max-height:94dvh;
+  grid-template-rows:auto auto minmax(0,1fr); overflow:hidden;
 }
-#starter-blocks .block-grid button:hover { border-color:var(--violet); background:var(--tint) }
-#starter-blocks h3 { margin:18px 0 10px; font-size:14px; letter-spacing:-.01em }
+#add-block:has([data-add]) { height:min(90dvh,708px) }
+#add-block .preview-header { padding:16px var(--inset) 12px }
+#add-block h2 { font-size:20px; letter-spacing:-.035em }
+#add-block .segments { margin:0 var(--inset) 8px; padding:4px }
+#add-block .segments button { flex:1; min-height:34px; gap:6px }
+#add-block .segments svg { width:16px; height:16px }
+#add-block .segments [aria-pressed=true] { color:var(--primary) }
+#add-block .block-picker {
+  display:block; min-height:0; min-width:0;
+  padding:10px var(--inset) var(--inset);
+  overflow:auto; overscroll-behavior:contain; scroll-padding-block:9px;
+}
+#add-block button:focus-visible { outline:2px solid var(--primary); outline-offset:2px }
+#starter-blocks h3 { margin:0 0 9px; font-size:14px; letter-spacing:-.015em }
+#starter-blocks section + section,#starter-blocks > h3 { margin-top:19px }
+#starter-blocks > h3 { border-top:1px solid var(--edge); padding-top:17px }
+.block-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px }
+#starter-blocks .block-grid button {
+  flex-direction:column; gap:7px; justify-content:center; text-align:center;
+  min-height:82px; padding:10px 4px; border-radius:11px; font-size:13px;
+  overflow-wrap:anywhere; background:var(--paper); border-color:#e7e6f0;
+}
+.block-grid svg { width:29px; height:29px; stroke-width:1.45 }
+#starter-blocks .block-grid button:is(:hover,:focus-visible) {
+  border-color:#ac9af9; background:var(--tint); color:var(--primary);
+}
 #starter-blocks > button,.saved-block { width:100%; margin-top:7px }
-.saved-block { display:flex; gap:6px }
-.saved-block [data-reuse] { flex:1 }
-.saved-block [data-delete] { padding:9px }
+#starter-blocks > button,.saved-block button { padding:10px 12px; min-height:48px }
+#starter-blocks > button svg:last-child { color:var(--muted); width:16px }
+.saved-block { display:flex; gap:6px; min-width:0 }
+.saved-block [data-reuse] { flex:1; min-width:0 }
+.saved-block [data-delete] { align-self:center; padding:11px }
 .saved-block [data-delete] svg { color:var(--muted) }
 .saved-block [data-delete]:hover svg { color:#b12739 }
-#add-block #saved-blocks p { margin:5px 0 }
+#saved-blocks:has(.blocks-empty) { display:grid; min-height:100%; place-items:center }
+.blocks-empty { max-width:290px; text-align:center; padding:16px 8px 36px }
+.blocks-empty svg { width:52px; height:52px; padding:13px; border-radius:16px; background:var(--tint) }
+.blocks-empty h3 { margin-top:14px; font-size:16px; letter-spacing:-.02em }
+#add-block .blocks-empty .hint { margin:5px 0 }
 #save-block { width:min(400px,94vw); height:fit-content; grid-template-rows:auto minmax(0,1fr) }
 #save-block form { padding:0 21px 21px; overflow:auto }
 #save-block .primary { margin:18px 0 0 auto }
 #save-block [role=alert]:not(:empty),#add-block [role=alert]:not(:empty) { color:#a3461c; margin-top:12px; font-size:14px }
-@media (max-width:400px) {
-  .block-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media (max-width:540px) {
+  #add-block { --inset:14px; height:min(90dvh,606px) }
+  #add-block .preview-header { padding-block:10px 7px }
+  #add-block h2 { font-size:18px }
+  #add-block .segments button { min-height:38px }
+  #starter-blocks section + section,#starter-blocks > h3 { margin-top:15px }
+  .block-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
+  #starter-blocks .block-grid button {
+    flex-direction:row; min-height:55px; justify-content:flex-start; text-align:left;
+    gap:8px; padding:10px clamp(7px,2.7vw,14px);
+  }
+  .block-grid svg { width:22px; height:22px; stroke-width:1.6 }
+  #starter-blocks > button,.saved-block [data-reuse] { gap:8px; padding-inline:10px }
+  .block-picker small { white-space:normal }
+}
+@media (max-width:350px) {
+  #starter-blocks .block-grid button { font-size:12px; gap:6px; padding-inline:7px }
 }
 @media (max-height:650px) {
   #canvas-start { margin:8px; padding:12px }

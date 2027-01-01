@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import '../gallery/core.js';
+import '../gallery/styles.js';
 import '../gallery/blocks.js';
 import '../gallery/delivery.js';
 import '../gallery/packs/common.js';
@@ -53,7 +54,7 @@ try {
   assert.equal(await page.inputValue('#field-0'), '');
   await page.fill('#field-0', 'Studio notes');
   await click('#canvas-start button');
-  assert.equal(await page.locator('[data-block]').count(), 6);
+  assert.equal(await page.locator('[data-block]').count(), 12);
   await click('[data-block=heading]');
   await mail.getByText('Your headline').fill('A <shared> heading');
   await click('[data-action=add]');

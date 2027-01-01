@@ -48,3 +48,4 @@ await import('./browser.mjs');
 await import('./builder.browser.mjs');
 await import('./home.browser.mjs');
 await import('./composer.browser.mjs');
+await import('./layouts.browser.mjs');
