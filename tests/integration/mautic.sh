@@ -84,12 +84,12 @@ COPYFILE_DISABLE=1 tar --no-xattrs -cf - package.json index.html LICENSE-MIT gal
   scripts/*.mjs tests/integration/*.mjs node_modules/playwright-core node_modules/nodemailer |
   docker cp - "$runner:/workbench"
 
-# Count each catalog variant, all account messages and five browser saves.
+# Count each variant, the blank project, all account messages and five browser saves.
 expected=$(docker exec -i "$runner" node --input-type=module <<'JS'
 import './gallery/catalog.js';
 import './gallery/kit.js';
 let templates = AccountKit.defaults.length + 5;
-for (const { id } of EmailCatalog) {
+for (const { id } of [...EmailCatalog, { id: 'blank' }]) {
   await import('./gallery/packs/' + id + '.js');
   templates += EmailPacks[id].presets?.options.length ?? 1;
 }

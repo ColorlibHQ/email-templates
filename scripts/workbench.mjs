@@ -12,7 +12,7 @@ import '../gallery/kit.js';
 import '../gallery/delivery.js';
 
 const root = new URL('../', import.meta.url);
-const ids = new Set(['account', ...EmailCatalog.map(t => String(t.id))]);
+const ids = new Set(['account', 'blank', ...EmailCatalog.map(t => String(t.id))]);
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', jpg: 'image/jpeg' };
 const assets = /^\/(index\.html|LICENSE-MIT|gallery\/[\w-]+\.(js|css|svg)|gallery\/packs\/\w+\.js|screenshots\/\d+\.jpg)$/;
 
@@ -137,7 +137,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1;
   });
   server.listen(Number(process.env.PORT || 4179), '127.0.0.1', () => {
-    console.log('Email Workbench  http://127.0.0.1:' + server.address().port + '/#workbench');
+    console.log('Email Workbench  http://127.0.0.1:' + server.address().port + '/#studio');
     console.log('Use Send & export for test messages and provider drafts. Press Ctrl+C to stop.');
   });
 }

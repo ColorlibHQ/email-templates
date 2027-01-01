@@ -106,6 +106,27 @@ try {
     await page.setViewportSize({ width, height: 720 });
     assert.ok(await page.locator('#delivery').evaluate(el => el.scrollWidth <= el.clientWidth));
   }
+  await page.keyboard.press('Escape');
+  await page.selectOption('#pick', 'blank');
+  await page.locator('#canvas-start').waitFor();
+  await page.fill('#field-0', 'Studio news');
+  await click('[data-action=add]');
+  await click('[data-block=article]');
+  await click('#delivery-open');
+  await click('[data-provider=cloudflare]');
+  assert.ok(await page.isHidden('#send-test'));
+  assert.equal(await page.locator('#worker-download').count(), 0);
+  for (const name of ['mailpit', 'smtp']) {
+    await page.waitForTimeout(2100); // Server retry limit.
+    await click('[data-provider="' + name + '"]');
+    await click('#send-test');
+    await page.waitForSelector('#test-result.ok');
+    const sentTest = sent.at(-1);
+    assert.equal(sentTest.name, name);
+    assert.equal(sentTest.message.subject, '[Test] Studio news');
+    assert.equal(sentTest.message.attachments[0].filename, 'workbench-photo.jpg');
+    assert.match(sentTest.message.text, /Featured story/);
+  }
   assert.deepEqual(errors, []);
   console.log('Offline Worker exports, portable drafts and all three local test flows passed.');
 } finally {

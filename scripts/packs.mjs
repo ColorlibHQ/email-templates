@@ -23,6 +23,8 @@ export async function buildShared(compile) {
   const mjml = read(file);
   writePack('common', { partial: read('src/partials/base.mjml'), license: read('LICENSE-MIT') });
   writePack('account', { mjml, html: await compile(mjml, join(root, file)) });
+  const blank = read('src/kits/blank.mjml');
+  await buildPack('blank', blank, await compile(blank, join(root, 'src/kits/blank.mjml')), compile);
 }
 
 // Match each preset row to one original text field at build time. Section
@@ -47,7 +49,8 @@ function presets(id, fields) {
 // Only instrument the trusted markup conventions in this repository. Preserve
 // all markup, entities, whitespace and conditional comments on a round trip.
 export async function buildPack(id, source, original, compile) {
-  const meta = EmailCatalog.find(row => row.id === Number(id));
+  const meta = id === 'blank' ? { name: 'Blank email', brand: 'Your brand', accent: '#6045e8' }
+    : EmailCatalog.find(row => row.id === Number(id));
   if (!meta) throw new Error('Add template ' + id + ' to gallery/catalog.js');
   const { brand, accent, name } = meta;
   if (/WB_(FIELD|SPLIT)|#bada55|#feedcb/i.test(source)) throw new Error('Reserved workbench marker in ' + id);
@@ -98,7 +101,8 @@ export async function buildPack(id, source, original, compile) {
           if (key === 'href') return 'href="' + add('link', value) + '"';
           if (key === 'alt') return 'alt="' + add('alt', value) + '"';
           if (!/^images\/[\w.-]+$/.test(value)) throw new Error('Expected local asset in ' + id + ': ' + value);
-          assets[value] ??= readFileSync(join(root, id, value)).toString('base64');
+          const path = id === 'blank' && value === 'images/workbench-photo.jpg' ? '4/images/work-2.jpg' : join(id, value);
+          assets[value] ??= readFileSync(join(root, path)).toString('base64');
           return key + '="' + add('image', value, { background: key === 'background-url' }) + '"';
         });
       }
@@ -114,7 +118,7 @@ export async function buildPack(id, source, original, compile) {
   });
   const mjml = [header + intro, ...parts, tail];
   const marked = mjml.join('<mj-raw>WB_SPLIT</mj-raw>');
-  const html = (await compile(marked, join(root, 'src', id + '.mjml'))).split('WB_SPLIT');
+  const html = (await compile(marked, join(root, id === 'blank' ? 'src/kits' : 'src', id + '.mjml'))).split('WB_SPLIT');
   if (id === '34' && (otpSection == null || source.split(EmailCore.otpTag).length !== 2)) {
     throw new Error('Expected one verification code in template 34.');
   }
@@ -128,6 +132,27 @@ export async function buildPack(id, source, original, compile) {
     throw new Error('Workbench round trip failed for ' + id + ' at HTML byte ' + offset +
       ' — expected ' + JSON.stringify(original.slice(offset - 30, offset + 55)) +
       ', got ' + JSON.stringify(output.html.slice(offset - 30, offset + 55)));
+  }
+  if (id === 'blank') {
+    // The first section is the permanent footer. Ship the other sections once
+    // as trusted fragments with field indexes local to each block.
+    const wide = (await compile(marked.replace('<mj-body width="600px"', '<mj-body width="640px"'),
+      join(root, 'src/kits/blank.mjml'))).split('WB_SPLIT');
+    pack.blocks = {};
+    for (const [n, name] of sections.entries()) {
+      if (!n) continue;
+      const local = fields.filter(f => f.section === n);
+      const remap = part => part.replace(/WB_FIELD_(\d+)_END/g, (_, i) => 'WB_FIELD_' + local.indexOf(fields[i]) + '_END');
+      pack.blocks[name.toLowerCase()] = {
+        name, fields: local, html: remap(html[n + 1]), wide: remap(wide[n + 1]), mjml: remap(mjml[n + 1]),
+      };
+    }
+    pack.fields = fields.filter(f => f.section <= 0);
+    // The title and preview needed real text during instrumentation only.
+    pack.fields[0].raw = pack.fields[1].raw = '';
+    pack.sections = sections.slice(0, 1);
+    pack.html = [html[0], html[1], html.at(-1)];
+    pack.mjml = [mjml[0], mjml[1], mjml.at(-1)];
   }
   writePack(id, pack);
 }

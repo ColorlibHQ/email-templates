@@ -1,0 +1,30 @@
+/* The recovery state remains visible on small screens and under zoom. */
+#bench #save-state {
+  display:block;
+  flex:none;
+  font-size:12px;
+  white-space:nowrap;
+}
+#recovery-warning {
+  display:flex;
+  flex:none;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  padding:7px 14px;
+  color:#733508;
+  background:#fff4db;
+  border-bottom:1px solid #e8c994;
+  font-size:13px;
+}
+#recovery-warning button {
+  flex:none;
+  color:inherit;
+  font-size:inherit;
+  padding:8px;
+  border:1px solid #b88946;
+}
+@media (max-width:760px) {
+  #bench #save-state { order:3; flex-basis:100%; text-align:center }
+  #recovery-warning { font-size:12px; padding:6px 10px }
+}

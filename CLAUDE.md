@@ -55,7 +55,11 @@ index.html             # static gallery and Email Workbench
 gallery/catalog.js      # names, filters, search tags and brand defaults
 gallery/core.js         # template rendering, repeated sections and transactional eligibility
 gallery/inline.js       # preview-only field markers and plain-text editing
-gallery/library.js      # local named snapshots and brand profiles in IndexedDB
+gallery/home.js         # #studio, recent autosaves, project snapshots and draft import
+gallery/library.js      # IndexedDB storage, named projects and brand profiles
+gallery/recovery.js     # tab snapshots and automatic draft recovery
+gallery/blocks.js       # block library, insertion and saved section validation
+src/kits/blank.mjml      # protected footer followed by portable block definitions
 gallery/delivery.js     # project validation and message rendering for browser and server
 gallery/providers.js    # Plunk, listmonk and Mautic panel in Send & export
 gallery/worker.js       # offline Worker ZIP generator
@@ -88,7 +92,9 @@ npm run screenshots    # re-render README thumbnails (needs Google Chrome instal
 
 MJML still pulls in older selectors. `scripts/domutils-compat` re-exports patched `domutils` and restores the `isTag` export from `domhandler` for Cheerio. The `nopt` override keeps `js-beautify` installable on Node 20.19. Recheck these overrides when updating MJML. Run `npm ci`, `npm audit`, the build and both test suites, including the selector test in `tests/packs.test.mjs`.
 
-Always pass the original template pack to draft serialization and validation. Version 1 stores ordinary edits. Version 2 adds an ordered list of source section indexes in `state.copies`. The client and server derive the expanded fields and markup from the trusted pack. Test new sections for safe duplication with `tests/blocks.test.mjs`, especially when introducing one-time actions or provider placeholders.
+Always pass the original template pack to draft serialization and validation. Version 1 stores ordinary edits. Version 2 adds an ordered list of source section indexes in `state.copies`. Version 3 supports the blank design and shared block names mixed with numeric source indexes. The client and server derive the expanded fields and markup from the trusted packs. Keep shared block names and field order stable. Test new sections for safe duplication with `tests/blocks.test.mjs` and cross-template rebuilding with `tests/composer.test.mjs`, especially when introducing one-time actions or provider placeholders.
+
+Keep the account kit at `#workbench` and the blank builder at `#edit/blank`. Use `#studio` for Workbench home. Autosaves must never overwrite named projects. A new draft or import gets a fresh recovery session. The block library stores only the selected section's overrides and images.
 
 Keep provider credentials in the local server environment. Use mocks in the unit and browser suites. Run real provider tests only through `npm run test:integration` with fresh loopback-only containers and empty audiences. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Mautic supports image uploads and unpublished template emails only. Read back the saved record to verify its status and disabled public preview. Keep sending, scheduling and publishing out of these integrations.
 

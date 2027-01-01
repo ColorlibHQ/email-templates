@@ -9,19 +9,26 @@
   <link rel="stylesheet" href="gallery/site.css">
   <link rel="stylesheet" href="gallery/workbench.css">
   <link rel="stylesheet" href="gallery/library.css">
+  <link rel="stylesheet" href="gallery/blocks.css">
+  <link rel="stylesheet" href="gallery/recovery.css">
+  <link rel="stylesheet" href="gallery/home.css">
   <script defer src="gallery/catalog.js"></script>
   <script defer src="gallery/core.js"></script>
   <script defer src="gallery/zip.js"></script>
   <script defer src="gallery/kit.js"></script>
   <script defer src="gallery/packs/common.js"></script>
+  <script defer src="gallery/packs/blank.js"></script>
   <script defer src="gallery/ui.js"></script>
   <script defer src="gallery/delivery.js"></script>
   <script defer src="gallery/worker.js"></script>
   <script defer src="gallery/providers.js"></script>
   <script defer src="gallery/send.js"></script>
   <script defer src="gallery/library.js"></script>
+  <script defer src="gallery/recovery.js"></script>
+  <script defer src="gallery/blocks.js"></script>
   <script defer src="gallery/inline.js"></script>
   <script defer src="gallery/workbench.js"></script>
+  <script defer src="gallery/home.js"></script>
   <script defer src="gallery/site.js"></script>
 </head>
 <body>
@@ -30,7 +37,7 @@
       <a class="wordmark" href="#gallery" aria-label="Colorlib email templates"><img src="gallery/mark.svg" width="32" height="32" alt="">colorlib<span>.</span></a>
       <nav aria-label="Main">
         <a href="#gallery" id="browse">Templates</a>
-        <a href="#workbench" id="bench-link">Email Workbench</a>
+        <a href="#studio" id="bench-link">Email Workbench</a>
       </nav>
       <a class="repo" href="https://github.com/ColorlibHQ/email-templates" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub (new tab)">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.4-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.7.2 2.9.1 3.2a4.5 4.5 0 0 1 1.2 3.2c0 4.5-2.7 5.5-5.3 5.8.4.4.8 1.2.8 2.3v3.1c0 .4.2.7.8.6A11.7 11.7 0 0 0 12 .7Z"/></svg>
@@ -53,7 +60,7 @@
     <p class="sr" id="found" role="status"></p>
     <div class="cards" id="cards"></div>
     <div id="empty" hidden><h2>No matching templates</h2><p>Try a different search or category.</p><button class="primary" id="clear">Show all templates</button></div>
-    <aside class="callout"><div><h2>One brand, three account emails</h2><p>Make a matching confirmation, magic link and password reset for Supabase Auth or Postmark.</p></div><a class="primary" href="#workbench">Open Email Workbench <span data-icon="arrow"></span></a></aside>
+    <aside class="callout"><div><h2>One brand, three account emails</h2><p>Make a matching confirmation, magic link and password reset for Supabase Auth or Postmark.</p></div><a class="primary" href="#workbench">Open account kit <span data-icon="arrow"></span></a></aside>
     <footer><span>Made by Colorlib · <a href="LICENSE-MIT">MIT license</a></span><a href="https://github.com/ColorlibHQ/email-templates/blob/master/README.md">Documentation &amp; contributions ↗</a></footer>
     <noscript>Enable JavaScript for the editor and ZIP downloads. You can also <a href="https://github.com/ColorlibHQ/email-templates">browse the source on GitHub</a>.</noscript>
   </main>
@@ -70,6 +77,7 @@
     <div class="preview-stage"><iframe sandbox="allow-same-origin" referrerpolicy="no-referrer" title="Template preview"></iframe></div>
     <div class="preview-bottom"><span class="hint">Browser preview · Sample links disabled</span><button id="preview-zip"><span data-icon="download"></span>Download ZIP</button><a id="customize" class="primary">Customize <span data-icon="arrow"></span></a></div>
   </dialog>
+  <main hidden id="home"></main>
   <main hidden id="bench" aria-label="Email Workbench"></main>
   <div id="notice" role="status"></div>
 </body>

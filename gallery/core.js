@@ -5,6 +5,11 @@
   const sampleCode = '482913';
   const transactional = id => id === 'account' || ['10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48'].includes(String(id));
   const maxCopies = 12;
+  const limit = pack => pack.id === 'blank' ? 32 : maxCopies;
+  const blocks = () => globalThis.EmailPacks?.blank?.blocks || {};
+  const portable = type => typeof type === 'string' && Object.hasOwn(blocks(), type);
+  const asset = (pack, path) => pack.assets[path] ?? globalThis.EmailPacks?.blank?.assets[path];
+  const empty = (pack, state) => pack.id === 'blank' && !state.order.some(i => i !== 0 && !state.hidden.includes(i));
   // A shallow copy of the expanded pack can carry preview annotations into render().
   const expanded = Symbol('expanded');
   const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -40,27 +45,29 @@
       (i === link || i === fallback || /unsubscribe/i.test(f.raw)));
   }
 
-  // Keep the original field and section IDs stable. Copies reference original
-  // sections only, never markup supplied by a draft or another copy.
+  // Keep original field and section IDs stable. Drafts select trusted
+  // fragments by local section number or shared block name, never markup.
   function expand(base, { copies = [] }) {
-    if (!Array.isArray(copies) || copies.length > maxCopies) throw new Error('Invalid Workbench draft sections.');
+    if (!Array.isArray(copies) || copies.length > limit(base)) throw new Error('Invalid Workbench draft sections.');
     if (!copies.length || base[expanded]) return base;
     if (!base.sections) throw new Error('This draft does not support sections.');
     const sections = [...base.sections], fields = [...base.fields];
     const html = base.html.slice(0, -1), mjml = base.mjml.slice(0, -1);
+    const variant = /<mj-body\b[^>]*width="640px"/.test(mjml[0]) ? 'wide' : 'html';
     for (const n of copies) {
-      if (!repeatable(base, n)) throw new Error('Invalid Workbench draft section.');
+      const block = portable(n) ? blocks()[n] : null;
+      if (!block && !repeatable(base, n)) throw new Error('Invalid Workbench draft section.');
       const section = sections.length;
-      sections.push(base.sections[n]);
+      sections.push(block ? block.name : base.sections[n]);
       const indexes = new Map();
-      base.fields.forEach((field, i) => {
-        if (field.section !== n) return;
+      (block || base).fields.forEach((field, i) => {
+        if (!block && field.section !== n) return;
         indexes.set(i, fields.length);
         fields.push({ ...field, section });
       });
       const remap = part => part.replace(/WB_FIELD_(\d+)_END/g, (_, i) => 'WB_FIELD_' + indexes.get(+i) + '_END');
-      html.push(remap(base.html[n + 1]));
-      mjml.push(remap(base.mjml[n + 1]));
+      html.push(remap(block ? block[variant] : base.html[n + 1]));
+      mjml.push(remap(block ? block.mjml : base.mjml[n + 1]));
     }
     html.push(base.html.at(-1));
     mjml.push(base.mjml.at(-1));
@@ -73,17 +80,26 @@
     if (file) next.uploads[j] = { ...file, path: 'images/custom-' + j + '.' + file.path.split('.').pop() };
   }
 
-  function duplicate(base, state, n, fresh = false) {
-    const pack = expand(base, state);
-    const source = n < base.sections.length ? n : state.copies?.[n - base.sections.length];
-    const position = state.order.indexOf(n);
-    if (position < 0 || !repeatable(base, source)) throw new Error('This section cannot be repeated.');
-    if (state.copies?.length >= maxCopies) throw new Error('Remove a copy before adding another section.');
+  function insert(base, state, source, after) {
+    if (!base.sections || (!portable(source) && !repeatable(base, source))) throw new Error('This section cannot be repeated.');
+    if (state.copies?.length >= limit(base)) throw new Error('Remove a copy before adding another section.');
     const next = {
       ...state, copies: [...(state.copies || []), source], order: [...state.order], hidden: [...state.hidden],
       values: { ...state.values }, uploads: { ...state.uploads },
     };
-    next.order.splice(position + 1, 0, pack.sections.length);
+    const footer = base.id === 'blank' ? 0 : base.sections.findIndex(name => /^footer\b/i.test(name));
+    const end = state.order.indexOf(footer);
+    const position = state.order.indexOf(after);
+    const at = position >= 0 && after !== footer ? position + 1 : end >= 0 ? end : state.order.length;
+    next.order.splice(at, 0, state.order.length);
+    return next;
+  }
+
+  function duplicate(base, state, n, fresh = false) {
+    const pack = expand(base, state);
+    const source = n < base.sections.length ? n : state.copies?.[n - base.sections.length];
+    if (!state.order.includes(n)) throw new Error('This section cannot be repeated.');
+    const next = insert(base, state, source, n);
     if (!fresh) {
       let j = pack.fields.length;
       pack.fields.forEach((field, i) => {
@@ -100,7 +116,10 @@
     const renumber = list => list.filter(i => i !== n).map(i => i > n ? i - 1 : i);
     const next = { ...state, order: renumber(state.order), hidden: renumber(state.hidden), values: {}, uploads: {} };
     // Reveal the original when the removed copy was the only visible section.
-    if (next.hidden.length === next.order.length) next.hidden = next.hidden.filter(i => i !== state.copies[offset]);
+    if (next.hidden.length === next.order.length) {
+      const original = portable(state.copies[offset]) ? 0 : state.copies[offset];
+      next.hidden = next.hidden.filter(i => i !== original);
+    }
     if (state.copies.length === 1) delete next.copies;
     else next.copies = state.copies.filter((_, i) => i !== offset);
     let j = 0;
@@ -186,6 +205,11 @@
         return preview && html ? '<div data-section="' + idx + '">' + part + '</div>' : part;
       });
       let result = parts[0] + blocks.join('') + parts.at(-1);
+      if (pack.id === 'blank' && html) {
+        // MJML omits these optional elements when the inbox fields are empty.
+        if (!values[0]) result = result.replace('aria-label="WB_FIELD_0_END" ', '');
+        if (!values[1]) result = result.replace(/    <div [^>]+>WB_FIELD_1_END<\/div>\n  \n/, '');
+      }
       if (pack.otpSection != null && preview && html) result = result.replace(otpTag, sampleCode);
       // MJML combines adjacent Outlook conditionals when there is no intervening raw node.
       if (html && !preview) result = result.replace(/<!\[endif\]-->\s*<!--\[if mso \| IE\]>/g, '');
@@ -254,7 +278,7 @@
     }
     for (const path of images) {
       const upload = Object.values(state.uploads).find(file => file.path === path);
-      files[path] = bytes(upload ? upload.data : pack.assets[path]);
+      files[path] = bytes(upload ? upload.data : asset(pack, path));
     }
     return files;
   }
@@ -262,6 +286,6 @@
   globalThis.EmailCore = {
     escape, unescape, ink, draft, valueOf, presetIndex, withPreset, validURL, render, files,
     otpTag, sampleCode, validOTP, otpError, transactional, actionFields,
-    maxCopies, repeatable, expand, duplicate, removeCopy,
+    maxCopies, limit, asset, empty, portable, repeatable, expand, insert, duplicate, removeCopy,
   };
 })();

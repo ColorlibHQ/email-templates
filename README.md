@@ -2,9 +2,9 @@
 
 Browse **48 responsive email templates**, customize them in **Email Workbench** and download one design at a time. The templates, editor, ZIP exports and three-message account kit are free and open source.
 
-**[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#workbench)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
+**[Browse the live gallery](https://colorlibhq.github.io/email-templates/)** · **[Open Email Workbench](https://colorlibhq.github.io/email-templates/#studio)** · [Download the project](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip) · [Build from MJML](#development)
 
-Edit directly in the preview, repeat blocks, save projects and reuse brand profiles in your browser without an account or installation. To work offline, download the project, extract it and open the root `index.html`.
+Start from a blank email or a template, type directly in the preview and reuse saved blocks and brand profiles. Workbench autosaves in your browser without an account or installation. To work offline, download the project, extract it and open the root `index.html`.
 
 For more email templates like these, [see the full Colorlib list](https://colorlib.com/wp/responsive-html-email-templates/).
 
@@ -136,7 +136,7 @@ Replace the sample dates, tracking details, prices and links before using these 
 
 ## Quick Start
 
-Open the [gallery](https://colorlibhq.github.io/email-templates/) and choose **Customize** on any template. For a matching set of account emails, go straight to [Email Workbench](https://colorlibhq.github.io/email-templates/#workbench).
+Open the [gallery](https://colorlibhq.github.io/email-templates/) and choose **Customize** on any template. For a matching set of account emails, go straight to the [account kit](https://colorlibhq.github.io/email-templates/#workbench).
 
 To work offline, [download the repository ZIP](https://github.com/ColorlibHQ/email-templates/archive/refs/heads/master.zip), extract it and **open the root `index.html` in your browser**. Alternatively, clone it and open that file.
 
@@ -152,6 +152,16 @@ The gallery and editor run directly from disk. No installation, account, API key
 
 ## Email Workbench
 
+[Workbench home](https://colorlibhq.github.io/email-templates/#studio) lets you start a new blank email, browse the 48 templates, open the account kit or import a draft. Return here from the **Email Workbench** link in the top navigation to find recent autosaves and named projects.
+
+### Build a blank email
+
+Choose **New blank email** to start a separate draft. Add your subject and preview text in **Design**. Choose **Add block** to insert a heading, paragraph, image, button, article or divider. Add up to 32 blocks, type in the preview, then select **Footer** to edit your address and unsubscribe details. The footer stays last. Add visible content before exporting.
+
+Blank emails use the marketing workflow. Export HTML, MJML, text or a ZIP, test through local Mailpit or SMTP, save a template to Plunk, listmonk or Mautic, or create a Plunk or listmonk campaign draft. Cloudflare options are reserved for transactional designs and the account kit.
+
+### Customize a template
+
 1. Search by use case, name, color or template number. Select a thumbnail for the full email at desktop or phone width.
 2. Choose **Download ZIP** to take the original, or **Customize** to start a draft. The gallery always downloads the unedited version.
 3. In **Design**, change your brand, accent, subject and preview text. Brand edits affect matching sample copy until you override that field.
@@ -163,17 +173,24 @@ The gallery and editor run directly from disk. No installation, account, API key
 
 Try [Westhaven](https://colorlibhq.github.io/email-templates/#edit/47). In **Sections**, select **Open house → Duplicate**. Change the second address and time in the preview. Each copy keeps its own text, links and images. Drag sections or use the arrows to reorder them. The eye hides a section. Remove a copy with the trash button and use **Undo** to bring it back.
 
-**Add block** starts with a fresh section from the current design. On wide screens the section list stays open next to the preview. On smaller screens use **Sections** and **All sections** to return to the list. On phones use **Preview email** to switch between the preview and controls.
+**Add block** offers six shared blocks and fresh sections from the current design. On wide screens the section list stays open next to the preview. On smaller screens use **Sections** and **All sections** to return to the list. On phones use **Preview email** to switch between the preview and controls.
 
 All 48 numbered designs support up to 12 added blocks per draft. Single-use content such as verification codes, primary transactional actions and unsubscribe sections stays out of the picker. The three-message account kit keeps its fixed layout. Select its preview text to open the corresponding message field.
 
-### Save a project or brand
+### Reuse a saved block
+
+Select a section, choose **Save block** and give it a name. Choose **Add block → Saved** to insert an independent copy. The six shared block types work in blank emails and all 48 numbered designs. Sections specific to a design can be reused in other drafts of that design. The picker shows which designs are compatible. Brand defaults follow the receiving draft. Text overrides, links and uploaded images travel with the block. Replacing or deleting a saved block leaves existing emails unchanged.
+
+### Recover a draft or save a project
+
+- Look for **Saved locally** in the editor. Refreshing the tab resumes your edits when storage is available. If you close the tab, open **Email Workbench → Recent autosaves** to resume or delete a draft. Opening a named project or importing a file starts a separate editing session. If two tabs edit the same saved revision, Workbench keeps both changes in separate drafts.
+- If saving fails, use **Download draft** in the warning before leaving the editor. Files over 16 MiB need smaller images for a portable draft. A source ZIP is a separate backup of the visible email.
 
 - **Projects → Save new** stores a named snapshot of the current draft, including hidden blocks and uploaded images. Save more than one version of a design. Open **Projects → Update** to replace a snapshot after editing. You can open, rename or delete projects at any time.
 - **Design → Brand profiles** saves a name and accent color for use across templates and the account kit. Optionally enter a website, support email and mailing address. Apply a profile, then choose which compatible fields should use those details. Workbench keeps custom text and links intact until you change them.
-- These saves use IndexedDB in the current browser and site. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Ordinary edits use tab storage for refresh recovery when space permits.
+- Autosaves, projects, saved blocks and brand profiles use IndexedDB in the current browser and site. When browser hashing is available, new saves share identical uploaded images and release them after the last reference is removed. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Workbench also keeps a refresh snapshot in tab storage when space permits.
 
-**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts without extra blocks still use the original file format. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Earlier draft versions still open. Blank emails and shared blocks use the new version 3 format. A file includes the blocks in that draft and excludes your private library. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
@@ -192,7 +209,7 @@ npm ci --omit=dev
 npm run workbench
 ```
 
-If you already installed development dependencies with `npm ci`, just run `npm run workbench`. Open [the local Workbench](http://127.0.0.1:4179/#workbench). Keep the terminal open. Set `PORT` to use a different local port.
+If you already installed development dependencies with `npm ci`, just run `npm run workbench`. Open [the local Workbench](http://127.0.0.1:4179/#studio). Keep the terminal open. Set `PORT` to use a different local port.
 
 1. For a first test, [install Mailpit](https://mailpit.axllent.org/docs/install/) and run `mailpit --listen 127.0.0.1:8025 --smtp 127.0.0.1:1025` without a relay or forwarding. No provider account is required.
 2. In Workbench, choose a design or select an account email under **Messages**. Open **Send & export**, choose **Mailpit** and click **Send to Mailpit**. Inspect the HTML, text and inline images in the [local inbox](http://127.0.0.1:8025/). This captures a message locally. Check a real inbox separately for client rendering.
@@ -247,7 +264,7 @@ Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk
 
 ### Mautic
 
-Choose **Send & export → Platforms → Mautic** in the local Workbench. All 48 designs and the selected account message support **Unpublished template email**. Each save creates a new [template email](https://devdocs.mautic.org/en/7.2/rest_api/emails.html) in **Channels → Emails** with the subject, HTML and plain text. Workbench disables public preview and reads the saved record back to verify its unpublished status. It never requests contacts, assigns segments, creates campaigns, publishes, schedules or sends through Mautic. The integration is MIT-licensed and works with self-hosted Mautic. Hosting costs depend on your setup.
+Choose **Send & export → Platforms → Mautic** in the local Workbench. All 48 designs, blank emails and the selected account message support **Unpublished template email**. Each save creates a new [template email](https://devdocs.mautic.org/en/7.2/rest_api/emails.html) in **Channels → Emails** with the subject, HTML and plain text. Workbench disables public preview and reads the saved record back to verify its unpublished status. It never requests contacts, assigns segments, creates campaigns, publishes, schedules or sends through Mautic. The integration is MIT-licensed and works with self-hosted Mautic. Hosting costs depend on your setup.
 
 1. Enable the API in Mautic under **Configuration → API Settings**. Use a dedicated account that can upload images and create and view its own emails. Configure the instance to serve its images over HTTPS. Only loopback addresses can use HTTP for testing.
 2. Copy [workbench.env.example](workbench.env.example) outside the repository. Set `MAUTIC_URL` to the site root, such as `https://mail.example.org`, without `/api`. Choose one [authentication method](https://devdocs.mautic.org/en/7.2/rest_api/authentication.html). Set `MAUTIC_ACCESS_TOKEN` to an OAuth 2 access token, or enable HTTP Basic authentication in Mautic and set `MAUTIC_USER` and `MAUTIC_PASSWORD`. Leave the unused fields empty. Replace expired tokens manually and restart Workbench.
@@ -279,7 +296,7 @@ Download and simulation require no Cloudflare subscription. You control deployme
 
 ### Link to a specific design
 
-Use [`#preview/21`](https://colorlibhq.github.io/email-templates/#preview/21) to preview Lume, [`#edit/21`](https://colorlibhq.github.io/email-templates/#edit/21) to customize it or [`#workbench`](https://colorlibhq.github.io/email-templates/#workbench) to open the account kit. Links select the design only. They never contain your draft data.
+Use [`#studio`](https://colorlibhq.github.io/email-templates/#studio) for Workbench home, [`#edit/blank`](https://colorlibhq.github.io/email-templates/#edit/blank) for the blank builder, [`#preview/21`](https://colorlibhq.github.io/email-templates/#preview/21) to preview Lume, [`#edit/21`](https://colorlibhq.github.io/email-templates/#edit/21) to customize it or [`#workbench`](https://colorlibhq.github.io/email-templates/#workbench) to open the account kit. Links select the design only. They never contain your draft data.
 
 ## Development
 
@@ -302,7 +319,7 @@ Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip laun
 
 ### Automated checks
 
-[Regression and browser tests](https://github.com/ColorlibHQ/email-templates/actions/workflows/checks.yml) runs on pull requests, pushes to `master` and manual runs. The regression job tests the committed files, rebuilds the templates and fails if generated files are missing or stale. The Chrome job covers the gallery, block editor, projects, brand profiles, local test delivery and provider integrations. Delivery and provider calls use local test doubles.
+[Regression and browser tests](https://github.com/ColorlibHQ/email-templates/actions/workflows/checks.yml) runs on pull requests, pushes to `master` and manual runs. The regression job tests the committed files, rebuilds the templates and fails if generated files are missing or stale. The Chrome job covers the gallery, Workbench home, blank emails, saved blocks, autosave recovery, projects, brand profiles, local test delivery and provider integrations. Delivery and provider calls use local test doubles.
 
 ### Provider integration tests
 
@@ -319,7 +336,7 @@ npm run test:integration -- mautic      # Mautic only
 
 Each run creates a fresh database and temporary credentials. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience. Mautic 7.2.4 uses MariaDB, a null mail transport, no background workers and no contacts. The tests check that every email remains unpublished with public preview disabled.
 
-The tests save every catalog message and each preset variation, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, duplicate and independently edit a section, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
+The tests save every catalog message, each preset variation and a newsletter composed from a blank email, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, duplicate and independently edit a section, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
 
 When updating providers, review the fixtures and pinned image digests in [tests/integration](tests/integration). Keep the Playwright image version in sync with `playwright-core` in `package-lock.json`.
 
@@ -327,7 +344,7 @@ When updating providers, review the fixtures and pinned image digests in [tests/
 
 The editable source is `src/N.mjml`. Do not hand-edit `N/index.html` or `gallery/packs/*.js`. Each build compiles both the original and a version with field and section boundaries. It verifies that the unedited Workbench HTML and MJML match the originals byte for byte. Section changes can leave unused responsive rules in the HTML head. Recompiling the edited MJML may prune them.
 
-The browser loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
+The shared block pack comes from `src/kits/blank.mjml`. Its first section provides the blank email footer. The other six sections compile at both supported email widths. The browser also loads one generated pack per opened design. Packs include the original image data to support local ZIP creation under `file://`. The uncompressed ZIPs contain `index.html`, `template.mjml`, `partials/base.mjml`, the referenced local assets, a suggested `message.txt`, `subject.txt` with the preview on the next line, instructions and `LICENSE-MIT`. Rebuild an extracted template with the repository's MJML version and enable local includes for the included partial. Only compile trusted source.
 
 For hosting direct downloads or preparing release assets, run `npm run downloads`. The resulting `downloads/template-01.zip` through `downloads/template-48.zip` are ignored by Git. The gallery generates equivalent files on demand without this directory.
 
@@ -335,7 +352,7 @@ For hosting direct downloads or preparing release assets, run `npm run downloads
 
 GitHub Pages publishes the root of `master` on each push. The `.nojekyll` file keeps the site static. Run `npm run build` and commit the updated HTML and browser packs with any template changes.
 
-[Verify GitHub Pages](https://github.com/ColorlibHQ/email-templates/actions/workflows/verify-pages.yml) runs after each successful built-in Pages deployment. It compares the public gallery, styles, scripts, packs and thumbnails to the deployed commit, retrying outdated files for up to three minutes. Chrome checks search, previews, every ZIP download, inline editing and repeated sections across the catalog, reload recovery, exports and responsive layouts on the live site. The live test uses only public GET requests and checks that sending and provider actions stay unavailable.
+[Verify GitHub Pages](https://github.com/ColorlibHQ/email-templates/actions/workflows/verify-pages.yml) runs after each successful built-in Pages deployment. It compares the public gallery, styles, scripts, packs and thumbnails to the deployed commit, retrying outdated files for up to three minutes. Chrome checks search, previews, every ZIP download, inline editing and repeated sections across the catalog, Workbench home, autosave recovery, saved blocks, blank email exports and responsive layouts on the live site. The live test uses only public GET requests and checks that sending and provider actions stay unavailable.
 
 Run `npm run test:pages` from the published revision to repeat the check, or use **Run workflow** on `master`. For a different deployment, set `GALLERY_URL` to its gallery root including the trailing slash.
 

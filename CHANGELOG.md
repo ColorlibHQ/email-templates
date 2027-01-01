@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added Workbench home with recent autosaves, named projects and portable draft import. Browser-local recovery keeps separate drafts for conflicting edits and offers a backup when storage fails.
+- Added a blank email builder and six shared blocks for all 48 templates. Save edited blocks with their images and reuse them across drafts.
+- Extended the regression, Chrome, Pages and isolated Plunk, listmonk and Mautic tests to cover the new workflows.
 - Added Mautic image uploads and unpublished template emails to the local Workbench, with saved-status checks and isolated API and browser tests. Renamed the provider tab to **Platforms**.
 - Added inline editing, a block picker, independent section copies, drag and keyboard reordering and links from Checks to the relevant fields across all 48 numbered templates.
 - Added named local projects and reusable brand profiles with optional contact details. Portable drafts retain the original format unless a template contains added blocks.

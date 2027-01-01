@@ -15,20 +15,17 @@
     messages: structuredClone(AccountKit.defaults),
   });
 
-  function open(pack, kit) {
+  let generation = 0;
+  async function open(pack, kit) {
+    const current = ++generation;
+    const blank = pack.id === 'blank';
+    const fixed = n => blank && n === 0;
+    const lastMovable = () => state.order.length - (blank ? 2 : 1);
     const id = kit ? 'account' : pack.id;
-    const sessionKey = 'colorlib-email-v1-' + id;
     const fresh = () => kit ? defaults() : EmailCore.draft(pack);
     const options = EmailCatalog.map(t => [t.id, t.name + ' · ' + t.purpose]);
-    let saved = sessions.get(id);
-    if (!saved) {
-      try {
-        const previous = JSON.parse(sessionStorage.getItem(sessionKey));
-        if (previous?.signature === signature()) {
-          saved = EmailDelivery.restore(pack, EmailDelivery.project(pack, previous.state, previous.message));
-        }
-      } catch { /* file: storage is optional */ }
-    }
+    const saved = sessions.get(id) || await EmailRecovery.resume(pack, () => current === generation);
+    if (current !== generation) return;
     let state = saved?.state || fresh();
     let layout, marked, profile, dragging;
     const split = () => !kit && wide.matches;
@@ -37,9 +34,6 @@
     let activeFrame, pendingScroll = 0, selectedSection = null, output, frameTimer;
     let lastInput, lastTime = 0;
     const undo = [], redo = [];
-    function signature() {
-      return kit ? 'kit-1' : pack.fields.map(f => f.type[0] + f.section).join('.');
-    }
     function historyButtons() {
       $('undo').disabled = !undo.length;
       $('redo').disabled = !redo.length;
@@ -62,13 +56,7 @@
     }
     function persist() {
       sessions.set(id, { state, message });
-      try {
-        sessionStorage.setItem(sessionKey, JSON.stringify({ signature: signature(), state, message }));
-        $('save-state').textContent = 'Draft saved in this tab';
-      } catch {
-        try { sessionStorage.removeItem(sessionKey); } catch { /* storage disabled */ }
-        $('save-state').textContent = 'Download before reloading';
-      }
+      EmailRecovery.save(pack, state, message, fresh);
     }
 
     function button(action, symbol, title, disabled = false) {
@@ -91,8 +79,8 @@
     root.innerHTML = `
       <div class="bar">
         <a class="icon" href="#gallery" aria-label="Back to templates" title="Back to templates">${icon('back')}</a>
-        <div class="picker">${select('pick', 'Choose a template or kit', [['account', 'Account access · 3 emails'], ...options], id)}</div>
-        <span class="hint" id="save-state"></span>
+        <div class="picker">${select('pick', 'Choose a template or kit', [['blank', 'Blank email'], ['account', 'Account access · 3 emails'], ...options], id)}</div>
+        <span class="hint" id="save-state" role="status"></span>
         <button id="projects" data-action="projects" aria-label="Projects" title="Saved projects">${icon('folder')}<span>Projects</span></button>
         <div class="history">
           <button class="icon" id="undo" data-action="undo" aria-label="Undo" title="Undo">${icon('undo')}</button>
@@ -117,6 +105,11 @@
           </div>
           <div id="stage">
             <div class="mail-top"><button id="mail-title" data-action="inbox" data-value="${kit ? 'subject' : '0'}" title="Edit subject"></button><button id="mail-preview" data-action="inbox" data-value="${kit ? 'preheader' : '1'}" title="Edit preview text"></button></div>
+            ${blank ? `<div id="canvas-start" hidden>
+              <h2>Start with a block</h2>
+              <p>Build your email one section at a time.</p>
+              <button data-action="choose" class="primary">${icon('plus')} Add your first block</button>
+            </div>` : ''}
             <iframe title="Edited email preview" id="mail" referrerpolicy="no-referrer" sandbox="allow-same-origin"></iframe>
             <pre id="code" tabindex="0" hidden></pre>
           </div>
@@ -150,7 +143,9 @@
         else if (tag === 'p' || original.length > 70) label = 'Body text';
         else if (tag === 'td' || tag === 'th') label = 'Table text';
       }
-      if (isUrl) {
+      // Shared blocks have a single URL. Keep its label independent of the
+      // editable button or article text.
+      if (isUrl && !EmailCore.portable(state.copies?.[f.section - pack.sections.length])) {
         const next = layout.fields.slice(index + 1, index + 4).find(x => x.section === f.section && ['copy', 'button', 'alt'].includes(x.type));
         if (next) label = 'Link · ' + EmailCore.unescape(next.raw).slice(0, 40);
       }
@@ -159,12 +154,12 @@
         isUrl && val === '#' || image && val === original ? '' : val, {
           lines: ['copy', 'button', 'preview'].includes(f.type) && (original.length > 36 || val.includes('\n')) ?
             Math.min(7, Math.ceil(original.length / 37) + 1) : 0,
-          placeholder: image ? original : isUrl ? 'https://…' : '',
+          placeholder: image ? original : isUrl ? 'https://…' : blank && index < 2 ? ['Your subject line', 'Add preview text'][index] : '',
           hint: '',
         });
       if (!image) return control + profileOptions(index, f);
       const uploaded = state.uploads[index];
-      const data = uploaded ? uploaded.data : pack.assets[f.raw];
+      const data = uploaded ? uploaded.data : EmailCore.asset(pack, f.raw);
       const mime = uploaded?.type || (f.raw.endsWith('.png') ? 'image/png' : 'image/jpeg');
       const src = uploaded || val === original || invalid ? 'data:' + mime + ';base64,' + data : escape(val);
       return `<div class="asset">${control}<div class="file-row"><img alt="" referrerpolicy="no-referrer" src="${src}"><label class="pick-file">Replace image<input class="sr" type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-upload="${index}"></label>
@@ -181,8 +176,11 @@
         </select>
       </label><p class="hint">${escape(hint)}</p>`;
     }
+    function narrowAdd() {
+      return !kit && !split() ? `<button data-action="add" class="narrow-add" ${limit() ? 'disabled' : ''}>${icon('plus')} Add block</button>` : '';
+    }
     function designPanel() {
-      return `<div class="panel-heading"><h2>${kit ? 'Shared brand' : 'Brand'}</h2>
+      return narrowAdd() + `<div class="panel-heading"><h2>${kit ? 'Shared brand' : 'Brand'}</h2>
         <button id="brands" data-action="brands">${icon('edit')} Brand profiles</button></div>
         ${field('brand', 'Brand name', state.brand, { max: 65 })}
         <div class="field">Accent color
@@ -220,71 +218,48 @@
         <h2>${escape(sectionName(section))}</h2>
         <div class="section-tools">
           ${repeat ? `<button data-action="duplicate" ${limit() ? 'disabled' : ''}>${icon('copy')} Duplicate</button>` : ''}
-          ${button('move-up', 'up', 'Move section up', state.order[0] === section)}
-          ${button('move-down', 'down', 'Move section down', state.order.at(-1) === section)}
+          ${button('move-up', 'up', 'Move section up', fixed(section) || state.order[0] === section)}
+          ${button('move-down', 'down', 'Move section down', state.order.indexOf(section) >= lastMovable())}
           ${copy ? button('remove', 'remove', 'Remove this copy') : ''}
-        </div>` + (controls.join('') || '<p class="hint">Move or hide this decorative section from the section list.</p>');
+        </div>
+        ${repeat ? `<button data-action="save-block" class="keep-block">${icon('folder')} Save block</button>` : ''}
+        ${fixed(section) ? '<p class="hint">The footer stays at the end. Update your address and unsubscribe details before sending.</p>' : ''}
+        ${controls.join('') || '<p class="hint">Move or hide this decorative section from the section list.</p>'}` + narrowAdd();
     }
     function limit() {
-      return (state.copies?.length || 0) >= EmailCore.maxCopies;
+      return (state.copies?.length || 0) >= EmailCore.limit(pack);
     }
     function sectionName(n) {
       const copy = n - pack.sections.length;
       if (copy < 0) return layout.sections[n];
       const id = state.copies[copy];
-      const number = state.copies.slice(0, copy + 1).filter(k => k === id).length + 1;
+      const number = state.copies.slice(0, copy + 1).filter(k => k === id).length + (EmailCore.portable(id) ? 0 : 1);
+      if (number === 1) return layout.sections[n];
       return layout.sections[n] + ' · ' + number;
-    }
-    function blockIcon(n) {
-      const fields = pack.fields.filter(f => f.section === n);
-      return icon(fields.some(f => f.type === 'image') ? 'picture' : fields.some(f => f.type === 'link') ? 'link' : 'text');
     }
     function outline() {
       return `<div class="panel-heading"><h2>Sections <small>${state.order.length - state.hidden.length}</small></h2>
         <button data-action="add" ${limit() ? 'disabled' : ''}>${icon('plus')} Add block</button></div>
-        <p class="hint">${limit() ? 'Remove a copy to add another block.' : 'Drag to reorder or use the arrows.'}</p>` +
+        <p class="hint">${limit() ? 'Remove a block to add another.' : 'Drag to reorder or use the arrows.'}</p>` +
         state.order.map((n, pos) => {
           const hidden = state.hidden.includes(n);
-          return `<div class="block ${hidden ? 'off' : ''} ${section === n ? 'selected' : ''}" data-section="${n}" draggable="true">
-            <span class="grip" aria-hidden="true">${icon('grip')}</span>
+          return `<div class="block ${hidden ? 'off' : ''} ${section === n ? 'selected' : ''}" data-section="${n}" draggable="${!fixed(n)}">
+            <span class="grip" aria-hidden="true">${fixed(n) ? '' : icon('grip')}</span>
             <button data-action="section" ${hidden ? 'disabled' : ''}>${escape(sectionName(n))}</button>
-            ${button('up', 'up', 'Move up', pos === 0)}
-            ${button('down', 'down', 'Move down', pos === state.order.length - 1)}
-            ${button('toggle', hidden ? 'hide' : 'eye', hidden ? 'Show section' : 'Hide section', n === pack.otpSection || (!hidden && state.hidden.length === state.order.length - 1))}
+            ${button('up', 'up', 'Move up', fixed(n) || pos === 0)}
+            ${button('down', 'down', 'Move down', pos >= lastMovable())}
+            ${button('toggle', hidden ? 'hide' : 'eye', hidden ? 'Show section' : 'Hide section', fixed(n) || n === pack.otpSection || (!hidden && state.hidden.length === state.order.length - 1))}
           </div>`;
         }).join('');
     }
     function chooseBlock() {
-      const dialog = document.createElement('dialog');
-      dialog.id = 'add-block';
-      dialog.setAttribute('aria-labelledby', 'add-title');
-      dialog.innerHTML = `<div class="preview-header"><h2 id="add-title">Add a block</h2>
-        <button class="icon" aria-label="Close">${icon('close')}</button></div>
-        <p class="hint">Start with a section from ${escape(pack.name)}. Choose Duplicate in a section to reuse your edits.</p>
-        <div class="block-picker">` + pack.sections.map((name, n) => {
-          if (!EmailCore.repeatable(pack, n)) return '';
-          const sample = pack.fields.find(f => f.section === n && ['copy', 'button', 'alt'].includes(f.type));
-          return `<button data-add="${n}">${blockIcon(n)}<span>${escape(name)}
-            <small>${sample ? escape(EmailCore.unescape(sample.raw)) : 'Decorative block'}</small></span>${icon('plus')}</button>`;
-        }).join('') + '</div>';
-      root.append(dialog);
-      dialog.onclick = event => {
-        const button = event.target.closest('button');
-        if (!button) return;
-        dialog.close();
-        if (button.hasAttribute('data-add')) addSection(Number(button.dataset.add), true);
-      };
-      dialog.onclose = () => dialog.remove();
-      dialog.showModal();
-    }
-    function addSection(n, fresh = false) {
       if (limit()) return;
-      const next = EmailCore.duplicate(pack, state, n, fresh);
+      EmailBlocks.choose(pack,
+        source => addSection(EmailCore.insert(pack, state, source, section)),
+        block => addSection(EmailBlocks.apply(pack, state, block, section)));
+    }
+    function addSection(next, fresh = true) {
       const newId = layout.sections.length;
-      if (fresh && section !== null && n !== section) {
-        next.order.splice(next.order.indexOf(newId), 1);
-        next.order.splice(next.order.indexOf(section) + 1, 0, newId);
-      }
       remember();
       state = next;
       selectedSection = section = newId;
@@ -297,7 +272,7 @@
     }
     function moveSection(n, pos) {
       const from = state.order.indexOf(n);
-      if (from < 0 || from === pos || pos < 0 || pos >= state.order.length) return;
+      if (fixed(n) || from < 0 || from === pos || pos < 0 || pos > lastMovable()) return;
       remember();
       state.order.splice(from, 1);
       state.order.splice(pos, 0, n);
@@ -312,7 +287,7 @@
     };
     root.ondragover = event => {
       const row = event.target.closest('.block');
-      if (dragging == null || !row) return;
+      if (dragging == null || !row || fixed(+row.dataset.section)) return;
       event.preventDefault();
       const after = state.order.indexOf(+dragging) < state.order.indexOf(+row.dataset.section);
       row.dataset.drop = after ? 'after' : 'before';
@@ -344,11 +319,12 @@
         const incomplete = links.filter(f => f.value === '#' || !f.value);
         const invalid = output.active.filter(f => f.type === 'link' && !validURL(f.value) ||
           f.type === 'image' && f.value !== f.raw && !validURL(f.value, true));
+        if (EmailCore.empty(pack, state)) problems.push('Add a block or show a hidden section.');
         if (!output.subject.trim()) problems.push('Add a subject.');
         if (incomplete.length) problems.push(incomplete.length + ' unfinished link' + (incomplete.length === 1 ? '' : 's') + '.');
         if (invalid.length) problems.push(invalid.length + ' invalid URL(s). Exports use the original destination.');
         if (output.images.size && !delivery) problems.push('Host local images before sending or import them with your provider.');
-        if (output.active.some(f => (f.type === 'copy' || f.type === 'link') && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St/i.test(f.value))) problems.push('Replace the sample copy or contact details.');
+        if (output.active.some(f => (f.type === 'copy' || f.type === 'link') && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St|123 Main Street/i.test(f.value))) problems.push('Replace the sample copy or contact details.');
         if (pack.otpSection != null && !EmailCore.validOTP(output)) problems.push(EmailCore.otpError);
         if (pack.fields.some(f => /unsubscribe/i.test(f.raw)) && !output.active.some(f => /unsubscribe/i.test(f.value))) {
           problems.push('Check the missing unsubscribe link.');
@@ -409,7 +385,7 @@
       $('zip').setAttribute('aria-label', label);
       $('zip').title = label;
       $('zip').querySelector('span').textContent = label;
-      $('zip').disabled = kit ? list.length > 0 : pack.otpSection != null && !EmailCore.validOTP(output);
+      $('zip').disabled = kit ? list.length > 0 : EmailCore.empty(pack, state) || (pack.otpSection != null && !EmailCore.validOTP(output));
       for (const button of $('source-actions').querySelectorAll('button')) button.disabled = $('zip').disabled;
       $('status').classList.toggle('warn', !!list.length);
       $('status').textContent = list.length ? list.length + ' to review' : 'Checks passed';
@@ -447,6 +423,7 @@
       output = kit ? AccountKit.render(state.messages[message], state, pack) : EmailCore.render(layout, state);
       const viewing = mode === 'preview';
       $('stage').classList.toggle('source', !viewing);
+      if (blank) $('canvas-start').hidden = !viewing || !EmailCore.empty(pack, state) || limit();
       $('devices').hidden = !viewing;
       $('source-actions').hidden = viewing;
       $('code').hidden = viewing;
@@ -534,10 +511,7 @@
       reader.readAsDataURL(file);
     }
     function onImport(next, saved) {
-      const key = next.id ?? 'account';
-      sessions.set(key, saved);
-      if (key === id) open(pack, kit);
-      else location.hash = key === 'account' ? 'workbench' : 'edit/' + key;
+      if (current === generation) resume(next, saved);
     }
     function library(mode) {
       EmailLibrary.open({
@@ -632,7 +606,7 @@
         const original = layout.fields[target.dataset.key].raw;
         const thumb = target.closest('.asset').querySelector('img');
         if (validURL(value, true)) thumb.src = value;
-        else thumb.src = 'data:image/' + (original.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + pack.assets[original];
+        else thumb.src = 'data:image/' + (original.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + EmailCore.asset(pack, original);
       }
     };
 
@@ -656,8 +630,9 @@
         textChange(input);
         input.focus();
       }
-      if (action === 'add') chooseBlock();
-      if (action === 'duplicate') addSection(section);
+      if (action === 'add' || action === 'choose') chooseBlock();
+      if (action === 'save-block') EmailBlocks.save(pack, state, section);
+      if (action === 'duplicate') addSection(EmailCore.duplicate(pack, state, section), false);
       if (action === 'remove') {
         const next = EmailCore.removeCopy(pack, state, section);
         remember();
@@ -745,11 +720,27 @@
     persist();
   }
 
+  function resume(pack, saved, row) {
+    const id = pack.id ?? 'account';
+    EmailRecovery.start(id, row);
+    sessions.set(id, saved);
+    const hash = id === 'account' ? '#workbench' : '#edit/' + id;
+    if (location.hash === hash) return open(pack, id === 'account');
+    location.hash = hash;
+  }
+
+  function startBlank() {
+    const pack = EmailPacks.blank;
+    return resume(pack, { state: EmailCore.draft(pack), message: 0 });
+  }
+
   function close() {
+    ++generation;
+    EmailRecovery.flush();
     wide.onchange = null;
     root.replaceChildren();
     root.onclick = root.oninput = root.onchange = null;
     root.ondragstart = root.ondragover = root.ondragleave = root.ondrop = root.ondragend = null;
   }
-  globalThis.EmailWorkbench = { open, close };
+  globalThis.EmailWorkbench = { open, close, resume, startBlank, forget: id => sessions.delete(id) };
 })();

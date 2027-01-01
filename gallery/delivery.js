@@ -10,8 +10,16 @@
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';
 
+  function version(pack, copies = []) {
+    if (pack.id === 'blank' || copies.some(type => typeof type === 'string')) return 3;
+    return copies.length ? 2 : 1;
+  }
+
   function project(pack, state, message = 0) {
-    return { version: state.copies?.length ? 2 : 1, id: idOf(pack), layout: signature(pack), state, message };
+    const v = version(pack, state.copies);
+    // Include the new block field shapes without changing legacy signatures.
+    const layout = signature(v === 3 ? EmailCore.expand(pack, state) : pack);
+    return { version: v, id: idOf(pack), layout, state, message };
   }
 
   function check(ok) {
@@ -23,11 +31,13 @@
   }
 
   function restore(pack, draft) {
-    check(draft && draft.id === idOf(pack) && draft.layout === signature(pack));
+    check(draft && draft.id === idOf(pack));
     const { state: s, message } = draft;
     check(s && Number.isInteger(message) && message >= 0);
     const { copies = [] } = s;
-    check(Array.isArray(copies) && draft.version === (copies.length ? 2 : 1));
+    check(Array.isArray(copies) && draft.version === version(pack, copies));
+    const layout = draft.id === 'account' ? pack : EmailCore.expand(pack, s);
+    check(draft.layout === signature(draft.version === 3 ? layout : pack));
     const brand = string(s.brand, 65), accent = string(s.accent, 7);
     check(/^#[a-f0-9]{6}$/i.test(accent));
     if (draft.id === 'account') {
@@ -45,12 +55,13 @@
       });
       return { state: { brand, accent, messages, destination: s.destination, headings: s.headings }, message };
     }
-    pack = EmailCore.expand(pack, s);
+    pack = layout;
     const { order, hidden } = s;
     const indexes = list => Array.isArray(list) && list.length <= pack.sections.length &&
       list.every(i => Number.isInteger(i) && i >= 0 && i < pack.sections.length) && new Set(list).size === list.length;
     check(message === 0 && indexes(order) && order.length === pack.sections.length && indexes(hidden) && hidden.length < order.length);
     check(!hidden.includes(pack.otpSection));
+    if (pack.id === 'blank') check(order.at(-1) === 0 && !hidden.includes(0));
     check([s.values, s.uploads].every(v => v && typeof v === 'object' && !Array.isArray(v)));
     const values = {}, uploads = {};
     for (const [k, value] of Object.entries(s.values)) {
@@ -75,6 +86,7 @@
   function prepare(pack, state, message = 0, worker = false) {
     const id = idOf(pack);
     if (worker && !transactional(id)) throw new Error('Cloudflare accepts transactional email only.');
+    if (EmailCore.empty(pack, state)) throw new Error('Add a block to your email first.');
     let output, key;
     if (id === 'account') {
       const row = state.messages[message];
@@ -121,7 +133,7 @@
       const filename = path.slice('images/'.length);
       const upload = Object.values(state.uploads).find(f => f.path === path);
       const cid = 'image-' + attachments.length + '@workbench.invalid';
-      const content = upload?.data ?? pack.assets[path];
+      const content = upload?.data ?? EmailCore.asset(pack, path);
       const contentType = types[filename.split('.').pop()];
       if (!content || !contentType) throw new Error('Replace the missing image and try again.');
       attachments.push({ filename, contentType, content, cid });

@@ -113,31 +113,42 @@
     const [, action, param] = location.hash.match(/^#(edit|preview)\/(\d+)$/) || [];
     const meta = EmailCatalog.find(row => row.id === Number(param));
     const kit = location.hash === '#workbench';
-    const editing = kit || (meta && action === 'edit');
+    const blank = location.hash === '#edit/blank';
+    const studio = location.hash === '#studio';
+    const editing = kit || blank || (meta && action === 'edit');
     const wasEditing = !$('bench').hidden;
+    const wasStudio = !$('home').hidden;
     if (modal.open) { modal.close(); frame.removeAttribute('srcdoc'); }
     if (wasEditing) EmailWorkbench.close();
-    $('library').hidden = Boolean(editing);
+    if (wasStudio) EmailHome.close();
+    if ((editing || studio) && !wasEditing && !wasStudio) lastScroll = window.scrollY;
+    $('library').hidden = Boolean(editing || studio);
     $('bench').hidden = !editing;
+    $('home').hidden = !studio;
     document.body.classList.toggle('editing', Boolean(editing));
-    $('browse').setAttribute('aria-current', editing ? 'false' : 'page');
-    $('bench-link').setAttribute('aria-current', editing ? 'page' : 'false');
-    document.title = editing ? (kit ? 'Account kit' : meta.name) + ' · Email Workbench' : 'Free HTML email templates · Colorlib';
+    $('browse').setAttribute('aria-current', editing || studio ? 'false' : 'page');
+    $('bench-link').setAttribute('aria-current', editing || studio ? 'page' : 'false');
+    if (studio) {
+      document.title = 'Email Workbench · Colorlib';
+      window.scrollTo(0, 0);
+      EmailHome.open();
+      return;
+    }
+    document.title = editing ? (kit ? 'Account kit' : blank ? 'Blank email' : meta.name) + ' · Email Workbench' : 'Free HTML email templates · Colorlib';
     if (!editing && !meta) {
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-      if (wasEditing) window.scrollTo(0, lastScroll);
+      if (wasEditing || wasStudio) window.scrollTo(0, lastScroll);
       return;
     }
     if (editing) {
-      if (!wasEditing) lastScroll = window.scrollY || lastScroll;
       window.scrollTo(0, 0);
       $('bench').textContent = 'Opening Email Workbench…';
     }
     try {
-      const pack = await load(kit ? 'account' : meta.id);
+      const pack = await load(kit ? 'account' : blank ? 'blank' : meta.id);
       if (version !== routeVersion) return;
       if (editing) {
-        EmailWorkbench.open(pack, kit);
+        await EmailWorkbench.open(pack, kit);
       } else {
         previewId = meta.id;
         $('preview-title').textContent = meta.name + ' · ' + meta.purpose;
@@ -147,6 +158,7 @@
         modal.showModal();
       }
     } catch (error) {
+      if (version !== routeVersion) return;
       console.error(error);
       notice(error.message);
       dismiss();

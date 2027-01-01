@@ -10,6 +10,27 @@ export const transactional = new Set([
   'account', '10', '11', '21', '22', '23', '29', '30', '31', '34', '35', '39', '40', '41', '44', '45', '48',
 ]);
 
+// Assemble a marketing email from the blank canvas. The photo and article
+// intentionally share one image, which must be hosted once for both blocks.
+function newsletter(pack, state) {
+  state.values[0] = 'New studio newsletter — Test';
+  state.values[1] = 'Short preview';
+  for (const type of ['heading', 'paragraph', 'image', 'button', 'divider', 'article']) {
+    state = EmailCore.insert(pack, state, type);
+  }
+  const { fields } = EmailCore.expand(pack, state);
+  assert.equal(state.order.at(-1), 0, 'Keep the footer below the added blocks');
+  for (const [position, type, text] of [
+    [0, 'copy', 'Studio open day'], [1, 'copy', 'Join us on Friday.'],
+    [3, 'link', 'https://example.test/open-day'], [3, 'button', 'Reserve a spot'],
+  ]) {
+    const index = fields.findIndex(f => f.section === state.order[position] && f.type === type);
+    assert.ok(index >= 0, 'Missing ' + type + ' in the new email');
+    state.values[index] = text;
+  }
+  return state;
+}
+
 let byteChecks = 0;
 const media = new Set();
 export async function checkImages(images, saved, mediaPrefix) {
@@ -52,7 +73,7 @@ async function exerciseCatalog(origin, verify, provider, audience) {
   assert.ok(settings.providers[provider].ready);
   const designs = [];
   const minimumVariants = { 40: 3, 41: 2, 42: 2, 45: 2 };
-  for (const { id } of EmailCatalog) {
+  for (const { id } of [...EmailCatalog, { id: 'blank' }]) {
     await import('../../gallery/packs/' + id + '.js');
     const variants = EmailPacks[id].presets?.options.length ?? 1;
     assert.ok(variants >= (minimumVariants[id] ?? 1), 'Missing preset for design ' + id);
@@ -70,9 +91,11 @@ async function exerciseCatalog(origin, verify, provider, audience) {
       brand: 'Local Studio', accent: '#0066ff', headings: 'sans', destination: 'supabase',
       messages: structuredClone(AccountKit.defaults),
     } : EmailCore.draft(pack);
-    const state = preset ? EmailCore.withPreset(pack, initial, preset) : initial;
+    let state = preset ? EmailCore.withPreset(pack, initial, preset) : initial;
+    if (id === 'blank') state = newsletter(pack, state);
     if (pack.presets) assert.equal(EmailCore.presetIndex(pack, state), preset);
     const project = EmailDelivery.project(pack, state, message);
+    if (id === 'blank') assert.equal(project.version, 3);
     const tx = transactional.has(id);
     assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
     if (tx) assert.throws(() => providerContent(provider, 'campaign', pack, state, message), /transactional/);
@@ -90,6 +113,11 @@ async function exerciseCatalog(origin, verify, provider, audience) {
         assert.ok(saved.images.length, name + ' should include hosted images');
       }
       const item = await verify(request, saved);
+      if (id === 'blank') {
+        assert.deepEqual(saved.images.map(image => image.path), ['images/workbench-photo.jpg']);
+        assert.ok(item.body.split(saved.images[0].url).length >= 3, 'Both pictures should use the hosted image');
+        assert.match(item.body, /Studio open day[\s\S]+Join us on Friday\.[\s\S]+href="https:\/\/example\.test\/open-day"[\s\S]+Reserve a spot/);
+      }
       if (pack.presets && operation === 'template') {
         assert.ok(!presetBodies.has(item.body), name + ' duplicated a previous preset');
         presetBodies.add(item.body);

@@ -1,6 +1,7 @@
 // The browser supplies a validated draft, never raw provider templates.
 import { randomUUID } from 'node:crypto';
 import '../gallery/core.js';
+import '../gallery/packs/blank.js';
 import '../gallery/kit.js';
 import '../gallery/delivery.js';
 
@@ -32,7 +33,7 @@ function collectImages(pack, state, rendered) {
   const uploads = new Map(Object.values(state.uploads).map(file => [file.path, file.data]));
   return [...rendered.images].map(path => {
     const filename = path.slice('images/'.length);
-    const content = uploads.get(path) ?? pack.assets[path];
+    const content = uploads.get(path) ?? EmailCore.asset(pack, path);
     const contentType = types[filename.split('.').pop()];
     if (!content || !contentType) throw new Error('Replace the missing image and try again.');
     return { path, filename, contentType, content };
@@ -70,6 +71,7 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   }
   const id = String(pack.id ?? 'account');
   const transactional = EmailDelivery.transactional(id);
+  if (EmailCore.empty(pack, state)) throw new Error('Add a block to your email first.');
   if (transactional && operation === 'campaign') throw new Error('Save transactional emails as templates.');
   if (provider === 'mautic' && operation === 'campaign') throw new Error('Mautic supports unpublished templates only.');
   const field = pack.otpSection != null ? 'otp_code' : 'action_url';

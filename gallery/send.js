@@ -162,7 +162,7 @@
       try {
         if (file.size > maxBytes) throw new Error('Too large');
         const draft = JSON.parse(await file.text());
-        if (draft?.id !== 'account' && !EmailCatalog.some(t => String(t.id) === draft?.id)) throw new Error('Unknown template');
+        if (!['account', 'blank'].includes(draft?.id) && !EmailCatalog.some(t => String(t.id) === draft?.id)) throw new Error('Unknown template');
         const next = await EmailUI.load(draft.id);
         const saved = EmailDelivery.restore(next, draft);
         if (!dialog.open || !confirm('Replace the current ' + (next.name || 'account kit') + ' draft with this file?')) return;

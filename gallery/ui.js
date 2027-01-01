@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const paths = {
+    heading: 'M5 5v14M19 5v14M5 12h14',
+    divider: 'M3 12h18',
+    article: 'M4 4h16v16H4zM8 8h8M8 12h8M8 16h4',
     search: 'M20.5 20.5 16 16M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0',
     sort: 'M4 6h16M4 12h11M4 18h6',
     down: 'm6 9 6 6 6-6', up: 'm6 15 6-6 6 6',
@@ -55,7 +58,7 @@
 
   const pending = new Map();
   function load(id) {
-    if (id !== 'account' && !EmailCatalog.some(t => t.id === Number(id))) throw new Error('Unknown template');
+    if (id !== 'account' && id !== 'blank' && !EmailCatalog.some(t => String(t.id) === String(id))) throw new Error('Unknown template');
     if (EmailPacks[id]) return Promise.resolve(EmailPacks[id]);
     if (pending.has(id)) return pending.get(id);
     const promise = new Promise((resolve, reject) => {
@@ -74,7 +77,7 @@
   // Never run scripts or load third-party fonts in an editor preview.
   function preview(html, pack, uploads = {}) {
     const sources = new Map();
-    for (const [path, data] of Object.entries(pack.assets || {})) {
+    for (const [path, data] of Object.entries({ ...EmailPacks.blank?.assets, ...pack.assets })) {
       sources.set(path, 'data:image/' + (path.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + data);
     }
     for (const file of Object.values(uploads)) sources.set(file.path, 'data:' + file.type + ';base64,' + file.data);

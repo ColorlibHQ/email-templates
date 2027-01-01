@@ -46,3 +46,5 @@ while (pending.size) {
 console.log(`All ${total} published files match the checkout at ${base}`);
 await import('./browser.mjs');
 await import('./builder.browser.mjs');
+await import('./home.browser.mjs');
+await import('./composer.browser.mjs');

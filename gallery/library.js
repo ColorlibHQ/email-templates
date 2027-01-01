@@ -1,4 +1,4 @@
-// Explicit browser-local saves. Keep large drafts out of the list and update
+// Browser-local saves. Keep large drafts out of the list and update
 // the index and its corresponding draft in a single transaction.
 (() => {
   'use strict';
@@ -7,12 +7,19 @@
 
   function connect() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open('colorlib-email-workbench', 1);
-      request.onupgradeneeded = () => {
-        const entries = request.result.createObjectStore('entries', { keyPath: 'id', autoIncrement: true });
-        entries.createIndex('mode', 'mode');
-        entries.createIndex('name', ['mode', 'key'], { unique: true });
-        request.result.createObjectStore('drafts');
+      const request = indexedDB.open('colorlib-email-workbench', 2);
+      request.onupgradeneeded = event => {
+        const db = request.result;
+        if (event.oldVersion < 1) {
+          const entries = db.createObjectStore('entries', { keyPath: 'id', autoIncrement: true });
+          entries.createIndex('mode', 'mode');
+          entries.createIndex('name', ['mode', 'key'], { unique: true });
+          db.createObjectStore('drafts');
+        }
+        // Existing snapshots with inline uploads remain readable. They use
+        // shared images the next time their owner explicitly updates them.
+        db.createObjectStore('images');
+        request.transaction.objectStore('entries').createIndex('images', 'images', { multiEntry: true });
       };
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve(request.result);
@@ -23,36 +30,113 @@
     });
   }
 
+  // Hash before opening a transaction. Immutable upload objects survive
+  // ordinary copy edits, so typing does not re-hash or rewrite image bytes.
+  const keys = new WeakMap();
+  function bytes(data) {
+    if (Uint8Array.fromBase64) return Uint8Array.fromBase64(data);
+    const raw = atob(data), result = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) result[i] = raw.charCodeAt(i);
+    return result;
+  }
+
+  async function detach(draft, files) {
+    if (!crypto.subtle) return draft;
+    async function reference(file) {
+      if (!file) return null;
+      let key = keys.get(file);
+      if (!key) {
+        const digest = await crypto.subtle.digest('SHA-256', bytes(file.data));
+        key = btoa(String.fromCharCode(...new Uint8Array(digest)));
+        keys.set(file, key);
+      }
+      files.set(key, file);
+      const { data, ...rest } = file;
+      return { ...rest, image: key };
+    }
+    if (draft.fields) {
+      const fields = await Promise.all(draft.fields.map(async f => ({ ...f, upload: await reference(f.upload) })));
+      return { ...draft, fields };
+    }
+    if (!draft.state.uploads) return draft;
+    const uploads = {};
+    for (const [i, file] of Object.entries(draft.state.uploads)) uploads[i] = await reference(file);
+    return { ...draft, state: { ...draft.state, uploads } };
+  }
+
+  function base64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function attach(draft, reads) {
+    const uploads = draft.fields ? draft.fields.map(f => f.upload) : Object.values(draft.state.uploads || {});
+    const loaded = new Map();
+    for (const file of uploads) {
+      if (!file?.image) continue;
+      const key = file.image;
+      if (!loaded.has(key)) loaded.set(key, await base64(reads.get(key).result));
+      file.data = loaded.get(key);
+      delete file.image;
+      keys.set(file, key);
+    }
+    return draft;
+  }
+
   async function store(mode, action, previous, next, draft) {
+    const files = new Map(), reads = new Map();
+    if (draft) draft = await detach(draft, files);
     const db = await connect();
     try {
       const read = action === 'list' || action === 'open';
-      const tx = db.transaction(['entries', 'drafts'], read ? 'readonly' : 'readwrite');
-      const entries = tx.objectStore('entries'), drafts = tx.objectStore('drafts');
+      const tx = db.transaction(['entries', 'drafts', 'images'], read ? 'readonly' : 'readwrite');
+      const entries = tx.objectStore('entries'), drafts = tx.objectStore('drafts'), images = tx.objectStore('images');
       return await new Promise((resolve, reject) => {
         let result;
-        tx.oncomplete = () => resolve(result.result);
+        tx.oncomplete = () => resolve(reads.size ? attach(result.result, reads) : result.result);
         tx.onabort = () => reject(tx.error || new Error('conflict'));
-        function run() {
+        function run(old) {
           if (action === 'open') {
             result = drafts.get(previous.id);
+            for (const key of old.images || []) reads.set(key, images.get(key));
             return;
           }
           if (action === 'delete') {
             entries.delete(previous.id);
             drafts.delete(previous.id);
           } else if (next) {
+            if (draft) next = { ...next, images: [...files.keys()] };
             const write = entries.put(next);
             if (draft) write.onsuccess = () => drafts.put(draft, write.result);
+            if (action === 'autosave') result = write;
           }
-          result = entries.index('mode').getAll(mode);
+          // Check ownership after the entry change, inside the same transaction.
+          // Deleting an autosave cannot orphan a named project or a saved block.
+          if (draft || action === 'delete') {
+            for (const [key, file] of files) {
+              if (old?.images?.includes(key)) continue;
+              const found = images.getKey(key);
+              found.onsuccess = () => {
+                if (!found.result) images.put(new Blob([bytes(file.data)], { type: file.type }), key);
+              };
+            }
+            for (const key of old?.images || []) {
+              if (files.has(key)) continue;
+              const count = entries.index('images').count(key);
+              count.onsuccess = () => { if (!count.result) images.delete(key); };
+            }
+          }
+          if (!result) result = entries.index('mode').getAll(mode);
         }
         if (!previous) return run();
         // A second tab may have changed the item since the dialog opened.
         const check = entries.get(previous.id);
         check.onsuccess = () => {
-          if (check.result?.revision !== previous.revision) return tx.abort();
-          run();
+          if (check.result?.mode !== mode || check.result.revision !== previous.revision) return tx.abort();
+          run(check.result);
         };
       });
     } finally { db.close(); }
@@ -81,6 +165,7 @@
   }
   function templateName(id) {
     if (id === 'account') return 'Account kit';
+    if (id === 'blank') return 'Blank email';
     const row = EmailCatalog.find(t => String(t.id) === id);
     return row ? row.name + ' · ' + row.id : '';
   }
@@ -306,5 +391,9 @@
     run('list');
   }
 
-  globalThis.EmailLibrary = { open };
+  globalThis.EmailLibrary = {
+    open, store,
+    list: async () => (await store('projects', 'list')).sort((a, b) => b.updated - a.updated),
+    read: row => store('projects', 'open', row),
+  };
 })();
