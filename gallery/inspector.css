@@ -45,6 +45,20 @@
 .style-field .segments button:hover { color:var(--primary) }
 .block-style button svg { width:16px; height:16px }
 .style-grid [data-style=reset] { padding:9px; font-size:13px; color:var(--primary); margin-top:2px }
+.block-contrast {
+  border-radius:9px; background:var(--paper); padding:9px 10px 6px; font-size:12px;
+  line-height:1.35; color:#424255; font-variant-numeric:tabular-nums;
+}
+.block-contrast > div {
+  display:grid; grid-template-columns:minmax(0,1fr) 91px 52px; gap:4px;
+  align-items:center; min-height:32px; border-radius:4px;
+}
+.block-contrast .contrast-head { min-height:18px; margin-bottom:3px; color:var(--muted) }
+.contrast-head strong { color:var(--ink); font-size:13px; font-weight:610 }
+.block-contrast .contrast-low { color:#913e13; font-weight:560 }
+.contrast-pass { color:#086344; justify-self:center }
+.block-contrast button { font-size:12px; color:var(--primary); border-color:#d6cdfc; gap:5px; padding:5px 3px; border-radius:7px }
+.block-contrast button span { width:13px; height:13px; border-radius:4px; border:1px solid #191a2b33 }
 .column-config { display:grid; gap:10px; margin-bottom:18px }
 .column-head { justify-content:space-between; gap:10px; flex-wrap:wrap }
 .column-head button { gap:6px; font-size:13px; padding:9px; color:var(--primary) }
@@ -83,6 +97,8 @@
 @media (max-width:760px) {
   .style-value,.palette-original { min-height:42px }
   .style-value input,.style-value input[type=text] { font-size:16px }
+  .block-contrast > [data-contrast] { min-height:39px }
+  .block-contrast button { min-height:35px }
   #panel .style-field select { height:42px }
   .style-field .segments button { padding:10px 4px }
 }

@@ -107,14 +107,17 @@
         !state.hidden.includes(pack.fields[link].section) && ['', '#'].includes(EmailCore.valueOf(pack, state, link));
       // Leave custom links alone. Only an unset primary action is dynamic.
       const values = { ...state.values };
-      if (worker && [state.brand, ...Object.values(values)].some(v => v.includes(actionTag))) {
-        throw new Error('Remove the reserved action tag from your content.');
-      }
       if (fallback >= 0 && !Object.hasOwn(values, fallback)) {
         const url = EmailCore.valueOf(pack, state, link);
         values[fallback] = dynamic ? actionTag : EmailCore.validURL(url) ? url : '#';
       }
       output = EmailCore.render(pack, { ...state, values }, false, dynamic ? link : -1);
+      if (worker) {
+        const reserved = output.active.find(f => state.values[f.index]?.includes(actionTag));
+        if (reserved || state.brand.includes(actionTag)) {
+          throw Object.assign(new Error('Remove the reserved action tag from your content.'), { field: reserved?.index ?? 'brand' });
+        }
+      }
     }
     let { subject, html, text } = output;
     if (pack.otpSection != null) {

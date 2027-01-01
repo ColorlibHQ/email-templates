@@ -11,7 +11,7 @@
     return saved + 'Review the unsubscribe link in Mautic before use.';
   }
 
-  function mount(panel, { local, project, subject, imageCount, issues, onImages, saveDraft, openDraft }) {
+  function mount(panel, { local, project, subject, imageCount, check, onImages, saveDraft, openDraft }) {
     const { escape } = EmailCore;
     const transactional = EmailDelivery.transactional(project.id);
     const count = imageCount || 0;
@@ -30,6 +30,7 @@
 npm run workbench -- /path/to/private.env</code>
         <a id="platform-help" target="_blank" rel="noopener noreferrer">Setup instructions ↗</a>
       </div>
+      <div class="delivery-check" id="platform-checks"></div>
       <div id="platform-form">
         <p id="platform-account"></p>
         <label class="field">Action
@@ -44,7 +45,7 @@ npm run workbench -- /path/to/private.env</code>
         <p id="audience-note"></p>
         <p id="platform-note"></p>
         <p id="asset-note"></p>
-        ${issues.length ? `<details id="platform-checks"><summary>Review before sending (${issues.length})</summary><ul>${issues.map(s => '<li>' + escape(s) + '</li>').join('')}</ul></details>` : ''}
+
         <button id="platform-save" class="primary"></button>
         <p id="platform-result" role="status"></p>
         <div id="hosted-images" hidden>
@@ -65,7 +66,7 @@ npm run workbench -- /path/to/private.env</code>
     const action = $('platform-operation'), title = $('platform-name'), audience = $('platform-audience');
     const save = $('platform-save'), result = $('platform-result');
     title.value = subject.slice(0, 100);
-    let provider, waiting = false, completed = false;
+    let provider, waiting = false, completed = false, blocked = false;
 
     async function request(values) {
       if (provider === 'mautic' && !['template', 'images'].includes(values.operation)) {
@@ -87,7 +88,7 @@ npm run workbench -- /path/to/private.env</code>
       save.textContent = waiting ? 'Working…' : images ? 'Upload images' :
         (count ? 'Upload & save ' : 'Save ') + (provider === 'mautic' ? 'unpublished email'
           : action.value === 'campaign' ? 'campaign draft' : 'template');
-      save.disabled = waiting || completed || !options?.[provider]?.ready || (!images && !title.value.trim()) ||
+      save.disabled = blocked || waiting || completed || !options?.[provider]?.ready || (!images && !title.value.trim()) ||
         (action.value === 'campaign' && !audience.value) ||
         (provider === 'plunk' && !options?.plunk?.from && !images);
     }
@@ -123,6 +124,8 @@ npm run workbench -- /path/to/private.env</code>
       $('audience-field').hidden = !campaign;
       $('audience-note').textContent = '';
       audience.replaceChildren();
+      blocked = check($('platform-checks'), provider, action.value);
+      updateButton();
       if (!config?.ready) {
         const keys = mautic ? 'MAUTIC_URL and either MAUTIC_ACCESS_TOKEN or both MAUTIC_USER and MAUTIC_PASSWORD'
           : plunk ? 'PLUNK_API_KEY and PLUNK_FROM' : 'LISTMONK_URL, LISTMONK_USER and LISTMONK_TOKEN';
@@ -135,7 +138,6 @@ npm run workbench -- /path/to/private.env</code>
       }
       $('platform-account').textContent = config.host + (config.from ? ' · ' + config.from : '');
       $('platform-title').hidden = images;
-      if ($('platform-checks')) $('platform-checks').hidden = images;
       $('asset-note').textContent = count
         ? count + ' local image' + (count === 1 ? '' : 's') + ' will be public on ' + names[provider] +
           (mautic ? ' even if the email stays unpublished.' : '.') + ' Existing uploads from this session are reused.'

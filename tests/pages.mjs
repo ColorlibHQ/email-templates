@@ -49,3 +49,6 @@ await import('./builder.browser.mjs');
 await import('./home.browser.mjs');
 await import('./composer.browser.mjs');
 await import('./layouts.browser.mjs');
+await import('./checks.browser.mjs');
+await import('./previews.browser.mjs');
+await import('./design-contrast.browser.mjs');

@@ -33,6 +33,8 @@
     let mode = 'preview', width = 'desktop', tab = 'design', section = null;
     let activeFrame, pendingScroll = 0, selectedSection = null, output, frameTimer;
     let lastInput, lastTime = 0;
+    let reviewTarget = kit ? EmailChecks.accountTarget(state) : 'source', reviewOperation = 'template';
+    let design = [], report;
     const undo = [], redo = [];
     function historyButtons() {
       $('undo').disabled = !undo.length;
@@ -118,6 +120,7 @@
       </div>
       <button id="jump" data-action="jump">Preview email ${icon('arrow')}</button>`;
     activeFrame = $('mail');
+    const previews = EmailPreviews.mount(root, () => { display(); panel(false); });
     function updateLayout() {
       layout = kit ? pack : EmailCore.expand(pack, state);
       marked = EmailInline.annotate(layout, kit);
@@ -159,14 +162,16 @@
           lines: ['copy', 'button', 'preview'].includes(f.type) && (original.length > 36 || val.includes('\n')) ?
             Math.min(7, Math.ceil(original.length / 37) + 1) : 0,
           placeholder: image ? original : isUrl ? 'https://…' : blank && index < 2 ? ['Your subject line', 'Add preview text'][index] : '',
-          hint: '',
+          hint: f.type === 'alt' ? 'Leave empty only for decorative images.' : '',
         });
       if (!image) return control + profileOptions(index, f);
       const uploaded = state.uploads[index];
       const data = uploaded ? uploaded.data : EmailCore.asset(pack, f.raw);
       const mime = uploaded?.type || (f.raw.endsWith('.png') ? 'image/png' : 'image/jpeg');
       const src = uploaded || val === original || invalid ? 'data:' + mime + ';base64,' + data : escape(val);
-      return `<div class="asset">${control}<div class="file-row"><img alt="" referrerpolicy="no-referrer" src="${src}"><label class="pick-file">Replace image<input class="sr" type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-upload="${index}"></label>
+      const thumb = previews.options.imagesOff ? '<span class="thumb-off">Images off</span>'
+        : '<img alt="" referrerpolicy="no-referrer" src="' + src + '">';
+      return `<div class="asset">${control}<div class="file-row">${thumb}<label class="pick-file">Replace image<input class="sr" type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-upload="${index}"></label>
           ${uploaded || val !== original ? `<button data-action="original" data-value="${index}">Restore</button>` : ''}
         </div></div>`;
     }
@@ -207,6 +212,9 @@
           <p class="hint">Previews and tests use a sample. Your app supplies six digits when sending. Match the expiry text to your sign-in settings. The ZIP includes Supabase and Postmark formats.</p>` : ''}
         <hr><button class="next" data-action="next">${kit ? 'Edit messages' : 'Edit sections'} ${icon('arrow')}</button>`;
     }
+    function contrastContext() {
+      return { type: EmailStyles.source(pack, state, section), overrides: state.styles?.[section], state, pack };
+    }
     function sectionsPanel() {
       if (kit) {
         return `<h2>Messages</h2>${select('message', 'Choose an email', state.messages.map((m, n) => [n, m.name]), message)}
@@ -224,7 +232,7 @@
         const style = EmailStyles.effective(type, overrides, state.accent);
         if (style.reversed) controls.push(...controls.splice(0, 6));
         content = EmailInspector.panel(type, style, controls, EmailStyles.appearance(overrides),
-          styleSection === section || !controls.length);
+          styleSection === section || !controls.length, contrastContext());
       }
       const copy = section >= pack.sections.length;
       const repeat = copy || EmailCore.repeatable(pack, section);
@@ -243,8 +251,8 @@
     function changeStyle(key, value) {
       const next = key === 'reset' ? EmailStyles.reset(pack, state, section)
         : key === 'swap' ? EmailStyles.swap(pack, state, section)
-        : EmailStyles.update(pack, state, section, { [key]: value });
-      const redraw = ['reset', 'swap', 'left', 'right'].includes(key);
+        : EmailStyles.update(pack, state, section, key === 'contrast' ? value : { [key]: value });
+      const redraw = ['reset', 'swap', 'left', 'right', 'contrast'].includes(key);
       const continuous = !redraw && !['align', 'ratio', 'font'].includes(key);
       remember(continuous ? 'style-' + section + '-' + key : '');
       state = next;
@@ -282,7 +290,14 @@
     function chooseBlock() {
       if (limit()) return;
       EmailBlocks.choose(pack,
-        source => addSection(EmailCore.insert(pack, state, source, section)),
+        source => {
+          let next = EmailCore.insert(pack, state, source, section);
+          if (EmailCore.portable(source)) {
+            const colors = EmailContrast.defaults(source, next, pack);
+            next = EmailStyles.update(pack, next, layout.sections.length, colors);
+          }
+          addSection(next);
+        },
         block => addSection(EmailBlocks.apply(pack, state, block, section)));
     }
     function addSection(next, fresh = true) {
@@ -331,43 +346,68 @@
       moveSection(+dragging, state.order.indexOf(+row.dataset.section));
       root.ondragend();
     };
-    function issues(delivery = false) {
-      const problems = [];
-      if (!state.brand.trim()) problems.push('Enter a brand name.');
-      if (kit) {
-        if (/[{}]/.test(state.brand)) problems.push('Remove braces from the brand name.');
-        for (const msg of state.messages) {
-          if (Object.keys(providerFields).some(key => !msg[key].trim() || /[{}]/.test(msg[key]))) {
-            problems.push(msg.name + ' needs complete fields without braces.');
-          }
-        }
-      } else {
-        const links = output.active.filter(f => f.type === 'link');
-        const incomplete = links.filter(f => f.value === '#' || !f.value);
-        const invalid = output.active.filter(f => f.type === 'link' && !validURL(f.value) ||
-          f.type === 'image' && f.value !== f.raw && !validURL(f.value, true));
-        if (EmailCore.empty(pack, state)) problems.push('Add a block or show a hidden section.');
-        if (!output.subject.trim()) problems.push('Add a subject.');
-        if (incomplete.length) problems.push(incomplete.length + ' unfinished link' + (incomplete.length === 1 ? '' : 's') + '.');
-        if (invalid.length) problems.push(invalid.length + ' invalid URL(s). Exports use the original destination.');
-        if (output.images.size && !delivery) problems.push('Host local images before sending or import them with your provider.');
-        if (output.active.some(f => (f.type === 'copy' || f.type === 'link') && /Duden|lorem ipsum|consonantia|blind texts|strata\.app\/reset|@example\.com|203 Fake St|548 Market St|123 Main Street/i.test(f.value))) problems.push('Replace the sample copy or contact details.');
-        if (pack.otpSection != null && !EmailCore.validOTP(output)) problems.push(EmailCore.otpError);
-        if (pack.fields.some(f => /unsubscribe/i.test(f.raw)) && !output.active.some(f => /unsubscribe/i.test(f.value))) {
-          problems.push('Check the missing unsubscribe link.');
-        }
-      }
-      if (new Blob([output.html]).size > 85000) problems.push('Large HTML. Check for clipping after import.');
-      return problems;
+    function checkFor(destination = reviewTarget, operation = reviewOperation) {
+      return EmailChecks.inspect(pack, state, { destination, operation, output, message, design });
     }
     function checksPanel() {
-      const links = kit ? [] : output.active.filter(f => f.type === 'link');
-      return `<h2>Before sending</h2><div id="checks-list"></div>
-        <p class="hint">${kit ? 'Test the authentication flow with a staging account.' : 'You can download a draft at any time. Replace demo images, contact details and placeholders. Configure unsubscribe links with your provider.'} Verify the result in real inboxes.</p>
-        ${links.length ? '<hr><h2>Links</h2><p class="hint">Use http, https, mailto or tel destinations. Blank links export as #.</p>' : ''}
-        ${links.map(f => `<button class="jump-link" data-action="locate" data-value="${f.index}">${escape(sectionName(f.section))}${icon('arrow')}</button>` + fieldControl(f.index)).join('')}`;
+      const links = kit || reviewOperation === 'images' ? [] : output.active.filter(f => f.type === 'link');
+      return EmailChecksUI.picker(pack, reviewTarget, reviewOperation, output.images?.size) +
+        (links.length ? '<hr><h2>Links</h2><p class="hint">Use http, https, mailto or tel. Leave provider-managed fields blank for automatic replacement.</p>' : '') +
+        links.map(f => `<button class="jump-link" data-action="locate" data-value="${f.index}">${escape(sectionName(f.section))}${icon('arrow')}</button>` +
+          fieldControl(f.index)).join('');
     }
-
+    function reviewKitDestination() {
+      reviewTarget = EmailChecks.accountTarget(state);
+    }
+    function review(destination, operation) {
+      reviewTarget = destination;
+      reviewOperation = operation || 'template';
+      tab = 'checks';
+      section = null;
+      showEditor();
+      panel();
+      $('check-target').focus({ preventScroll: true });
+    }
+    function finding(action, item) {
+      if (!item) return;
+      const { field, palette, patch } = item;
+      if (action === 'fix-color' || action === 'decorative') {
+        remember();
+        if (patch) state = EmailStyles.update(pack, state, item.section, patch);
+        else state.values[field] = '';
+        changed(true);
+        const focus = $('checks-list').querySelector('[data-action="finding"]') || $('check-target');
+        focus.focus({ preventScroll: true });
+        notice(patch ? 'Contrast updated. Undo to restore.' : 'Decorative image. Undo to restore.');
+        return;
+      }
+      const n = !kit && field != null && field !== 'brand' ? layout.fields[field]?.section : item.section;
+      if (action === 'fix-accent') {
+        selectField(null, 'brand', false);
+        $('hex').focus();
+      } else if (action === 'fix-palette') {
+        paletteOpen = true;
+        selectField(null, 'brand', false);
+        const swatch = root.querySelector('[data-palette="' + palette + '"]');
+        swatch?.click();
+        root.querySelector('[data-palette-hex]')?.focus();
+      } else if (patch) {
+        styleSection = n;
+        selectField(n, null, false);
+        root.querySelector('[data-contrast="' + item.pair + '"]')?.focus();
+      } else if (kit) {
+        if (item.message != null && message !== item.message) {
+          message = item.message;
+          display();
+          persist();
+        }
+        selectField(null, field, false);
+      } else if (n >= 0 || field != null) {
+        selectField(n >= 0 ? n : null, field, false);
+        if (field == null) root.querySelector('.back-link')?.focus();
+      }
+      if (n >= 0) reveal(n);
+    }
     function panel(reset = true) {
       if (!kit && section !== null && (!state.order.includes(section) || state.hidden.includes(section))) section = null;
       if (split() && tab === 'sections' && section === null) section = state.order.find(n => !state.hidden.includes(n));
@@ -392,7 +432,13 @@
         details.ontoggle = () => {
           if (details.isConnected) styleSection = details.open ? section : null;
         };
-        EmailInspector.bind($('panel'), changeStyle);
+        const context = contrastContext();
+        EmailInspector.bind($('panel'), (key, value) => {
+          styleSection = details.open ? section : null;
+          const customized = changeStyle(key, value);
+          Object.assign(context, contrastContext());
+          return customized;
+        }, context);
       }
       $('panel').scrollTop = reset ? 0 : scroll;
       if (tab === 'checks') checkStatus();
@@ -423,20 +469,20 @@
       $('outline').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
     }
     function checkStatus() {
-      const list = issues();
+      report = checkFor();
       if ($('preset')) $('preset').value = String(EmailCore.presetIndex(pack, state));
       const label = !kit ? 'Download ZIP' : state.destination === 'cloudflare' ? 'Download Worker' : 'Download kit';
       $('zip').setAttribute('aria-label', label);
       $('zip').title = label;
       $('zip').querySelector('span').textContent = label;
-      $('zip').disabled = kit ? list.length > 0 : EmailCore.empty(pack, state) || (pack.otpSection != null && !EmailCore.validOTP(output));
+      // Changing the review target must never disable an unrelated download.
+      $('zip').disabled = kit ? EmailChecks.accountErrors(state).length > 0 :
+        EmailCore.empty(pack, state) || (pack.otpSection != null && !EmailCore.validOTP(output));
       for (const button of $('source-actions').querySelectorAll('button')) button.disabled = $('zip').disabled;
-      $('status').classList.toggle('warn', !!list.length);
-      $('status').textContent = list.length ? list.length + ' to review' : 'Checks passed';
-      if ($('checks-list')) {
-        $('checks-list').innerHTML = list.length ? '<ul>' + list.map(v => '<li>' + escape(v) + '</li>').join('') + '</ul>' :
-          '<p class="ok">Local checks passed</p>';
-      }
+      $('status').classList.toggle('warn', !!report.count);
+      $('status').textContent = EmailChecksUI.summary(report);
+      $('status').title = 'Smart Checks · ' + EmailChecks.destinations(pack)[reviewTarget];
+      if ($('checks-list')) EmailChecksUI.paint($('checks-list'), report, pack, state, sectionName);
     }
     function scrollFrame() {
       const doc = activeFrame.contentDocument;
@@ -447,6 +493,9 @@
       } else activeFrame.contentWindow?.scrollTo(0, pendingScroll);
       if (!doc) return;
       highlight();
+      design = EmailDesignContrast.inspect(doc, pack, state);
+      checkStatus();
+      if (previews.sampling) return;
       EmailInline.bind(doc, {
         select: selectField,
         edit(key, value) {
@@ -466,16 +515,20 @@
     function display(debounce = false, keepFrame = false) {
       output = kit ? AccountKit.render(state.messages[message], state, pack) : EmailCore.render(layout, state);
       const viewing = mode === 'preview';
+      const sample = viewing ? previews.sample(state) : state;
+      const shown = sample === state ? output : kit ? AccountKit.render(sample.messages[message], sample, pack)
+        : EmailCore.render(layout, sample);
       $('stage').classList.toggle('source', !viewing);
       if (blank) $('canvas-start').hidden = !viewing || !EmailCore.empty(pack, state) || limit();
       $('devices').hidden = !viewing;
       $('source-actions').hidden = viewing;
       $('code').hidden = viewing;
-      $('mail-title').textContent = output.subject || 'Add subject';
-      $('mail-preview').textContent = output.preheader || 'Add preview text';
+      $('mail-title').textContent = shown.subject || 'Add subject';
+      $('mail-preview').textContent = shown.preheader || 'Add preview text';
+      previews.update(shown, sample.brand, viewing);
       $('stage').classList.toggle('phone', width === 'mobile' && viewing);
       $('render-info').textContent = (new Blob([output.html]).size / 1000).toFixed(1) + ' kB HTML · ' +
-        (kit ? state.messages[message].name : viewing ? 'Click to edit' : 'Source');
+        (viewing && previews.sampling ? previews.caption : kit ? state.messages[message].name : viewing ? 'Click to edit' : 'Source');
       checkStatus();
       clearTimeout(frameTimer);
       if (keepFrame) return;
@@ -486,12 +539,13 @@
       frameTimer = setTimeout(() => {
         if (!activeFrame.isConnected) return;
         pendingScroll = activeFrame.contentWindow?.scrollY || 0;
-        const html = kit ? AccountKit.render(state.messages[message], state, marked).html : EmailCore.render(marked, state, true).html;
-        activeFrame.srcdoc = preview(html, pack, state.uploads);
+        const html = kit ? AccountKit.render(sample.messages[message], sample, marked).html : EmailCore.render(marked, sample, true).html;
+        activeFrame.srcdoc = preview(html, pack, state.uploads, previews.options);
       }, debounce ? 130 : 0);
     }
     function changed(rebuild = false, debounce = false) {
       if (rebuild) updateLayout();
+      if (mode !== 'preview') design = [];
       persist();
       display(debounce);
       if (rebuild) panel(false);
@@ -583,7 +637,8 @@
     }
     function delivery() {
       EmailSend.open({
-        pack, project: EmailDelivery.project(pack, state, message), subject: output.subject, issues: issues(true), imageCount: output.images?.size,
+        pack, project: EmailDelivery.project(pack, state, message), subject: output.subject, imageCount: output.images?.size,
+        checkFor, review,
         onImages(images) {
           const hosted = new Map(images.map(({ path, url }) => [path, url]));
           const replacements = output.active.filter(f => f.type === 'image').map(f => {
@@ -612,7 +667,7 @@
       files['LICENSE-MIT'] = EmailPacks.common.license;
       const name = kit ? 'account-kit-' + state.destination : filename(id) + '-custom';
       download(name + '.zip', EmailZip.create(files));
-      notice(issues().length ? 'Draft ZIP ready. See Checks before sending.' : 'Your ZIP is ready.');
+      notice(checkFor(kit ? EmailChecks.accountTarget(state) : 'source', 'template').count ? 'Draft ZIP ready. See Checks before sending.' : 'Your ZIP is ready.');
     }
     async function copy() {
       try {
@@ -630,7 +685,12 @@
     root.onchange = event => {
       const target = event.target;
       const value = target.value;
-      if (target.dataset.upload) upload(target);
+      if (target.id === 'check-target') review(value);
+      else if (target.id === 'check-operation') {
+        reviewOperation = value;
+        panel(false);
+        $('check-operation').focus({ preventScroll: true });
+      } else if (target.dataset.upload) upload(target);
       else if (target.id === 'preset') {
         if (EmailCore.presetIndex(pack, state) === -1 &&
             !confirm('Replace your custom text for this preset? Your brand, links and layout will stay the same.')) {
@@ -644,11 +704,14 @@
       } else if (target.id === 'pick') location.hash = value === 'account' ? 'workbench' : 'edit/' + value;
       else if (target.id === 'message') { message = Number(value); persist(); lastInput = ''; display(); panel(); }
       else if (['destination', 'headings'].includes(target.id)) {
-        remember(); state[target.id] = value; changed(true);
+        remember(); state[target.id] = value;
+        if (target.id === 'destination') reviewKitDestination();
+        changed(true);
       } else if (target.id === 'hex') swatches();
       else if (!kit && layout.fields[target.dataset.key]?.type === 'image') {
         const original = layout.fields[target.dataset.key].raw;
         const thumb = target.closest('.asset').querySelector('img');
+        if (!thumb) return;
         if (validURL(value, true)) thumb.src = value;
         else thumb.src = 'data:image/' + (original.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + EmailCore.asset(pack, original);
       }
@@ -661,6 +724,10 @@
       const n = Number(b.closest('[data-section]')?.dataset.section);
       if (action === 'projects' || action === 'brands') library(action);
       if (action === 'inbox') selectField(null, value, false);
+      if (['finding', 'fix-color', 'decorative', 'fix-palette', 'fix-accent'].includes(action)) {
+        finding(action, report.items[Number(value)]);
+      }
+      if (action === 'size-section') finding(action, { section: Number(value) });
       if (action === 'locate') {
         const n = layout.fields[value].section;
         selectField(n, value, false);
@@ -735,13 +802,17 @@
         root.querySelector('[data-section="' + n + '"] [data-action="' + action + '"]')?.focus({ preventScroll: true });
       }
       if (action === 'reset' && confirm('Restore the original design and content?')) {
-        remember(); state = fresh(); section = null; message = 0; changed(true);
+        remember(); state = fresh(); section = null; message = 0;
+        if (kit) reviewKitDestination();
+        changed(true);
       }
       if (action === 'undo' || action === 'redo') {
         const [from, to] = action === 'undo' ? [undo, redo] : [redo, undo];
         if (from.length) {
           to.push(state);
+          const before = state.destination;
           state = from.pop();
+          if (kit && before !== state.destination) reviewKitDestination();
           lastInput = '';
           changed(true);
           historyButtons();

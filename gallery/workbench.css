@@ -54,8 +54,6 @@
 .pick-file,.file-row button { color:var(--primary); font-size:13px; font-weight:600; cursor:pointer }
 .pick-file:focus-within { outline:2px solid var(--primary) }
 .file-row button { margin-left:auto; background:transparent; border:none; padding:6px 2px; color:var(--muted) }
-#checks-list ul { padding:14px 15px 14px 30px; border-radius:9px; font-size:13px; background:#fff3e4; color:#7f3b12; margin:8px 0 }
-#checks-list li + li { margin-top:5px }
 .jump-link { border:none; padding:3px 0; gap:4px; color:var(--primary); font-size:12px; text-align:left }
 .jump-link svg { width:14px; height:14px }
 .ok { color:#08704c; font-size:14px }

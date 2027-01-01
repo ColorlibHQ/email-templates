@@ -17,7 +17,7 @@
     download('cloudflare-' + project.id + '.zip', EmailZip.create(files));
   }
 
-  function open({ pack, project, subject, issues, imageCount, onImport, onImages }) {
+  function open({ pack, project, subject, checkFor, review, imageCount, onImport, onImages }) {
     const kit = project.id === 'account';
     const allowed = transactional(project.id);
     const dialog = document.createElement('dialog');
@@ -53,13 +53,14 @@
             </div>
             <a href="${help}" target="_blank" rel="noopener noreferrer">Setup instructions ↗</a>
           </div>
-          ${issues.length ? `<details><summary>${issues.length} items to review</summary><ul>${issues.map(s => '<li>' + escape(s) + '</li>').join('')}</ul></details>` : ''}
+          <div class="delivery-check" id="test-checks"></div>
           <button id="send-test" class="primary" hidden></button>
           <p role="status" id="test-result"></p>
         </section>
         ${allowed ? `<section>
           <h3>${icon('cloud')} Cloudflare Workers</h3>
           <p>${kit ? 'All three account emails' : 'Your edited template'} in a ready-to-configure Worker with HTML, plain text and setup instructions. Transactional use only.</p>
+          <div class="delivery-check" id="worker-checks"></div>
           <button id="worker-download">${icon('download')} Download Worker ZIP</button>
         </section>` : ''}
         <section>
@@ -83,6 +84,14 @@
       smtp: 'Send one test email over an encrypted SMTP connection using your own server.',
       cloudflare: 'Use an onboarded domain. Workers Free requires a verified destination address.',
     };
+    function check(node, destination, operation = 'template') {
+      const report = checkFor(destination, operation);
+      EmailChecksUI.delivery(node, report, () => {
+        dialog.close();
+        review(destination, operation);
+      });
+      return report.blocked;
+    }
     let provider;
     function select(id) {
       provider = id;
@@ -94,7 +103,8 @@
       $('transport-hint').textContent = restricted ? 'Cloudflare only supports transactional email. Try the account kit or a transactional template.' : descriptions[id];
       $('setup').hidden = !!local || restricted;
       send.hidden = !config?.ready || restricted;
-      send.disabled = false;
+      $('test-checks').hidden = restricted;
+      send.disabled = restricted || check($('test-checks'), id);
       if (!config || restricted) return;
       if (!config.ready) {
         $('route-info').textContent = config.hint + ' Copy workbench.env.example outside the repository, fill in your settings and restart with the private file.';
@@ -146,6 +156,7 @@
         for (const b of buttons) b.disabled = false;
       }
     };
+    if (allowed) $('worker-download').disabled = check($('worker-checks'), 'worker');
     if (allowed) $('worker-download').onclick = () => {
       try { exportWorker(pack, project); } catch (e) { error(e); }
     };
@@ -182,7 +193,7 @@
     $('export-tab').onclick = () => switchView(false);
     $('platform-tab').onclick = () => switchView(true);
     EmailPlatforms.mount($('platforms'), {
-      local, project, subject, imageCount, issues, saveDraft: $('save-draft').onclick, openDraft: $('open-draft').onclick,
+      local, project, subject, imageCount, check, saveDraft: $('save-draft').onclick, openDraft: $('open-draft').onclick,
       onImages(images) { dialog.close(); onImages(images); },
     });
     $('dismiss').onclick = () => dialog.close();

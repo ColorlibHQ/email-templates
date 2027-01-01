@@ -1,0 +1,52 @@
+/* The review panel uses the editor's existing inspector and scroll area. */
+#checks-list { font-size:13px; overflow-wrap:anywhere; line-height:1.45 }
+#checks-list :is(summary,.check-size > div,.finding button,.check-size button),.delivery-check button {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+#checks-list summary {
+  list-style:none; min-height:44px; cursor:pointer; font-weight:620; font-size:14px;
+}
+#checks-list summary:hover { color:var(--primary) }
+#checks-list summary::-webkit-details-marker { display:none }
+#checks-list summary b {
+  font-variant-numeric:tabular-nums; min-width:21px; text-align:center;
+  padding:2px 6px; border-radius:6px; font-size:12px; font-weight:600;
+  color:#894019; background:#fff1dc; margin-left:auto;
+}
+#checks-list [data-group=block] b { color:#9e252d; background:#ffe9ea }
+#checks-list [data-group=supply] b { color:var(--primary); background:var(--tint) }
+#checks-list [data-group=handled] b { color:#146247; background:#dcf6eb }
+#checks-list > details { border-bottom:1px solid var(--edge); padding:3px 0 }
+#checks-list > details[open] { padding-bottom:10px }
+#checks-list svg,.delivery-check svg { width:16px; height:16px; flex:none }
+#checks-list summary svg { color:var(--muted) }
+#checks-list details[open] > summary svg { transform:rotate(180deg) }
+#checks-list button,.delivery-check button {
+  width:100%; min-width:0; text-align:left; font-size:13px; line-height:1.45; color:var(--ink);
+  padding:9px 10px; white-space:normal; overflow-wrap:anywhere; font-weight:500;
+}
+#checks-list :is(small,.finding span span) { display:block; font-size:12px; font-weight:420; color:var(--muted) }
+#checks-list .check-size { background:var(--paper); padding:12px; border-radius:10px; margin-bottom:9px }
+.check-size > div span { font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums }
+.check-size .size-track { height:6px; background:#e4e3ef; margin:9px 0 7px; border-radius:5px }
+.size-track span { background:var(--violet); height:100%; border-radius:inherit }
+.large .size-track span { background:#bc570e }
+#checks-list .check-size summary { font-size:12px; color:var(--primary); min-height:34px; margin-bottom:-5px }
+#checks-list .check-size button { padding:7px 0; border:0; border-radius:3px; background:transparent; font-size:12px }
+#checks-list .check-size button:hover { color:var(--primary); text-decoration:underline }
+#checks-list .check-size b { flex-shrink:0; font-variant-numeric:tabular-nums; font-weight:550 }
+#checks-list .finding { border-radius:8px; border:1px solid var(--edge); margin-bottom:6px }
+#checks-list .finding > div { padding:9px 10px }
+#checks-list .finding button { border:0; color:var(--ink) }
+#checks-list .finding button + button { border-top:1px solid var(--edge); background:var(--paper); color:var(--primary); border-radius:0 0 8px 8px; justify-content:center }
+#checks-list .finding button:hover { background:var(--tint) }
+.finding strong { display:block; font-weight:600 }
+.finding svg { color:var(--primary) }
+.delivery-check { margin-top:12px }
+.delivery-check button { color:var(--primary); background:var(--tint); justify-content:flex-start; border-color:transparent }
+.delivery-check button svg:last-child { margin-left:auto }
+.delivery-check.blocked button { background:#fff2e1; color:#87401d }
+@media (pointer:coarse) {
+  #checks-list .check-size button,#checks-list .check-size summary,#checks-list .finding button,
+  .delivery-check button { min-height:44px }
+}

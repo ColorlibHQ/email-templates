@@ -8,7 +8,7 @@
     "dev": "node scripts/dev.mjs",
     "downloads": "npm run build && node scripts/downloads.mjs",
     "test": "node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/builder.browser.mjs && node tests/library.browser.mjs && node tests/home.browser.mjs && node tests/recovery.browser.mjs && node tests/composer.browser.mjs && node tests/layouts.browser.mjs && node tests/send.browser.mjs && node tests/providers.browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/builder.browser.mjs && node tests/library.browser.mjs && node tests/home.browser.mjs && node tests/recovery.browser.mjs && node tests/composer.browser.mjs && node tests/layouts.browser.mjs && node tests/checks.browser.mjs && node tests/previews.browser.mjs && node tests/design-contrast.browser.mjs && node tests/send.browser.mjs && node tests/providers.browser.mjs",
     "test:pages": "node tests/pages.mjs",
     "test:integration": "bash tests/integration/run.sh",
     "screenshots": "node scripts/screenshots.mjs"

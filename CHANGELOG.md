@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added Smart Checks with destination-specific validation, links to fields, image description review and HTML size by section.
+- Added live contrast readings, undoable color fixes and preview options for blocked images, system fonts, inbox snippets and long or missing brand names.
 - Added responsive two-column layouts with independent content choices, adjustable widths, spacing and a swap control. Hero, Quote, Callout, Link bar and Spacer bring the shared library to 12 blocks.
 - Added per-block typography, colors, alignment and spacing, plus a palette for editing colors in existing templates. Version 4 drafts preserve layout and styling. Earlier drafts still open.
 - Added Workbench home with recent autosaves, named projects and portable draft import. Browser-local recovery keeps separate drafts for conflicting edits and offers a backup when storage fails.

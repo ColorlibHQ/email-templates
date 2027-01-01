@@ -127,6 +127,26 @@ try {
   await (await choosing).setFiles({ name: draft.suggestedFilename(), mimeType: 'application/json', buffer });
   await page.waitForURL(local + '/#edit/26');
   await page.waitForFunction(() => document.querySelector('#field-brand')?.value === 'Spring Workshop');
+  // An authored Mautic tag blocks only the affected export. The dialog
+  // should take us back to the exact field without contacting any provider.
+  const subject = await page.inputValue('#field-0');
+  await page.fill('#field-0', 'Workshop {offer}');
+  await platforms();
+  await selectMautic();
+  assert.ok(await page.isDisabled('#platform-save'));
+  assert.ok(await page.isEnabled('#platform-download'));
+  await page.selectOption('#platform-operation', 'images');
+  assert.ok(await page.isEnabled('#platform-save'));
+  await page.selectOption('#platform-operation', 'template');
+  assert.ok(await page.isDisabled('#platform-save'));
+  await click('[data-platform=listmonk]');
+  assert.ok(await page.isEnabled('#platform-save'));
+  await selectMautic();
+  await click('#platform-checks button');
+  await click('[data-group=block] [data-action=finding]');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'field-0');
+  await page.fill('#field-0', subject);
+  assert.equal(calls.length, 0);
   await click('[data-action="tab"][data-value="sections"]');
   await click('[data-section="4"] [data-action="section"]');
   await page.locator('input[data-upload]').first().setInputFiles(fileURLToPath(new URL('../screenshots/01.jpg', import.meta.url)));

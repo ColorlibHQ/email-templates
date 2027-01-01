@@ -88,18 +88,36 @@
   const filename = id => 'template-' + String(id).padStart(2, '0');
   // Keep the viewport, sample links and local image paths out of exported HTML.
   // Never run scripts or load third-party fonts in an editor preview.
-  function preview(html, pack, uploads = {}) {
-    const sources = new Map();
-    for (const [path, data] of Object.entries({ ...EmailPacks.blank?.assets, ...pack.assets })) {
-      sources.set(path, 'data:image/' + (path.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + data);
+  function preview(html, pack, uploads = {}, { imagesOff, systemFonts } = {}) {
+    let style = systemFonts ? 'body,body *{font-family:system-ui,sans-serif!important}' : '';
+    html = html.replace(/<link\b[^>]*>|@import\s+url\([^)]*\);/gi, '')
+      .replace(/<a\b[^>]*>/gi, tag => tag.replace(/ href="[^"]*"/g, ''));
+    if (imagesOff) {
+      // Remove references before parsing the frame, including MJML's VML
+      // and CSS backgrounds. Keep alt text and the inspector's field target.
+      style += '.preview-alt{display:block;box-sizing:border-box;padding:6px;border:1px dashed #b3b5c4;' +
+        'background:#f6f7fa;color:#41465d;font:12px/1.4 system-ui,sans-serif;text-align:center;overflow-wrap:anywhere}';
+      html = html.replace(/<style\b[^>]*>[\s\S]*?<\/style>|<[a-z][\w:-]*\b[^>]*>/gi, tag => {
+        if (/^<img\b/i.test(tag)) {
+          const field = tag.match(/\sdata-field="\d+"/)?.[0] || '';
+          const alt = tag.match(/\salt="([^"]*)"/i)?.[1] || '';
+          return '<span class="preview-alt"' + field + '>' + EmailCore.escape(EmailCore.unescape(alt)) + '</span>';
+        }
+        return tag.replace(/\s(?:src|srcset|background|poster)="[^"]*"/gi, '')
+          .replace(/url\([^)]*\)/gi, 'none');
+      });
+    } else {
+      const sources = new Map();
+      for (const [path, data] of Object.entries({ ...EmailPacks.blank?.assets, ...pack.assets })) {
+        sources.set(path, 'data:image/' + (path.endsWith('.png') ? 'png' : 'jpeg') + ';base64,' + data);
+      }
+      for (const file of Object.values(uploads)) sources.set(file.path, 'data:' + file.type + ';base64,' + file.data);
+      html = html.replace(/(?<=["'(])images\/[\w.-]+/g, name => sources.get(name) || name);
     }
-    for (const file of Object.values(uploads)) sources.set(file.path, 'data:' + file.type + ';base64,' + file.data);
-    const policy = "default-src 'none'; img-src data: https: http:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
-    return html
-      .replace(/<link\b[^>]*>|@import\s+url\([^)]*\);/gi, '')
-      .replace(/<a\b[^>]*>/gi, tag => tag.replace(/ href="[^"]*"/g, ''))
-      .replace(/(?<=["'(])images\/[\w.-]+/g, name => sources.get(name) || name)
-      .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '"><meta name="referrer" content="no-referrer">');
+    const images = imagesOff ? "'none'" : 'data: https: http:';
+    const policy = "default-src 'none'; img-src " + images + "; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'";
+    return html.replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="' + policy + '"><meta name="referrer" content="no-referrer">')
+      .replace('</head>', (style ? '<style>' + style + '</style>' : '') + '</head>');
   }
 
   globalThis.EmailUI = { icon, notice, download, load, filename, preview };

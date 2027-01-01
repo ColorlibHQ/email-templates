@@ -78,8 +78,32 @@
       <fieldset class="column-content"><legend>Right column</legend>${controls.slice(6).join('')}</fieldset>`;
   }
 
-  function panel(type, style, controls, customized, expanded) {
+  function contrastPairs(context) {
+    if (!context) return [];
+    const { type, overrides, state, pack } = context;
+    return EmailContrast.pairs(type, overrides, state, pack);
+  }
+
+  function contrastRows(pairs) {
+    const rows = pairs.map(({ label, ratio, min, patch }) => {
+      // Never round a failing value up to the displayed minimum.
+      const score = (Math.floor(ratio * 100) / 100).toFixed(2);
+      let action = `<span class="contrast-pass">${icon('check')}<span class="sr">Pass</span></span>`;
+      if (ratio < min) {
+        const color = label === 'Button text' ? EmailCore.ink(patch.accent) : Object.values(patch)[0];
+        const title = 'Fix ' + label.toLowerCase() + ' contrast with ' + color.toUpperCase();
+        action = `<button type="button" data-fix-contrast="${label}" title="${title}" aria-label="${title}">
+          <span style="background:${color}"></span>Fix</button>`;
+      }
+      return `<div data-contrast="${label}" tabindex="-1" class="${ratio < min ? 'contrast-low' : ''}">
+        <span>${label}</span><span>${score}:1 / ${min}:1</span>${action}</div>`;
+    });
+    return `<div class="contrast-head"><strong>Contrast</strong><span>Ratio / AA min.</span></div>${rows.join('')}`;
+  }
+
+  function panel(type, style, controls, customized, expanded, context) {
     const has = key => Object.hasOwn(style, key);
+    const pairs = contrastPairs(context);
     const colors = {
       background: 'Background', color: type === 'divider' ? 'Line color' : 'Text color',
       headingColor: type === 'quote' ? 'Attribution' : 'Heading color',
@@ -96,6 +120,8 @@
         <summary>${icon('edit')} Style <small ${customized ? '' : 'hidden'}>Customized</small>${icon('down')}</summary>
         <div class="style-grid">
           ${fields(colors, color)}
+          ${pairs.length ? `<div class="block-contrast style-full" role="group" aria-label="Text contrast" aria-live="polite">
+            ${contrastRows(pairs)}</div>` : ''}
           ${has('align') ? choices('align', 'Alignment', alignments, style.align) : ''}
           ${has('font') ? dropdown('font', 'Font', fonts, style.font) : ''}
           ${fields(sizes, number)}
@@ -107,13 +133,28 @@
       ${type === 'columns' ? columns(style, controls) : controls.join('')}`;
   }
 
-  function bind(root, change) {
+  function bind(root, change, context) {
     const details = root.querySelector('.block-style');
     if (!details) return;
+    const contrast = details.querySelector('.block-contrast');
+    if (contrast) contrast.onclick = event => {
+      const button = event.target.closest('[data-fix-contrast]');
+      if (!button) return;
+      const label = button.dataset.fixContrast;
+      const pair = contrastPairs(context).find(p => p.label === label);
+      if (pair && pair.ratio < pair.min) {
+        change('contrast', pair.patch);
+        root.querySelector('[data-contrast="' + label + '"]')?.focus({ preventScroll: true });
+      }
+    };
     function apply(key, value) {
       const customized = change(key, value);
-      if (details.isConnected) details.querySelector('summary small').hidden = customized === false;
-      else root.querySelector('[data-style="' + key + '"]')?.focus({ preventScroll: true });
+      if (details.isConnected) {
+        details.querySelector('summary small').hidden = customized === false;
+        if (contrast && ['background', 'color', 'headingColor', 'accent', 'size', 'headingSize'].includes(key)) {
+          contrast.innerHTML = contrastRows(contrastPairs(context));
+        }
+      } else root.querySelector('[data-style="' + key + '"]')?.focus({ preventScroll: true });
     }
     for (const control of root.querySelectorAll('[data-style]')) {
       const key = control.dataset.style;

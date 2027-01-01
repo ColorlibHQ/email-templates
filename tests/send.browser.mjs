@@ -84,6 +84,21 @@ try {
   assert.equal(sent.length, 3);
   await page.keyboard.press('Escape');
   await page.selectOption('#pick', '10');
+  await page.waitForURL(local + '/#edit/10');
+  const subject = await page.inputValue('#field-0');
+  await page.fill('#field-0', '');
+  await click('#delivery-open');
+  for (const id of ['cloudflare', 'mailpit', 'smtp']) {
+    await click('[data-provider="' + id + '"]');
+    assert.ok(await page.isDisabled('#send-test'));
+  }
+  assert.ok(await page.isDisabled('#worker-download'));
+  assert.ok(await page.isEnabled('#save-draft'));
+  await click('#worker-checks button');
+  assert.equal(await page.inputValue('#check-target'), 'worker');
+  await click('[data-group=block] [data-action=finding]');
+  await page.fill('#field-0', subject);
+  assert.equal(sent.length, 3);
   await click('#delivery-open');
   const template = await download('#worker-download', 'cloudflare-10.zip');
   assert.ok(template.includes('cid:image-0@workbench.invalid'));

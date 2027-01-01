@@ -166,8 +166,25 @@ Blank emails use the marketing workflow. Export HTML, MJML, text or a ZIP, test 
 2. Choose **Download ZIP** to take the original, or **Customize** to start a draft. The gallery always downloads the unedited version.
 3. In **Design**, change your brand, accent, subject and preview text. Brand edits affect matching sample copy until you override that field.
 4. Click a heading, paragraph or button in a template preview to type directly. Click an image to edit its source and alternative text. The subject and preview at the top open the corresponding fields. You can always edit through the controls in **Sections** or **Block**. Uploaded JPG, PNG, GIF and WebP files up to 4 MB each stay in the browser. Entering a remote image URL loads that image from its host.
-5. Review **Checks** for unfinished links, sample copy, local images and large emails. Click the section name above a URL to locate its block. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
+5. Open **Checks** and choose your destination. Select a finding to jump to the field or block. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
 6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
+
+### Run Smart Checks
+
+Open **Checks → Check for** to review the current draft offline. Try **Meeting reminder (41)** with **listmonk**. Leave **Join meeting** blank to use the action URL supplied by your app. **Review both layouts** still needs a URL. Switch to **HTML / source ZIP** to see how both links behave in the download. The review selector leaves your export settings untouched.
+
+- **Fix before export** identifies problems that prevent the chosen action, such as unsupported template tags or an incomplete subject. **Send & export** checks its own destination and action before enabling the relevant button. You can still back up a draft or download valid source while fixing a platform issue.
+- **Edit in Workbench** and **Review manually** flag unfinished links, common sample text, changed photos with stale descriptions and local images. Choose **Mark as decorative** for an unlinked image that adds no information. For a linked image, describe where the link leads.
+- **Supply at send time** and **Handled by destination** explain dynamic buttons, verification codes and unsubscribe links. For marketing emails you can check a Plunk or listmonk campaign draft separately from a template. Mautic saves unpublished templates. **Images only** checks the upload separately. Uploaded assets become public even when the email stays private.
+- The size meter measures UTF-8 HTML before final hosting and provider rewrites. The 85 kB warning leaves room for changes. **Size by section** estimates the source bytes saved by hiding one section at a time. Shared markup means those estimates may overlap.
+
+Checks run in your browser without credentials, uploads or test sends. They check link syntax only. Verify destinations, personalized content and final rendering with your sending tool.
+
+### Preview different reading conditions
+
+In **Preview**, choose **View** beside the device controls. Turn on **Images off** to replace images with alternative text and remove background images, **System fonts** to inspect wrapping, or **Inbox sample** to see the sender, subject and snippet together. Try a **Long** or **Missing** brand name to see what happens to text that follows your brand. Those samples make the canvas read-only. Choose **Draft** to resume direct editing or **Reset** to clear all simulations.
+
+Preview options leave your draft, undo history, downloads and provider exports unchanged. These simulations do not reproduce individual email clients.
 
 ### Add or repeat a block
 
@@ -187,6 +204,10 @@ Each side can show an image with text and a link, text with a link, an image alo
 
 - Select a shared block and open **Style** to adjust its background, text and heading colors, font, sizes, line height, alignment and spacing. Controls depend on the block. Try rounding image corners, changing a button color or setting the thickness of a divider.
 - For existing templates, open **Design → Design colors**. Select a swatch, then use the color picker or enter a six-digit hex value to replace matching colors across the original design. You can reset one color or all of them. Added shared blocks keep their own styles.
+
+**Contrast** in the Style panel shows text and background ratios as you edit. Workbench uses a minimum of 4.5:1 for ordinary text and 3:1 for large text. Fresh shared blocks start with contrast adjustments where needed. Choose a suggested fix to apply it to a block, then use **Undo** to compare. Opening an existing draft preserves its colors.
+
+For original designs, **Checks** reads visible text in the rendered preview and links to editable colors when available. Review photos, gradients and translucent backgrounds by eye. A passing ratio covers that color pair only.
 
 ### Reuse a saved block
 
