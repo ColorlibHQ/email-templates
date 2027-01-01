@@ -57,10 +57,12 @@ test('rejects unknown routes, unapproved queries and method changes without fetc
   let calls = 0;
   const { request } = providerClient(origin, auth, () => { calls++; });
   for (const path of ['//other.test', '/segments/../send', '/api/templates?all=1', '/api/lists#x', '/campaigns',
+    '/api/emails/new', '/api/emails/0', '/api/emails/1/send', '/api/emails/1?contact=1', '/api/files/images/new',
     '/api/templates', '/api/templates/0', '/api/templates/1/preview', '/api/templates/1?x', '/api/templates?no_body=true&x']) {
     await assert.rejects(request(path), safe);
   }
   for (const path of ['/segments', '/api/lists', '/api/templates/1', '/api/templates?no_body=true',
+    '/api/emails/1', '/api/emails/1/send', '/api/emails/1/contact/2/send', '/api/emails/new?publish=true',
     '/api/campaigns/1/status', '/campaigns?send=true', 'https://other.test']) {
     await assert.rejects(request(path, {}), safe);
   }

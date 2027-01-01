@@ -4,10 +4,14 @@ set -euo pipefail
 
 if [[ $# == 0 ]]; then
   bash "$0" plunk
-  exec bash "$0" listmonk
+  bash "$0" listmonk
+  exec bash "$0" mautic
+fi
+if [[ $# == 1 && $1 == mautic ]]; then
+  exec bash "$(dirname "$0")/mautic.sh"
 fi
 if [[ $# != 1 || ( $1 != plunk && $1 != listmonk ) ]]; then
-  echo 'Usage: npm run test:integration [-- plunk|listmonk]' >&2
+  echo 'Usage: npm run test:integration [-- plunk|listmonk|mautic]' >&2
   exit 2
 fi
 provider=$1

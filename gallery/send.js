@@ -30,7 +30,7 @@
       </div>
       <div class="delivery-tabs">
         <button id="export-tab" aria-controls="exports" aria-pressed="true">Test &amp; download</button>
-        <button id="platform-tab" aria-controls="platforms" aria-pressed="false">Plunk &amp; listmonk</button>
+        <button id="platform-tab" aria-controls="platforms" aria-pressed="false" title="Save to Plunk, listmonk or Mautic">Platforms</button>
       </div>
       <div class="delivery-body" id="exports">
         <section>

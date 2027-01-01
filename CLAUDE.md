@@ -57,7 +57,7 @@ gallery/core.js         # template rendering, repeated sections and transactiona
 gallery/inline.js       # preview-only field markers and plain-text editing
 gallery/library.js      # local named snapshots and brand profiles in IndexedDB
 gallery/delivery.js     # project validation and message rendering for browser and server
-gallery/providers.js    # Plunk and listmonk panel in Send & export
+gallery/providers.js    # Plunk, listmonk and Mautic panel in Send & export
 gallery/worker.js       # offline Worker ZIP generator
 scripts/workbench.mjs   # loopback-only companion, separate from the dev server
 scripts/transports.mjs  # Mailpit, SMTP and Cloudflare test adapters
@@ -76,7 +76,7 @@ npm ci                 # locked build dependencies
 npm test               # source parity, editor and ZIP tests
 npm run test:browser    # test gallery and Workbench in Chrome
 npm run test:pages      # verify live Pages files and UI against the deployed checkout
-npm run test:integration # real Plunk and listmonk APIs in isolated Docker containers
+npm run test:integration # real Plunk, listmonk and Mautic APIs in isolated Docker containers
 npm run downloads       # prepare individual ZIP files for publication
 npm run build          # compile every src/*.mjml → N/index.html
 npm run workbench      # loopback gallery, test sender and provider exports
@@ -90,7 +90,7 @@ MJML still pulls in older selectors. `scripts/domutils-compat` re-exports patche
 
 Always pass the original template pack to draft serialization and validation. Version 1 stores ordinary edits. Version 2 adds an ordered list of source section indexes in `state.copies`. The client and server derive the expanded fields and markup from the trusted pack. Test new sections for safe duplication with `tests/blocks.test.mjs`, especially when introducing one-time actions or provider placeholders.
 
-Keep provider credentials in the local server environment. Use mocks in the unit and browser suites. Run real provider tests only through `npm run test:integration` with fresh loopback-only containers and empty audiences. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Keep sending and scheduling out of these integrations.
+Keep provider credentials in the local server environment. Use mocks in the unit and browser suites. Run real provider tests only through `npm run test:integration` with fresh loopback-only containers and empty audiences. The provider endpoints only support audience discovery, uploads and creating new templates or drafts. Mautic supports image uploads and unpublished template emails only. Read back the saved record to verify its status and disabled public preview. Keep sending, scheduling and publishing out of these integrations.
 
 ## Editing or adding a template
 

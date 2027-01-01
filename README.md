@@ -23,7 +23,7 @@ Select a thumbnail for a live preview, then choose **Customize** or **Download Z
 - **Westhaven** summarizes a neighborhood housing market. Replace the sample figures, reporting period, source, photo and report link. Edit or hide the open house.
 - **Ledgerline Receipt** confirms payment of [invoice 35](https://colorlibhq.github.io/email-templates/#preview/35). The amount, payer, invoice number, date and masked card are fixed at export. Hide **Payment details** before reusing a receipt for multiple customers.
 
-For Formwell and Ledgerline Receipt, leave the primary button URL unset to pass a private `action_url` per recipient through Plunk, listmonk or a Cloudflare Worker. Your scheduling or billing system supplies the link. A URL entered in Workbench is shared by everyone who receives that template.
+For Formwell and Ledgerline Receipt, leave the primary button URL unset to pass a private `action_url` per recipient through Plunk, listmonk, Mautic or a Cloudflare Worker. Your scheduling or billing system supplies the link. A URL entered in Workbench is shared by everyone who receives that template.
 
 Cedar Court and Westhaven support image uploads, saved templates and campaign drafts in Plunk and listmonk. Use images suitable for public hosting. Set the unsubscribe link yourself for standalone ZIPs.
 
@@ -38,7 +38,7 @@ Cedar Court and Westhaven support image uploads, saved templates and campaign dr
 - **Open Shelf** asks readers to fund a library book cart. Replace the sample story, goal, gift amounts and photo. Link to your donation page and hide **Donation deadline** for an ongoing appeal.
 - **Paperclub Ticket** confirms attendance after [the Paperclub invitation](https://colorlibhq.github.io/email-templates/#preview/37). Match the event details in both designs. Your ticketing system issues the pass.
 
-Tandem and Paperclub Ticket are transactional. Leave the primary button URL unset to supply a separate `action_url` for each recipient with Plunk, listmonk or a Cloudflare Worker. A URL you enter in Workbench is shared by every recipient of that template. Keep personal links out of shared drafts.
+Tandem and Paperclub Ticket are transactional. Leave the primary button URL unset to supply a separate `action_url` for each recipient with Plunk, listmonk, Mautic or a Cloudflare Worker. A URL you enter in Workbench is shared by every recipient of that template. Keep personal links out of shared drafts.
 
 Sprout Hill and Open Shelf support image uploads and campaign drafts with Plunk and listmonk. Use artwork suitable for public hosting. Set the unsubscribe link yourself when using a standalone ZIP.
 
@@ -53,7 +53,7 @@ Sprout Hill and Open Shelf support image uploads and campaign drafts with Plunk 
 - **Pineway** confirms a partial refund. Replace the sample order, masked payment method, line items and timing. Verify the total in the preview and body. Workbench does not calculate amounts or process refunds.
 - **Portico** includes **Investigating**, **Monitoring** and **Resolved** under **Design → Incident status**. Select a stage, then edit the service, region, timestamps, status link and support details. Changing the stage updates the sample subject, preview and status copy together. Custom status edits require confirmation before replacement. You can undo the change or save each stage as a separate draft.
 
-Paperclub and Framewalk support image uploads and campaign drafts with Plunk and listmonk. Pineway and Portico are transactional. Leave the primary button URL unset to supply `action_url` from your application with Plunk, listmonk or a Cloudflare Worker. All other details are fixed at export. Review them for each recipient before sending.
+Paperclub and Framewalk support image uploads and campaign drafts with Plunk and listmonk. Pineway and Portico are transactional. Leave the primary button URL unset to supply `action_url` from your application with Plunk, listmonk, Mautic or a Cloudflare Worker. All other details are fixed at export. Review them for each recipient before sending.
 
 ### Surveys, account access, billing and staff news · 33–36
 
@@ -63,7 +63,7 @@ Paperclub and Framewalk support image uploads and campaign drafts with Plunk and
 
 Patter and Hinge support Plunk and listmonk campaign drafts. Set the survey and staff links, update the dates and review the audience before sending. Uploaded images are public, including those in employee newsletters.
 
-Relay uses a [one-time code](#one-time-verification-codes). Ledgerline issues an itemized invoice. Replace the sample client, services, amounts, dates and total in Workbench. The totals are editable text and do not recalculate. Leave **View invoice** unset to supply a per-recipient `action_url` with the Worker, Plunk or listmonk.
+Relay uses a [one-time code](#one-time-verification-codes). Ledgerline issues an itemized invoice. Replace the sample client, services, amounts, dates and total in Workbench. The totals are editable text and do not recalculate. Leave **View invoice** unset to supply a per-recipient `action_url` with the Worker, Plunk, listmonk or Mautic.
 
 ### Shipping, reminders and restocks · 29–32
 
@@ -104,6 +104,7 @@ Replace the sample dates, tracking details, prices and links before using these 
 - [Email Workbench](#email-workbench)
 - [Send a test email](#send-a-test-email)
 - [Plunk and listmonk](#plunk-and-listmonk)
+- [Mautic](#mautic)
 - [Export a Cloudflare Worker](#export-a-cloudflare-worker)
 - [Development](#development)
 - [How to Use](#how-to-use)
@@ -172,7 +173,7 @@ All 48 numbered designs support up to 12 added blocks per draft. Single-use cont
 - **Design → Brand profiles** saves a name and accent color for use across templates and the account kit. Optionally enter a website, support email and mailing address. Apply a profile, then choose which compatible fields should use those details. Workbench keeps custom text and links intact until you change them.
 - These saves use IndexedDB in the current browser and site. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Ordinary edits use tab storage for refresh recovery when space permits.
 
-**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts without extra blocks still use the original file format. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts without extra blocks still use the original file format. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 
@@ -213,7 +214,7 @@ The companion binds to `127.0.0.1`. Keep it private. The static gallery, `npm ru
 
 ### Plunk and listmonk
 
-Choose **Send & export → Plunk & listmonk** to upload images, create a reusable template or save a campaign draft. Each save creates a new item. Workbench never schedules or sends a campaign. The integrations are free, MIT-licensed and support self-hosted instances. Your provider or hosting service may charge for storage or delivery.
+Choose **Send & export → Platforms**, then select **Plunk** or **listmonk** to upload images, create a reusable template or save a campaign draft. Each save creates a new item. Workbench never schedules or sends a campaign. The integrations are free, MIT-licensed and support self-hosted instances. Your provider or hosting service may charge for storage or delivery.
 
 #### Connect a provider
 
@@ -244,6 +245,17 @@ Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk
 - [Plunk campaigns](https://docs.useplunk.com/api-reference/campaigns/createCampaign) use the design's own unsubscribe footer. [listmonk templates](https://listmonk.app/docs/apis/templates/) for marketing have a content slot below the design. Set the subject when using one in a campaign. For complete [listmonk drafts](https://listmonk.app/docs/apis/campaigns/), Workbench saves the subject, HTML and plain text. It requests [template metadata](https://listmonk.app/docs/apis/templates/) and checks the default template or **Workbench HTML** for a plain content slot. If neither is suitable, it creates a minimal **Workbench HTML** wrapper.
 - Account actions and unset primary transactional buttons use `action_url`. Pass the URL from your backend when sending. Workbench inserts `{{action_url | escape}}` for Plunk and `{{ .Tx.Data.action_url }}` for listmonk. For one-time links, disable click tracking and use [non-persistent Plunk data](https://docs.useplunk.com/api-reference/public-api/sendEmail) such as `{ "data": { "action_url": { "value": "https://example.com/confirm", "persistent": false } } }`.
 
+### Mautic
+
+Choose **Send & export → Platforms → Mautic** in the local Workbench. All 48 designs and the selected account message support **Unpublished template email**. Each save creates a new [template email](https://devdocs.mautic.org/en/7.2/rest_api/emails.html) in **Channels → Emails** with the subject, HTML and plain text. Workbench disables public preview and reads the saved record back to verify its unpublished status. It never requests contacts, assigns segments, creates campaigns, publishes, schedules or sends through Mautic. The integration is MIT-licensed and works with self-hosted Mautic. Hosting costs depend on your setup.
+
+1. Enable the API in Mautic under **Configuration → API Settings**. Use a dedicated account that can upload images and create and view its own emails. Configure the instance to serve its images over HTTPS. Only loopback addresses can use HTTP for testing.
+2. Copy [workbench.env.example](workbench.env.example) outside the repository. Set `MAUTIC_URL` to the site root, such as `https://mail.example.org`, without `/api`. Choose one [authentication method](https://devdocs.mautic.org/en/7.2/rest_api/authentication.html). Set `MAUTIC_ACCESS_TOKEN` to an OAuth 2 access token, or enable HTTP Basic authentication in Mautic and set `MAUTIC_USER` and `MAUTIC_PASSWORD`. Leave the unused fields empty. Replace expired tokens manually and restart Workbench.
+3. From the project directory, run `npm ci --omit=dev` once, then `npm run workbench -- /path/to/private.env`. Open the [local editor](http://127.0.0.1:4179/#edit/26). To continue a design from GitHub Pages, use **Save draft** there and **Open draft** locally. Credentials stay on the local server.
+4. Choose **Upload images only** for hosted URLs, or name and save the unpublished email to include uploads automatically. **Uploaded images are public even when the email is unpublished.** Existing remote URLs stay unchanged. Workbench reuses identical uploads during the session. If a save fails, check Mautic for existing files and emails before retrying.
+
+Marketing designs include Mautic’s [`{unsubscribe_url}` link](https://docs.mautic.org/en/7.2/channels/emails.html). For account actions and unset primary transactional links, your application must supply the [custom token](https://devdocs.mautic.org/en/7.2/rest_api/emails.html#tokens) `{action_url}`. Relay uses `{otp_code}` instead. Include the braces in the token keys. Workbench inserts the tokens automatically. Keep raw tokens, one-time codes and personal links out of shared drafts. Mautic may reformat the HTML and normalize URLs. Preview the saved email and check the layout, links, tracking and token substitution before activating it.
+
 ### One-time verification codes
 
 [Relay (34)](https://colorlibhq.github.io/email-templates/#edit/34) contains one selectable code. Workbench keeps the code section visible and uses a sample in previews and test emails. The ZIP and provider templates keep the variable. Change the support address and match the expiry text to your authentication service. Your backend or authentication provider must generate, expire and verify each single-use code. Pass six digits as a string to preserve leading zeroes.
@@ -254,6 +266,7 @@ Workbench adds [Plunk](https://docs.useplunk.com/template-language) or [listmonk
 | [Postmark](https://postmarkapp.com/developer/api/templates-api) | Use `index.html` and `message.txt` as the template bodies. Pass `otp_code` in `TemplateModel`. |
 | [Plunk](https://docs.useplunk.com/api-reference/public-api/sendEmail) | Save a transactional template. Set `data.otp_code` to an object with the code in `value` and `persistent` set to `false`. |
 | [listmonk](https://listmonk.app/docs/templating/) | Save a transactional template. Pass `otp_code` in the transaction’s `data` for `{{ .Tx.Data.otp_code }}`. |
+| [Mautic](#mautic) | Supply the custom token `{otp_code}` as a six-digit string from your application. |
 | Cloudflare Worker | Use the key `template-34` with `to` and `otp_code`. The Worker rejects action URLs and missing or malformed codes. |
 
 ### Export a Cloudflare Worker
@@ -278,7 +291,7 @@ npm run build            # compile HTML and refresh the browser packs
 npm test                 # verify outputs, edits, ZIPs and provider tags
 npm run test:browser     # exercise the static UI in local Chrome
 npm run test:pages       # compare the public site to this checkout and exercise it in Chrome
-npm run test:integration # verify real Plunk and listmonk APIs in Docker
+npm run test:integration # verify real Plunk, listmonk and Mautic APIs in Docker
 npm run workbench        # local gallery with test sending and provider exports
 npm run dev              # gallery with live reload at http://localhost:3000/
 npm run screenshots      # regenerate 600 × 800 preview crops
@@ -293,17 +306,18 @@ Set `PORT` to change the dev port or run `npm run dev -- --no-open` to skip laun
 
 ### Provider integration tests
 
-[Provider integrations](https://github.com/ColorlibHQ/email-templates/actions/workflows/provider-integrations.yml) runs separate Plunk and listmonk jobs on pull requests, pushes to `master` and manual runs. No provider accounts or GitHub secrets are required.
+[Provider integrations](https://github.com/ColorlibHQ/email-templates/actions/workflows/provider-integrations.yml) runs separate Plunk, listmonk and Mautic jobs on pull requests, pushes to `master` and manual runs. No provider accounts or GitHub secrets are required.
 
 After `npm ci`, start Docker with Linux containers. The runner uses Bash, OpenSSL and tar. The first run downloads several GB of pinned images, including Chromium.
 
 ```bash
-npm run test:integration                # both providers
+npm run test:integration                # all three providers
 npm run test:integration -- plunk       # Plunk only
 npm run test:integration -- listmonk    # listmonk only
+npm run test:integration -- mautic      # Mautic only
 ```
 
-Each run creates a fresh database and temporary API key. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience.
+Each run creates a fresh database and temporary credentials. The provider, browser and storage share a loopback-only Docker network with no external route or published ports. Workbench has no mail transports. Plunk runs without its queue worker, and listmonk has no SMTP servers or sending permissions. Both use an empty audience. Mautic 7.2.4 uses MariaDB, a null mail transport, no background workers and no contacts. The tests check that every email remains unpublished with public preview disabled.
 
 The tests save every catalog message and each preset variation, read back the stored HTML and download the images to compare their bytes. They also edit designs in Chromium, duplicate and independently edit a section, replace an image, check upload reuse and verify that marketing campaigns remain unscheduled drafts. The runner checks the databases for recipients and delivery activity and checks Plunk's queues before removing the containers and their data.
 

@@ -90,13 +90,50 @@ function listmonkAPI(client) {
   };
 }
 
+function mauticAPI(client, base) {
+  const { origin, port } = new URL(base);
+  return {
+    upload: '/api/files/images/new', field: 'file',
+    imageURL(result) {
+      let url = result?.file?.link;
+      // Mautic 7 can append getPort() to a host that already includes it.
+      // Repair only the exact, duplicated port of the configured instance.
+      if (port && typeof url === 'string' && url.startsWith(origin + ':' + port + '/')) {
+        url = origin + url.slice(origin.length + port.length + 1);
+      }
+      return client.imageURL(url);
+    },
+    async save({ name, subject, body, text }) {
+      const created = await client.request('/api/emails/new', {
+        name, subject, customHtml: body, plainText: text,
+        emailType: 'template', isPublished: false, publicPreview: false,
+      });
+      const id = created?.email?.id;
+      if (!numericID(id)) throw new ProviderError(uncertain);
+      // Check the persisted state. A failed read must never trigger another create.
+      let email;
+      try {
+        ({ email } = await client.request('/api/emails/' + id));
+      } catch {
+        throw new ProviderError('Could not verify Mautic email ' + id + '. Check its status and your read permissions before retrying.');
+      }
+      if (email?.id !== id || email.emailType !== 'template' || email.isPublished !== false ||
+          email.publicPreview !== false || email.publishUp || email.publishDown || email.lists?.length ||
+          !email.customHtml || !email.plainText) {
+        throw new ProviderError(uncertain);
+      }
+      return String(id);
+    },
+  };
+}
+
 function integration(id, base, credentials, from, fetchImpl) {
   let client;
   if (!credentials) return { config: { ready: false } };
   try { client = providerClient(base, credentials, fetchImpl); }
   catch { return { config: { ready: false, invalid: true } }; }
   const plunk = id === 'plunk';
-  const api = plunk ? plunkAPI(client, from) : listmonkAPI(client);
+  const api = plunk ? plunkAPI(client, from) : id === 'mautic' ? mauticAPI(client, base) : listmonkAPI(client);
   const config = { ready: true, host: new URL(base).host, from };
   // Per-provider, in-memory only. A partial failure must not upload the same
   // image repeatedly on the next attempt. Never store image bytes in the cache.
@@ -104,6 +141,7 @@ function integration(id, base, credentials, from, fetchImpl) {
 
   async function save({ operation, name, audience }, pack, state, message) {
     if (!['template', 'campaign', 'images'].includes(operation)) throw new ProviderError('Select a save option.');
+    if (operation === 'campaign' && !api.audiences) throw new ProviderError('This provider only supports images and templates.');
     const imagesOnly = operation === 'images';
     if (!imagesOnly) {
       if (typeof name !== 'string' || !name.trim() || name.length > 100 || /[\x00-\x1f\x7f]|\{[{%]/.test(name)) {
@@ -139,7 +177,7 @@ function integration(id, base, credentials, from, fetchImpl) {
           const form = new FormData();
           form.append(api.field, new Blob([bytes], { type: contentType }), filename);
           const result = await client.request(api.upload, form);
-          url = client.imageURL(result?.url);
+          url = api.imageURL ? api.imageURL(result) : client.imageURL(result?.url);
           if (cache.size >= 256) cache.delete(cache.keys().next().value);
           cache.set(hash, url);
           uploaded++;
@@ -166,6 +204,15 @@ function integration(id, base, credentials, from, fetchImpl) {
   return { config, audiences: api.audiences, save };
 }
 
+function mauticProvider({ MAUTIC_URL: url, MAUTIC_USER: user, MAUTIC_PASSWORD: password, MAUTIC_ACCESS_TOKEN: token }, fetchImpl) {
+  if (!user && !password && !token) return { config: { ready: false } };
+  const bearer = token && !/\s/.test(token) && !user && !password;
+  const basic = !token && user && !/[:\s\x00-\x1f\x7f]/.test(user) && password && !/[\x00-\x1f\x7f]/.test(password);
+  if ((!bearer && !basic) || /\/api\/*$/i.test(url)) return { config: { ready: false, invalid: true } };
+  const auth = bearer ? 'Bearer ' + token : 'Basic ' + Buffer.from(user + ':' + password).toString('base64');
+  return integration('mautic', url, auth, '', fetchImpl);
+}
+
 export function createProviders(env = process.env, fetchImpl = globalThis.fetch) {
   const { PLUNK_API_KEY: key, PLUNK_FROM: from, LISTMONK_USER: user, LISTMONK_TOKEN: token } = env;
   return {
@@ -175,5 +222,6 @@ export function createProviders(env = process.env, fetchImpl = globalThis.fetch)
     listmonk: integration('listmonk', env.LISTMONK_URL,
       user && !/[:\s]/.test(user) && token && !/\s/.test(token) &&
         'Basic ' + Buffer.from(user + ':' + token).toString('base64'), '', fetchImpl),
+    mautic: mauticProvider(env, fetchImpl),
   };
 }

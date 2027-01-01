@@ -5,7 +5,9 @@ const screenshot = fileURLToPath(new URL('../../screenshots/01.jpg', import.meta
 
 export async function exerciseBrowser({ browser, origin, provider, audience, mediaPrefix, verify }) {
   assert.match(origin, /^http:\/\/127\.0\.0\.1:\d+$/);
-  assert.match(mediaPrefix, /^http:\/\/127\.0\.0\.1:\d+\/.+\/$/);
+  assert.match(mediaPrefix, /^http:\/\/127\.0\.0\.1(?::\d+)?\/.+\/$/);
+  const mautic = provider === 'mautic';
+  const operations = mautic ? ['images', 'template'] : ['audiences', 'images', 'template', 'campaign'];
   const endpoint = origin + '/api/provider';
   const errors = [];
   const context = await browser.newContext({ viewport: { width: 1366, height: 880 }, serviceWorkers: 'block' });
@@ -18,7 +20,7 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
         if (asset || url.href.startsWith(mediaPrefix)) return route.continue();
       } else if (request.method() === 'POST' && url.href === endpoint) {
         const data = request.postDataJSON();
-        if (data.provider === provider && ['audiences', 'images', 'template', 'campaign'].includes(data.operation)
+        if (data.provider === provider && operations.includes(data.operation)
           && (data.operation !== 'campaign' || data.audience === audience)) return route.continue();
       }
       errors.push('Blocked unexpected browser request');
@@ -101,14 +103,15 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
     assert.equal(await heading.inputValue(), original);
 
     await openPlatform();
-    for (const operation of ['template', 'campaign']) {
+    if (mautic) assert.equal(await page.locator('#platform-operation option[value="campaign"]').count(), 0);
+    for (const operation of mautic ? ['template'] : ['template', 'campaign']) {
       const { result, record } = await save(operation, 'Webinar ' + operation);
       assert.equal(result.uploaded, 0);
       assert.deepEqual(result.images, uploaded.images);
-      assert.ok(record.body.includes(brand) && record.body.includes(link.replace('&', '&amp;')));
+      assert.ok(record.body.includes(brand) && record.body.includes(mautic ? link : link.replace('&', '&amp;')));
       for (const title of [original, copy]) assert.equal(record.body.split(title).length, 2, title);
       // listmonk stores marketing subjects on the campaign only.
-      if (provider === 'plunk' || operation === 'campaign') assert.equal(record.subject, subject);
+      if (provider !== 'listmonk' || operation === 'campaign') assert.equal(record.subject, subject);
     }
 
     for (const id of ['10', '23', 'account']) {
@@ -130,7 +133,7 @@ export async function exerciseBrowser({ browser, origin, provider, audience, med
 
     await switchDesign('1');
     await openPlatform();
-    const { record } = await save('campaign', 'Restaurant backgrounds');
+    const { record } = await save(mautic ? 'template' : 'campaign', 'Restaurant backgrounds');
     assert.match(record.body, /v:(fill|image)/);
     assert.ok(record.body.includes('url(') && !record.body.includes('images/bg_'));
     assert.deepEqual(errors, []);

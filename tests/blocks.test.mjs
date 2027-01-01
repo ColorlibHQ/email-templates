@@ -55,9 +55,9 @@ for (const { id } of EmailCatalog) {
       for (const edit of Object.values(state.values)) assert.ok(html.includes(edit), edit);
       assert.doesNotMatch(html, /WB_FIELD_|data-section=/);
       const tag = tx ? (id === 34 ? 'otp_code' : 'action_url') : 'unsubscribe';
-      for (const provider of ['plunk', 'listmonk']) {
-        const out = providerContent(provider, tx ? 'template' : 'campaign', base, state);
-        const directive = new RegExp('\\{\\{[^{}]*' + tag, 'i');
+      for (const provider of ['plunk', 'listmonk', 'mautic']) {
+        const out = providerContent(provider, tx || provider === 'mautic' ? 'template' : 'campaign', base, state);
+        const directive = new RegExp((provider === 'mautic' ? '\\{' : '\\{\\{[^{}]*') + tag, 'i');
         assert.match(out.html, directive);
         assert.match(out.text, directive);
         assert.deepEqual(out.images.map(f => f.path).sort(), Object.keys(base.assets).sort());
@@ -112,18 +112,19 @@ test('Copies of copies keep independent edits, order, visibility and uploaded by
   assert.deepEqual(removeCopy(base, a, first), original);
 });
 
-test('Copied hero backgrounds are hosted and links validated in both provider exports', () => {
+test('Copied hero backgrounds are hosted and links validated in all provider exports', () => {
   const base = EmailPacks[7], state = duplicate(base, draft(base), 0);
   const n = base.sections.length, pack = expand(base, state);
   const link = field(pack, n, 'link'), image = field(pack, n, 'image');
   state.uploads[image] = { path: 'images/custom-' + image + '.png', type: 'image/png', data: 'iVBORw0KGgo=' };
   const urls = new Map(localImages(base, state).map(f => [f.path, 'https://cdn.example.org/' + f.filename]));
   const hosted = urls.get(state.uploads[image].path);
-  for (const provider of ['plunk', 'listmonk']) {
+  for (const provider of ['plunk', 'listmonk', 'mautic']) {
+    const operation = provider === 'mautic' ? 'template' : 'campaign';
     state.values[link] = 'javascript:unsafe';
-    assert.throws(() => providerContent(provider, 'campaign', base, state), /invalid links/);
+    assert.throws(() => providerContent(provider, operation, base, state), /invalid links/);
     state.values[link] = 'https://example.org/copy';
-    const out = providerContent(provider, 'campaign', base, state);
+    const out = providerContent(provider, operation, base, state);
     const html = applyImageURLs(out.html, urls);
     assert.ok(html.includes(state.values[link]) && html.includes(hosted));
     assert.ok(html.includes(urls.get(base.fields[field(base, 0, 'image')].raw)));

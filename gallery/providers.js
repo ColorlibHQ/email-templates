@@ -1,37 +1,39 @@
-// Plunk and listmonk run through the same local-only companion as test sending.
+// Platform saves run through the same local-only companion as test sending.
 // This screen never accepts provider credentials, URLs or custom API requests.
 (() => {
   'use strict';
-  const names = { plunk: 'Plunk', listmonk: 'listmonk' };
+  const names = { plunk: 'Plunk', listmonk: 'listmonk', mautic: 'Mautic' };
+
+  function mauticNote(id, transactional) {
+    const saved = 'Creates a new, unpublished Mautic template email. ';
+    if (id === '34') return saved + 'Supply a six-digit string for the {otp_code} custom token before use.';
+    if (transactional) return saved + 'Set the {action_url} custom token for dynamic buttons before use.';
+    return saved + 'Review the unsubscribe link in Mautic before use.';
+  }
 
   function mount(panel, { local, project, subject, imageCount, issues, onImages, saveDraft, openDraft }) {
     const { escape } = EmailCore;
     const transactional = EmailDelivery.transactional(project.id);
     const count = imageCount || 0;
     const options = local?.providers;
-    const initial = options?.listmonk?.ready && !options?.plunk?.ready ? 'listmonk' : 'plunk';
+    const initial = Object.keys(names).find(id => options?.[id]?.ready) || 'plunk';
     const $ = id => panel.querySelector('#' + id);
     panel.innerHTML = `<section>
       <h3>Save to a platform</h3>
       <p>${escape(subject || 'Missing subject')}</p>
       <div class="segments" role="group" aria-label="Platform">
-        <button data-platform="plunk">Plunk</button>
-        <button data-platform="listmonk">listmonk</button>
+        ${Object.entries(names).map(([id, name]) => `<button data-platform="${id}">${name}</button>`).join('')}
       </div>
       <div id="connect-platform" class="delivery-info">
         <p id="connect-hint"></p>
         <code>npm ci --omit=dev
 npm run workbench -- /path/to/private.env</code>
-        <a target="_blank" rel="noopener noreferrer" href="https://github.com/ColorlibHQ/email-templates#plunk-and-listmonk">Setup instructions ↗</a>
+        <a id="platform-help" target="_blank" rel="noopener noreferrer">Setup instructions ↗</a>
       </div>
       <div id="platform-form">
         <p id="platform-account"></p>
         <label class="field">Action
-          <select id="platform-operation">
-            <option value="template">Save a new ${transactional ? 'transactional' : 'marketing'} template</option>
-            ${transactional ? '' : '<option value="campaign">Save a campaign draft</option>'}
-            ${count ? '<option value="images">Upload images only</option>' : ''}
-          </select>
+          <select id="platform-operation"></select>
         </label>
         <label class="field" id="platform-title">Name
           <input id="platform-name" maxlength="100" type="text" autocomplete="off">
@@ -66,6 +68,9 @@ npm run workbench -- /path/to/private.env</code>
     let provider, waiting = false, completed = false;
 
     async function request(values) {
+      if (provider === 'mautic' && !['template', 'images'].includes(values.operation)) {
+        throw new Error('Choose a template or image upload for Mautic.');
+      }
       const body = JSON.stringify({ provider, ...values });
       if (new Blob([body]).size > EmailDelivery.maxBytes) throw new Error('Draft exceeds 16 MiB. Use smaller images.');
       const response = await fetch('/api/provider', {
@@ -80,8 +85,9 @@ npm run workbench -- /path/to/private.env</code>
     function updateButton() {
       const images = action.value === 'images';
       save.textContent = waiting ? 'Working…' : images ? 'Upload images' :
-        (count ? 'Upload & save ' : 'Save ') + (action.value === 'campaign' ? 'campaign draft' : 'template');
-      save.disabled = waiting || completed || (!images && !title.value.trim()) ||
+        (count ? 'Upload & save ' : 'Save ') + (provider === 'mautic' ? 'unpublished email'
+          : action.value === 'campaign' ? 'campaign draft' : 'template');
+      save.disabled = waiting || completed || !options?.[provider]?.ready || (!images && !title.value.trim()) ||
         (action.value === 'campaign' && !audience.value) ||
         (provider === 'plunk' && !options?.plunk?.from && !images);
     }
@@ -108,34 +114,39 @@ npm run workbench -- /path/to/private.env</code>
 
     async function configure() {
       reset();
-      const plunk = provider === 'plunk';
+      const plunk = provider === 'plunk', mautic = provider === 'mautic';
       const config = options?.[provider];
       const campaign = action.value === 'campaign';
       const images = action.value === 'images';
       $('connect-platform').hidden = !!config?.ready;
       $('platform-form').hidden = !config?.ready;
+      $('audience-field').hidden = !campaign;
+      $('audience-note').textContent = '';
+      audience.replaceChildren();
       if (!config?.ready) {
-        const keys = plunk ? 'PLUNK_API_KEY and PLUNK_FROM' : 'LISTMONK_URL, LISTMONK_USER and LISTMONK_TOKEN';
-        $('connect-hint').textContent = (config?.invalid ? 'Check the base URL and key. ' : '') +
+        const keys = mautic ? 'MAUTIC_URL and either MAUTIC_ACCESS_TOKEN or both MAUTIC_USER and MAUTIC_PASSWORD'
+          : plunk ? 'PLUNK_API_KEY and PLUNK_FROM' : 'LISTMONK_URL, LISTMONK_USER and LISTMONK_TOKEN';
+        $('platform-help').href = 'https://github.com/ColorlibHQ/email-templates#' + (mautic ? 'mautic' : 'plunk-and-listmonk');
+        $('connect-hint').textContent = (config?.invalid ? 'Check the base URL and credentials. ' : '') +
           'Keep credentials on your computer. Copy workbench.env.example outside the repository, set ' + keys +
-          ' and start the local Workbench. You can upload images, create templates and save campaign drafts there.';
+          ' and start the local Workbench. ' + (mautic ? 'Save unpublished template emails there. Uploaded images are public even if the email stays unpublished.'
+            : 'You can upload images, create templates and save campaign drafts there.');
         return;
       }
       $('platform-account').textContent = config.host + (config.from ? ' · ' + config.from : '');
       $('platform-title').hidden = images;
       if ($('platform-checks')) $('platform-checks').hidden = images;
-      $('audience-field').hidden = !campaign;
-      $('audience-note').textContent = '';
       $('asset-note').textContent = count
-        ? count + ' local image' + (count === 1 ? '' : 's') + ' will be public on ' + names[provider] + '. Existing uploads from this session are reused.'
+        ? count + ' local image' + (count === 1 ? '' : 's') + ' will be public on ' + names[provider] +
+          (mautic ? ' even if the email stays unpublished.' : '.') + ' Existing uploads from this session are reused.'
         : 'No local images to upload.';
       $('platform-note').textContent = images ? 'After uploading, you can apply the hosted URLs to this draft.'
+        : mautic ? mauticNote(project.id, transactional)
         : plunk && !config.from ? 'Set PLUNK_FROM to your verified sender and restart Workbench.'
         : campaign ? 'Creates an unscheduled draft. Nothing is sent.' + (plunk ? '' : ' Adds a plain HTML wrapper template if needed.')
         : project.id === '34' ? 'Creates a verification template. Supply otp_code as a six-digit string from your app.'
         : transactional ? 'Creates the selected message as a new template. Supply action_url for dynamic buttons.'
         : 'Creates a new template with a working unsubscribe tag.' + (plunk ? '' : ' A content slot is added below the design.');
-      audience.replaceChildren();
       if (!campaign) return;
       $('audience-field').querySelector('span').textContent = plunk ? 'Audience' : 'Mailing list';
       audience.add(new Option('Loading…', ''));
@@ -158,6 +169,15 @@ npm run workbench -- /path/to/private.env</code>
       if (id === provider || waiting) return;
       provider = id;
       for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.platform === id);
+      // Rebuild options on every switch so a campaign and its audience cannot
+      // carry over from another platform into a Mautic save.
+      const previous = action.value;
+      const template = id === 'mautic' ? 'Unpublished template email'
+        : 'Save a new ' + (transactional ? 'transactional' : 'marketing') + ' template';
+      action.replaceChildren(new Option(template, 'template'));
+      if (!transactional && id !== 'mautic') action.add(new Option('Save a campaign draft', 'campaign'));
+      if (count) action.add(new Option('Upload images only', 'images'));
+      if ([...action.options].some(option => option.value === previous)) action.value = previous;
       configure();
     }
 
@@ -178,9 +198,10 @@ npm run workbench -- /path/to/private.env</code>
         const data = await request({ operation, project, name: title.value.trim(), audience: audienceID });
         completed = true;
         result.className = 'ok';
-        const kind = operation === 'campaign' ? 'Draft' : 'Template';
+        const kind = provider === 'mautic' ? 'Unpublished template email' : operation === 'campaign' ? 'Draft' : 'Template';
         result.textContent = (data.id ? kind + ' saved to ' + names[provider] + ' · ID ' + data.id + '. ' : '') +
-          (data.images.length ? 'Uploaded ' + data.uploaded + ', reused ' + (data.images.length - data.uploaded) + '.' : '');
+          (data.images.length ? 'Uploaded ' + data.uploaded + ', reused ' + (data.images.length - data.uploaded) + '. ' : '') +
+          (provider === 'mautic' && data.id ? 'Review formatting and links in Channels → Emails.' : '');
         if (data.images.length) {
           $('hosted-images').hidden = false;
           const list = $('hosted-images').querySelector('ul');

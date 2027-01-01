@@ -4,9 +4,13 @@ import { BlockList, isIPv4 } from 'node:net';
 // and network exceptions can contain credentials, addresses and message bodies.
 export class ProviderError extends Error {}
 
-const postPaths = new Set(['/uploads/image', '/templates', '/campaigns', '/api/media', '/api/templates', '/api/campaigns']);
+const postPaths = new Set([
+  '/uploads/image', '/templates', '/campaigns', '/api/media', '/api/templates', '/api/campaigns',
+  '/api/files/images/new', '/api/emails/new',
+]);
 const audiencePath = /^\/(?:segments|api\/lists)(?:\?[a-zA-Z0-9._~%+&=-]+)?$/;
 const templatePath = /^\/api\/templates(?:\?no_body=true|\/[1-9]\d{0,15})$/;
+const emailPath = /^\/api\/emails\/[1-9]\d{0,15}$/;
 const loopback = new Set(['127.0.0.1', '[::1]', 'localhost']);
 const maxBytes = 2 * 1024 * 1024;
 const invalidImage = 'The provider did not return a public, permanent image URL. Check its media hosting settings.';
@@ -61,7 +65,9 @@ async function readJSON(response) {
     chunks.push(chunk);
   }
   const value = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  if (!value || value.success === false || value.error) throw new ProviderError('The provider rejected the request. Check the draft and settings.');
+  if (!value || value.success === false || value.error || (value.errors && Object.keys(value.errors).length)) {
+    throw new ProviderError('The provider rejected the request. Check the draft and settings.');
+  }
   return Object.hasOwn(value, 'data') ? value.data : value;
 }
 
@@ -74,7 +80,7 @@ export function providerClient(base, authorization, fetchImpl = globalThis.fetch
 
   async function request(path, body) {
     const get = body === undefined;
-    if (typeof path !== 'string' || !(get ? audiencePath.test(path) || templatePath.test(path) : postPaths.has(path))) {
+    if (typeof path !== 'string' || !(get ? audiencePath.test(path) || templatePath.test(path) || emailPath.test(path) : postPaths.has(path))) {
       throw new ProviderError('Unsupported provider operation.');
     }
     const headers = { Authorization: authorization, Accept: 'application/json' };

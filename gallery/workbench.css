@@ -162,6 +162,7 @@
 .delivery-tabs button { padding:12px 0; background:transparent; color:var(--muted); border:0; border-radius:0; border-bottom:2px solid transparent }
 .delivery-tabs button[aria-pressed=true] { border-color:var(--violet); color:var(--primary) }
 #platforms .field { margin:14px 0 0 }
+#platforms .segments button { min-width:0; padding-block:10px }
 #platforms select { width:100%; background:#fff; font-size:14px; margin-top:5px; padding:10px; border:1px solid #d5d6e0; border-radius:8px; color:var(--ink); font-weight:400 }
 #platform-account { font-size:13px; margin-top:10px }
 #platform-note,#asset-note,#audience-note { font-size:13px; line-height:1.55 }
@@ -178,6 +179,7 @@
   .delivery-tabs { padding:0 16px; gap:14px }
   .delivery-tabs button { font-size:13px }
   #platforms select,#platforms .field input { font-size:16px }
+  #platforms .segments button { padding-inline:4px }
 }
 
 /* Template outline and field inspector */

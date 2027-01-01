@@ -9,6 +9,7 @@ for (const { id } of EmailCatalog) await import('../gallery/packs/' + id + '.js'
 const { AccountKit, EmailPacks, EmailCore, EmailDelivery } = globalThis;
 const slot = '{{ template "content" . }}';
 const providers = {
+  mautic: { unsubscribe: '{unsubscribe_url}', action: '{action_url}', link: '{action_url}' },
   listmonk: { unsubscribe: '{{ UnsubscribeURL }}', action: '{{ .Tx.Data.action_url }}', link: '{{ .Tx.Data.action_url }}' },
   plunk: { unsubscribe: '{{unsubscribeUrl}}', action: '{{action_url}}', link: '{{action_url | escape}}' },
 };
@@ -27,7 +28,7 @@ for (const [provider, tags] of Object.entries(providers)) {
       assert.equal(out.transactional, tx, provider + ' template ' + id);
       assert.equal(out.html.split(slot).length - 1, provider === 'listmonk' && !tx ? 1 : 0);
       if (id === 34) {
-        const code = provider === 'listmonk' ? '{{ .Tx.Data.otp_code }}' : '{{otp_code}}';
+        const code = tags.action.replace('action_url', 'otp_code');
         assert.equal(out.html.split(provider === 'plunk' ? '{{otp_code | escape}}' : code).length, 2);
         assert.equal(out.text.split(code).length, 2);
         assert.doesNotMatch(out.html + out.text, /action_url|unsubscribe/i);
@@ -44,6 +45,8 @@ for (const [provider, tags] of Object.entries(providers)) {
       assert.doesNotMatch(applyImageURLs(out.html, urls), /images\//);
       if (tx) {
         assert.throws(() => providerContent(provider, 'campaign', pack, state), /transactional/);
+      } else if (provider === 'mautic') {
+        assert.throws(() => providerContent(provider, 'campaign', pack, state), /unpublished templates/);
       } else {
         const campaign = providerContent(provider, 'campaign', pack, state);
         assert.ok(!campaign.html.includes(slot));
@@ -86,7 +89,7 @@ for (const [provider, tags] of Object.entries(providers)) {
     const pack = EmailPacks[1], marketing = draft(1);
     const unsub = pack.fields.findIndex(f => f.raw === 'Unsubscribe') - 1;
     marketing.values[unsub] = 'https://example.org/settings';
-    const custom = providerContent(provider, 'campaign', pack, marketing);
+    const custom = providerContent(provider, provider === 'mautic' ? 'template' : 'campaign', pack, marketing);
     assert.ok(custom.html.includes('https://example.org/settings'));
     assert.ok(custom.html.includes(tags.unsubscribe));
     marketing.hidden.push(pack.fields[unsub].section);

@@ -46,7 +46,10 @@ export function workbenchServer(transports = createTransports(), platforms = cre
     }
     const api = platforms[provider];
     try {
-      if (operation === 'audiences') return res.end(JSON.stringify({ audiences: await api.audiences() }));
+      if (operation === 'audiences') {
+        if (!api.audiences) return res.writeHead(400).end(JSON.stringify({ message: 'This provider has no audience selector.' }));
+        return res.end(JSON.stringify({ audiences: await api.audiences() }));
+      }
       const { pack, state, message } = await restore(project);
       const result = await api.save({ operation, name, audience }, pack, state, message);
       res.end(JSON.stringify(result));

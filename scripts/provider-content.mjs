@@ -6,7 +6,7 @@ import '../gallery/delivery.js';
 
 const { EmailCore, EmailDelivery } = globalThis;
 const types = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
-const unsubscribe = { plunk: '{{unsubscribeUrl}}', listmonk: '{{ UnsubscribeURL }}' };
+const unsubscribe = { plunk: '{{unsubscribeUrl}}', listmonk: '{{ UnsubscribeURL }}', mautic: '{unsubscribe_url}' };
 const slot = '<div style="max-width:600px;margin:0 auto">{{ template "content" . }}</div>';
 
 // Liquid and Go templates evaluate directives before the HTML reaches an inbox.
@@ -71,14 +71,22 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   const id = String(pack.id ?? 'account');
   const transactional = EmailDelivery.transactional(id);
   if (transactional && operation === 'campaign') throw new Error('Save transactional emails as templates.');
+  if (provider === 'mautic' && operation === 'campaign') throw new Error('Mautic supports unpublished templates only.');
   const field = pack.otpSection != null ? 'otp_code' : 'action_url';
-  const action = provider === 'listmonk' ? '{{ .Tx.Data.' + field + ' }}' : '{{' + field + '}}';
+  const action = provider === 'listmonk' ? '{{ .Tx.Data.' + field + ' }}'
+    : provider === 'mautic' ? '{' + field + '}' : '{{' + field + '}}';
   const actionHTML = provider === 'plunk' ? '{{' + field + ' | escape}}' : action;
-  checkLiteral(state.brand);
+  function checkInput(value) {
+    // Mautic reads even single-brace tokens. Inspect authored fields before
+    // rendering so compiled CSS and Workbench's own tokens remain intact.
+    if (provider === 'mautic' && /\{/.test(value)) throw new Error('Remove template directives and opening braces from the draft.');
+    checkLiteral(value);
+  }
+  checkInput(state.brand);
   if (id === 'account') {
     // prepare() validates all fields on the selected email and supplies the fixed action tag.
     const { subject, html, text } = EmailDelivery.prepare(pack, state, message, true);
-    for (const value of Object.values(state.messages[message])) checkLiteral(value);
+    for (const value of Object.values(state.messages[message])) checkInput(value);
     return {
       subject, html: html.replaceAll('{{action_url}}', actionHTML),
       text: text.replaceAll('{{action_url}}', action), transactional, images: [],
@@ -88,7 +96,7 @@ export function providerContent(provider, operation, pack, state, message = 0) {
   // Render as ordinary links first. Insert only our own directives after the
   // authored content has passed validation, including post-substitution text.
   const values = { ...state.values };
-  for (const value of Object.values(values)) checkLiteral(value);
+  for (const value of Object.values(values)) checkInput(value);
   const marker = 'https://workbench.invalid/' + randomUUID();
   const { link, fallback } = EmailCore.actionFields(pack);
   pack = EmailCore.expand(pack, state);

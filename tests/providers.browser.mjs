@@ -7,6 +7,7 @@ import { createProviders } from '../scripts/providers.mjs';
 import { workbenchServer } from '../scripts/workbench.mjs';
 
 const calls = [];
+const mautic = [];
 async function providerAPI(url, { method, body }) {
   const path = new URL(url).pathname;
   calls.push({ path, method, body });
@@ -15,6 +16,18 @@ async function providerAPI(url, { method, body }) {
     assert.ok(file.size && file.type === 'image/jpeg');
     return Response.json({ url: 'https://assets.example.test/' + file.name });
   }
+  if (path === '/api/files/images/new') {
+    const file = body.get('file');
+    return Response.json({ file: { link: 'https://assets.example.test/' + file.name } });
+  }
+  if (path === '/api/emails/new') {
+    const data = JSON.parse(body);
+    if (data.name === 'Invalid template') return Response.json({ errors: [{ message: 'private' }] });
+    const email = { ...data, id: 97 + mautic.length };
+    mautic.push(email);
+    return Response.json({ email }, { status: 201 });
+  }
+  if (path === '/api/emails/' + mautic.at(-1)?.id && method === 'GET') return Response.json({ email: mautic.at(-1) });
   if (path === '/segments') return Response.json([{ id: 'seg1', name: 'Spring' }]);
   if (path === '/api/lists') return Response.json({ data: { results: [{ id: 8, name: 'Meetups' }] } });
   if (path === '/api/templates' && method === 'GET') {
@@ -32,6 +45,7 @@ async function providerAPI(url, { method, body }) {
 }
 
 const providers = createProviders({
+  MAUTIC_URL: 'https://mautic.example.test', MAUTIC_ACCESS_TOKEN: 'private-mautic',
   PLUNK_API_KEY: 'sk_private-example', PLUNK_FROM: 'news@example.test',
   LISTMONK_URL: 'https://listmonk.example.test', LISTMONK_USER: 'demo', LISTMONK_TOKEN: 'private-test',
 }, providerAPI);
@@ -43,6 +57,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   page.setDefaultTimeout(5000);
   const errors = [];
+  const operations = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
@@ -53,12 +68,34 @@ try {
       errors.push(url.origin);
       return route.abort();
     }
+    if (route.request().method() === 'POST') {
+      if (url.pathname !== '/api/provider') {
+        errors.push('Unexpected request to ' + url.pathname);
+        return route.abort();
+      }
+      const body = route.request().postDataJSON();
+      if (body.provider === 'mautic') operations.push(body.operation);
+    }
     return route.continue();
   });
   const click = selector => page.locator(selector).click();
   async function platforms() {
     await click('#delivery-open');
     await click('#platform-tab');
+  }
+  const selectMautic = () => click('[data-platform="mautic"]');
+  async function checkMautic(actions) {
+    assert.deepEqual(await page.locator('#platform-operation option').evaluateAll(rows => rows.map(row => row.value)), actions);
+    assert.equal(await page.locator('#platform-audience option').count(), 0);
+    assert.ok(await page.isHidden('#audience-field') && await page.isHidden('#send-test'));
+    assert.equal(await page.locator('#platforms input[type=password]').count(), 0);
+  }
+  async function fits() {
+    for (const width of [320, 390, 768, 1366]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.ok(await page.locator('#delivery,#platforms').evaluateAll(nodes =>
+        nodes.every(el => el.scrollWidth <= el.clientWidth)));
+    }
   }
   async function save() {
     await click('#platform-save');
@@ -68,6 +105,14 @@ try {
   await page.goto(new URL('../index.html#edit/26', import.meta.url).href);
   await page.fill('#field-brand', 'Spring Workshop');
   await platforms();
+  await selectMautic();
+  await checkMautic(['template', 'images']);
+  const hint = await page.textContent('#connect-hint');
+  for (const key of ['MAUTIC_URL', 'MAUTIC_USER', 'MAUTIC_PASSWORD', 'MAUTIC_ACCESS_TOKEN']) assert.ok(hint.includes(key));
+  assert.match(hint, /public even if the email stays unpublished/);
+  assert.match(await page.getAttribute('#platform-help', 'href'), /#mautic$/);
+  assert.ok(await page.isDisabled('#platform-save'));
+  await fits();
   assert.ok(await page.locator('#connect-platform').isVisible());
   assert.equal(await page.locator('#platform-form').isVisible(), false);
   const downloading = page.waitForEvent('download');
@@ -114,13 +159,39 @@ try {
     const campaign = JSON.parse(calls.at(-1).body);
     if (id === 'plunk') assert.equal(campaign.segmentId, 'seg1');
     else assert.deepEqual(campaign.lists, [8]);
-    for (const width of [320, 390, 768, 1366]) {
-      await page.setViewportSize({ width, height: 800 });
-      assert.ok(await page.locator('#delivery').evaluate(el => el.scrollWidth <= el.clientWidth));
-    }
+    await fits();
+    // Switching away from an active campaign must clear its action and audience.
+    await selectMautic();
+    await checkMautic(['template', 'images']);
+    assert.equal(await page.inputValue('#platform-operation'), 'template');
+    assert.equal(await page.textContent('#platform-account'), 'mautic.example.test');
+    assert.deepEqual(operations, []);
     await page.keyboard.press('Escape');
   }
   assert.equal(calls.filter(c => c.path === '/api/media').length, 3);
+
+  await platforms();
+  await selectMautic();
+  assert.match(await page.textContent('#asset-note'), /public on Mautic even if the email stays unpublished/);
+  await page.fill('#platform-name', ' ');
+  assert.ok(await page.isDisabled('#platform-save'));
+  await page.selectOption('#platform-operation', 'images');
+  await save();
+  assert.ok(await page.isVisible('#apply-images'));
+  assert.match(await page.textContent('#platform-result'), /Uploaded 3/);
+  await page.selectOption('#platform-operation', 'template');
+  await page.fill('#platform-name', 'Invalid template');
+  await click('#platform-save');
+  await page.locator('#platform-result.problem').filter({ hasText: 'rejected' }).waitFor();
+  await page.fill('#platform-name', 'Spring events');
+  await save();
+  assert.equal(mautic.at(-1).name, 'Spring events');
+  assert.match(await page.textContent('#platform-result'), /Unpublished template email saved to Mautic.*97/);
+  assert.match(await page.textContent('#platform-result'), /Channels → Emails/);
+  assert.ok(await page.isDisabled('#platform-save'));
+  await fits();
+  await page.keyboard.press('Escape');
+
   await page.selectOption('#pick', 'account');
   await click('[data-action="tab"][data-value="sections"]');
   await page.selectOption('#message', '2');
@@ -128,8 +199,27 @@ try {
   assert.equal(await page.locator('#platform-operation option').count(), 1);
   await save();
   assert.match(JSON.parse(calls.at(-1).body).subject, /Reset/);
+  await selectMautic();
+  await checkMautic(['template']);
+  assert.match(await page.textContent('#platform-note'), /\{action_url\} custom token/);
+  await save();
+  assert.match(mautic.at(-1).subject, /Reset/);
+  assert.match(mautic.at(-1).customHtml, /\{action_url\}/);
+  await page.keyboard.press('Escape');
+  await page.selectOption('#pick', '34');
+  await page.waitForURL(/#edit\/34$/);
+  await platforms();
+  await selectMautic();
+  await checkMautic(['template']);
+  assert.match(await page.textContent('#platform-note'), /\{otp_code\} custom token/);
+  await save();
+  assert.match(mautic.at(-1).customHtml, /\{otp_code\}/);
+  assert.equal(calls.filter(c => c.path === '/api/files/images/new').length, 3);
+  assert.ok(mautic.every(row => row.emailType === 'template' && row.isPublished === false && row.publicPreview === false));
+  assert.ok(mautic.every(row => row.audience === undefined));
+  assert.deepEqual(operations, ['images', 'template', 'template', 'template', 'template']);
   assert.deepEqual(errors, []);
-  console.log('Plunk and listmonk uploads, undo, templates, draft audiences and mobile layout passed.');
+  console.log('Plunk, listmonk and Mautic uploads, templates, audience restrictions and mobile layout passed.');
 } finally {
   server.close();
   await browser.close();

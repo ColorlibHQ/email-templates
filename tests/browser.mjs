@@ -205,7 +205,7 @@ try {
   await click('#delivery-open');
   assert.ok(await page.isVisible('#setup') && await page.isHidden('#send-test'));
   await click('#platform-tab');
-  for (const provider of ['plunk', 'listmonk']) {
+  for (const provider of ['plunk', 'listmonk', 'mautic']) {
     await click('[data-platform="' + provider + '"]');
     assert.ok(await page.isVisible('#connect-platform') && await page.isHidden('#platform-form'));
   }
