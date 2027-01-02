@@ -169,6 +169,23 @@ Blank emails use the marketing workflow. Export HTML, MJML, text or a ZIP, test 
 5. Open **Checks** and choose your destination. Select a finding to jump to the field or block. Download your ZIP or choose HTML, MJML or Text to copy or save the selected format. The ZIP includes all required local images and the MJML partial. A standalone HTML or MJML download may depend on those files.
 6. Replace sample photos with assets you have rights to use. Host local images or use an importer that uploads them. Check the subject, plain text, personalization, unsubscribe links, sender details and a real inbox test before sending. These source ZIPs are for editing. A provider with special import rules may require repackaging.
 
+### Format text on the canvas
+
+Open [Classroom newsletter](https://colorlibhq.github.io/email-templates/#edit/42) and select “by 3 pm” in the permission slip. Choose **Bold**, **Italic** or **Link** in the floating toolbar. Click in linked text to edit or remove its destination. **Clear formatting** removes all three from the selection. Links accept HTTP, HTTPS, mailto and tel. Pasted content stays plain text.
+
+Use **Ctrl** or **⌘** with **B**, **I**, **K** or **\\** for bold, italic, link or clear. **Alt+F10** focuses the toolbar. Use the arrow keys to move between controls and **Escape** to return to the text. Below the preview, use **+** to insert a block beside the selected section. You can also duplicate, move and save eligible sections there.
+
+Select text within a single heading or paragraph. Buttons, existing link labels, brand-dependent text, footers, verification codes and the account kit keep their original formatting. The inspector still edits plain text. Formatting travels with projects, saved blocks, HTML and MJML. Text exports include destinations in parentheses.
+
+### Edit links together
+
+1. Open **Links** in the top bar or **Checks → Manage links**. The list includes buttons, images and inline links in visible sections. Use the arrow to locate a field in the editor.
+2. Edit one URL directly, select a section or choose **Select empty** to fill missing destinations. On phones, tap **Bulk edit** after selecting links.
+3. Choose **Set destination**, **Find & replace** or **Add UTM parameters**. For tracking, fill in source, medium or campaign. Blank tracking fields leave existing values alone. **Save this destination** remembers a public HTTPS URL for this brand in this browser.
+4. Choose **Update selected** to stage the batch. **Review changes** shows each old and new URL before **Apply changes**. One **Undo** restores the whole batch.
+
+Workbench skips private actions, subscription links, email and phone links, and URLs with recognized token or signature patterns. It never visits destinations to classify them. Check the review list for other private URLs and keep those out of saved destinations.
+
 ### Run Smart Checks
 
 Open **Checks → Check for** to review the current draft offline. Try **Meeting reminder (41)** with **listmonk**. Leave **Join meeting** blank to use the action URL supplied by your app. **Review both layouts** still needs a URL. Switch to **HTML / source ZIP** to see how both links behave in the download. The review selector leaves your export settings untouched.
@@ -220,9 +237,9 @@ Select a section, choose **Save block** and give it a name. Choose **Add block �
 
 - **Projects → Save new** stores a named snapshot of the current draft, including hidden blocks and uploaded images. Save more than one version of a design. Open **Projects → Update** to replace a snapshot after editing. You can open, rename or delete projects at any time.
 - **Design → Brand profiles** saves a name and accent color for use across templates and the account kit. Optionally enter a website, support email and mailing address. Apply a profile, then choose which compatible fields should use those details. Workbench keeps custom text and links intact until you change them.
-- Autosaves, projects, saved blocks and brand profiles use IndexedDB in the current browser and site. When browser hashing is available, new saves share identical uploaded images and release them after the last reference is removed. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Workbench also keeps a refresh snapshot in tab storage when space permits.
+- Autosaves, projects, saved blocks, destinations and brand profiles use IndexedDB in the current browser and site. When browser hashing is available, new saves share identical uploaded images and release them after the last reference is removed. Other browsers, the local companion and GitHub Pages have separate storage. Clearing site data removes the saves. Keep private data off shared devices. Workbench also keeps a refresh snapshot in tab storage when space permits.
 
-**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts with the six new blocks, custom styles or design color changes use version 4. Workbench still opens versions 1–3. A file includes the blocks in that draft and excludes your private library. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
+**Send & export → Save draft** downloads a portable backup, including repeated blocks. Open it in the current Workbench with **Open draft**. Drafts with inline formatting use version 5. Workbench still opens versions 1–4. A file includes the blocks in that draft and excludes your private library. Use **Send & export** to [test an email locally](#send-a-test-email), [save to Plunk or listmonk](#plunk-and-listmonk), [save to Mautic](#mautic) or [download a Cloudflare Worker](#export-a-cloudflare-worker). The public gallery runs without analytics, cloud sync or provider credentials. Local browser previews block remote fonts and disable sample links. Exported emails retain their font declarations.
 
 ### Account access kit
 

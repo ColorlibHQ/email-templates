@@ -8,6 +8,7 @@ import { createProviders } from './providers.mjs';
 import { ProviderError } from './provider-http.mjs';
 import '../gallery/catalog.js';
 import '../gallery/core.js';
+import '../gallery/format.js';
 import '../gallery/kit.js';
 import '../gallery/delivery.js';
 

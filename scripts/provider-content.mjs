@@ -1,4 +1,5 @@
 import '../gallery/core.js';
+import '../gallery/format.js';
 import '../gallery/styles.js';
 import '../gallery/packs/blank.js';
 import '../gallery/kit.js';

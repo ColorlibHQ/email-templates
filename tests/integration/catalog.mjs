@@ -30,6 +30,9 @@ function newsletter(pack, state) {
     const index = fields.findIndex(f => f.section === state.order[position] && f.type === type);
     assert.ok(index >= 0, 'Missing ' + type + ' in the new email');
     state.values[index] = text;
+    if (position === 1) {
+      state.marks = { [index]: [{ start: 11, end: 17, href: 'https://example.test/day', bold: true, italic: true }] };
+    }
   }
   const slots = fields.flatMap((f, index) => f.section === columns ? [index] : []);
   assert.equal(slots.length, 12);
@@ -48,7 +51,10 @@ function newsletter(pack, state) {
 // Inspect the saved provider preview, including visible text and computed CSS.
 async function checkNewsletter(page, body, images) {
   assert.deepEqual(images.map(image => image.path), ['images/workbench-photo.jpg']);
-  assert.match(body, /Studio open day[\s\S]+Join us on Friday\.[\s\S]+href="https:\/\/example\.test\/open-day"[\s\S]+Reserve a spot/);
+  assert.match(body, /Studio open day[\s\S]+Join us on [\s\S]+Friday[\s\S]+href="https:\/\/example\.test\/open-day"[\s\S]+Reserve a spot/);
+  const friday = page.locator('a[href="https://example.test/day"] strong em');
+  assert.ok(await friday.isVisible());
+  assert.equal(await friday.textContent(), 'Friday');
   assert.doesNotMatch(body, /Hidden second photo/);
   const photos = page.locator('img');
   assert.deepEqual(await photos.evaluateAll(nodes => nodes.map(img => img.src)), Array(3).fill(images[0].url));
@@ -138,7 +144,7 @@ async function exerciseCatalog(origin, verify, provider, audience, preview) {
     if (id === 'blank') state = newsletter(pack, state);
     if (pack.presets) assert.equal(EmailCore.presetIndex(pack, state), preset);
     const project = EmailDelivery.project(pack, state, message);
-    if (id === 'blank') assert.equal(project.version, 4);
+    if (id === 'blank') assert.equal(project.version, 5);
     const tx = transactional.has(id);
     assert.equal(EmailDelivery.transactional(id), tx, 'Unexpected delivery type for ' + id);
     if (tx) assert.throws(() => providerContent(provider, 'campaign', pack, state, message), /transactional/);

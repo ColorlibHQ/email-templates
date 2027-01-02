@@ -10,7 +10,8 @@
   const idOf = pack => String(pack.id ?? 'account');
   const signature = pack => pack.fields?.map(f => f.type[0] + f.section).join('.') || 'kit-1';
 
-  function version(pack, { copies = [], styles, palette }) {
+  function version(pack, { copies = [], styles, palette, marks }) {
+    if (marks !== undefined) return 5;
     if (styles !== undefined || palette !== undefined ||
         copies.some(type => ['columns', 'hero', 'quote', 'callout', 'links', 'spacer'].includes(type))) return 4;
     if (pack.id === 'blank' || copies.some(type => typeof type === 'string')) return 3;
@@ -43,7 +44,7 @@
     const brand = string(s.brand, 65), accent = string(s.accent, 7);
     check(/^#[a-f0-9]{6}$/i.test(accent));
     if (draft.id === 'account') {
-      check(!copies.length && s.styles === undefined && s.palette === undefined);
+      check(!copies.length && s.styles === undefined && s.palette === undefined && s.marks === undefined);
       check(['sans', 'serif'].includes(s.headings) && Object.hasOwn(AccountKit.providers, string(s.destination, 30)));
       check(Array.isArray(s.messages) && s.messages.length === AccountKit.defaults.length && message < s.messages.length);
       const messages = AccountKit.defaults.map(({ key, name }, i) => {
@@ -84,6 +85,11 @@
     if (copies.length) state.copies = [...copies];
     if (s.styles) state.styles = structuredClone(s.styles);
     if (s.palette) state.palette = { ...s.palette };
+    if (s.marks !== undefined) {
+      state.marks = s.marks;
+      EmailFormat.validate(pack, state);
+      state.marks = structuredClone(s.marks);
+    }
     return { state, message };
   }
 

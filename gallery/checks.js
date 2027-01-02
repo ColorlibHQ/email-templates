@@ -147,6 +147,10 @@
         const { type, index, section, value } = f;
         const props = { field: index, section };
         const next = visible.get(index + 1);
+        if (state.marks?.[index] && EmailFormat.links(state.marks[index]).some(link =>
+          !value.slice(link.start, link.end).trim())) {
+          add('edit', 'Give the link a label.', 'Replace the blank linked text or remove its link.', props);
+        }
         if (type === 'link') {
           const label = next?.section === section && ['copy', 'button', 'alt'].includes(next.type)
             ? next.value.trim().slice(0, 60) : '';

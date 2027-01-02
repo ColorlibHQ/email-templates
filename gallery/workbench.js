@@ -26,6 +26,7 @@
     const options = EmailCatalog.map(t => [t.id, t.name + ' · ' + t.purpose]);
     const saved = sessions.get(id) || await EmailRecovery.resume(pack, () => current === generation);
     if (current !== generation) return;
+    EmailInline.close();
     let state = saved?.state || fresh();
     let layout, marked, profile, dragging, styleSection, paletteOpen = false;
     const split = () => !kit && wide.matches;
@@ -34,7 +35,7 @@
     let activeFrame, pendingScroll = 0, selectedSection = null, output, frameTimer;
     let lastInput, lastTime = 0;
     let reviewTarget = kit ? EmailChecks.accountTarget(state) : 'source', reviewOperation = 'template';
-    let design = [], report;
+    let design = [], report, previousActions;
     const undo = [], redo = [];
     function historyButtons() {
       $('undo').disabled = !undo.length;
@@ -55,6 +56,11 @@
         order: [...state.order], hidden: [...state.hidden],
       };
       historyButtons();
+    }
+    function setText(key, value) {
+      const marks = state.marks?.[key];
+      if (marks) state = EmailFormat.set(state, key, EmailFormat.rebase(marks, valueOf(layout, state, key), value));
+      state.values[key] = value;
     }
     function persist() {
       sessions.set(id, { state, message });
@@ -83,6 +89,7 @@
         <a class="icon" href="#gallery" aria-label="Back to templates" title="Back to templates">${icon('back')}</a>
         <div class="picker">${select('pick', 'Choose a template or kit', [['blank', 'Blank email'], ['account', 'Account access · 3 emails'], ...options], id)}</div>
         <span class="hint" id="save-state" role="status"></span>
+        ${kit ? '' : `<button id="links-open" data-action="links" title="Manage links" aria-label="Manage links">${icon('link')}<span>Links</span></button>`}
         <button id="projects" data-action="projects" aria-label="Projects" title="Saved projects">${icon('folder')}<span>Projects</span></button>
         <div class="history">
           <button class="icon" id="undo" data-action="undo" aria-label="Undo" title="Undo">${icon('undo')}</button>
@@ -115,7 +122,11 @@
             <iframe title="Edited email preview" id="mail" referrerpolicy="no-referrer" sandbox="allow-same-origin"></iframe>
             <pre id="code" tabindex="0" hidden></pre>
           </div>
-          <div class="canvas-bottom"><span id="render-info"></span><button data-action="checks" id="status"></button></div>
+          <div class="canvas-bottom">
+            <span id="render-info"></span>
+            <div id="canvas-actions" role="group" aria-label="Selected section" hidden></div>
+            <button data-action="checks" id="status"></button>
+          </div>
         </div>
       </div>
       <button id="jump" data-action="jump">Preview email ${icon('arrow')}</button>`;
@@ -448,9 +459,34 @@
 
     function highlight() {
       const selected = tab === 'sections' ? section : null;
+      canvasActions();
       activeFrame.contentDocument?.querySelectorAll('[data-section]').forEach(node => {
         node.classList.toggle('selected', Number(node.dataset.section) === selected);
       });
+    }
+
+    // Keep block controls in the frame margin so they never cover editable
+    // text, even when the preview is narrower than the selected section.
+    function canvasActions() {
+      const tools = $('canvas-actions');
+      tools.hidden = kit || tab !== 'sections' || section == null || mode !== 'preview' ||
+        previews.sampling || !state.order.includes(section) || state.hidden.includes(section);
+      $('render-info').hidden = !tools.hidden;
+      if (tools.hidden) return;
+      const control = (name, symbol, title, disabled = false) =>
+        `<button class="icon" data-canvas="${name}" title="${title}" aria-label="${title}" ${disabled ? 'disabled' : ''}>${icon(symbol)}</button>`;
+      const repeat = section >= pack.sections.length || EmailCore.repeatable(pack, section);
+      const footer = /^footer\b/i.test(layout.sections[section]);
+      const html = `<span>${escape(sectionName(section))}</span>` +
+        control('add', 'plus', footer ? 'Insert before footer' : 'Insert after selection', limit()) +
+        (repeat ? control('duplicate', 'copy', 'Duplicate selection', limit()) : '') +
+        control('move-up', 'up', 'Move selection up', fixed(section) || state.order[0] === section) +
+        control('move-down', 'down', 'Move selection down', state.order.indexOf(section) >= lastMovable()) +
+        (repeat ? control('save-block', 'folder', 'Save selection to library') : '');
+      if (previousActions !== html) {
+        tools.innerHTML = html;
+        previousActions = html;
+      }
     }
 
     function selectField(n, key, inline) {
@@ -485,6 +521,8 @@
       if ($('checks-list')) EmailChecksUI.paint($('checks-list'), report, pack, state, sectionName);
     }
     function scrollFrame() {
+      if (current !== generation) return;
+      EmailInline.close();
       const doc = activeFrame.contentDocument;
       const block = doc?.querySelector('[data-section="' + selectedSection + '"]');
       selectedSection = null;
@@ -495,13 +533,24 @@
       highlight();
       design = EmailDesignContrast.inspect(doc, pack, state);
       checkStatus();
-      if (previews.sampling) return;
+      if (previews.sampling || mode !== 'preview') return;
       EmailInline.bind(doc, {
+        root,
         select: selectField,
+        eligible: key => !kit && EmailFormat.eligible(layout, key),
+        marks: key => state.marks?.[key] || [],
+        value: key => valueOf(layout, state, key),
+        format(key, marks) {
+          if (kit || !EmailFormat.eligible(layout, key)) return;
+          remember();
+          state = EmailFormat.set(state, key, marks);
+          persist();
+          display(false, true);
+        },
         edit(key, value) {
           if (kit || !['copy', 'button'].includes(layout.fields[key]?.type)) return;
           remember(key);
-          state.values[key] = value;
+          setText(key, value);
           const input = $('field-' + key);
           if (input) input.value = value;
           persist();
@@ -528,11 +577,13 @@
       previews.update(shown, sample.brand, viewing);
       $('stage').classList.toggle('phone', width === 'mobile' && viewing);
       $('render-info').textContent = (new Blob([output.html]).size / 1000).toFixed(1) + ' kB HTML · ' +
-        (viewing && previews.sampling ? previews.caption : kit ? state.messages[message].name : viewing ? 'Click to edit' : 'Source');
+        (viewing && previews.sampling ? previews.caption : kit ? state.messages[message].name : viewing ? 'Select text to format' : 'Source');
       checkStatus();
       clearTimeout(frameTimer);
       if (keepFrame) return;
+      canvasActions();
       if (!viewing) {
+        EmailInline.close();
         $('code').textContent = output[mode];
         return;
       }
@@ -582,7 +633,7 @@
           value = value.trim() || f.raw;
         }
         if (f.type === 'link') value = value.trim();
-        state.values[key] = value;
+        setText(key, value);
         if (f.type === 'link' || f.type === 'image') {
           const ok = value === f.raw || validURL(value, f.type === 'image');
           target.setAttribute('aria-invalid', !ok);
@@ -718,12 +769,28 @@
     };
 
     root.onclick = event => {
-      const b = event.target.closest('[data-action]');
+      const b = event.target.closest('[data-action],[data-canvas]');
       if (!b) return;
-      const { action, value } = b.dataset;
+      const { action = b.dataset.canvas, value } = b.dataset;
       const n = Number(b.closest('[data-section]')?.dataset.section);
       if (action === 'projects' || action === 'brands') library(action);
       if (action === 'inbox') selectField(null, value, false);
+      if (action === 'links' && !kit) EmailLinks.open({
+        pack, state, profile,
+        onApply(next, count) {
+          if (current !== generation) return;
+          remember();
+          state = next;
+          changed(true);
+          notice(count + (count === 1 ? ' link updated.' : ' links updated.') + ' Undo to restore.');
+        },
+        onLocate(field) {
+          if (current !== generation) return;
+          const n = layout.fields[field].section;
+          selectField(n, field, false);
+          reveal(n);
+        },
+      });
       if (['finding', 'fix-color', 'decorative', 'fix-palette', 'fix-accent'].includes(action)) {
         finding(action, report.items[Number(value)]);
       }
@@ -755,7 +822,8 @@
       }
       if (action === 'move-up' || action === 'move-down') {
         moveSection(section, state.order.indexOf(section) + (action === 'move-up' ? -1 : 1));
-        root.querySelector('[data-action="' + action + '"]')?.focus({ preventScroll: true });
+        const key = b.dataset.canvas ? 'canvas' : 'action';
+        root.querySelector('[data-' + key + '="' + action + '"]')?.focus({ preventScroll: true });
       }
       if (action === 'delivery') delivery();
       if (action === 'zip') zip();
@@ -851,6 +919,7 @@
 
   function close() {
     ++generation;
+    EmailInline.close();
     EmailRecovery.flush();
     wide.onchange = null;
     root.replaceChildren();

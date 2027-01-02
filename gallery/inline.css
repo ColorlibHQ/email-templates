@@ -1,0 +1,32 @@
+/* This toolbar lives outside the mail iframe and never enters exported HTML. */
+#inline-toolbar {
+  position:fixed; z-index:18; padding:5px; background:white;
+  color:var(--ink); border:1px solid #dcdbe8; border-radius:12px;
+  max-width:calc(100vw - 16px); box-shadow:0 6px 24px #191a2b20,0 2px 6px #191a2b0d;
+}
+#inline-toolbar .inline-actions,#inline-toolbar form > div { display:flex; align-items:center; gap:3px }
+#inline-toolbar button { font-size:13px; padding:8px 10px; min-height:36px; border-radius:7px; gap:6px }
+#inline-toolbar button:not(.primary) { border:none }
+#inline-toolbar button:not(.primary):hover,#inline-toolbar button[aria-pressed=true] {
+  background:var(--tint); color:var(--primary);
+}
+#inline-toolbar button:focus-visible { outline-offset:-2px; outline:2px solid var(--primary) }
+#inline-toolbar .inline-actions button { min-width:36px; padding:7px }
+#inline-toolbar b { font-size:17px; line-height:1 }
+#inline-toolbar i { font:italic 600 18px/1 Georgia,serif }
+#inline-toolbar [data-inline-action=clear] { margin-left:3px; color:var(--muted) }
+#inline-toolbar form { width:min(322px,calc(100vw - 30px)); padding:8px }
+#inline-toolbar label { font-size:13px; font-weight:600 }
+#inline-toolbar input {
+  display:block; font-size:14px; padding:9px 10px; border:1px solid #d5d6e0;
+  width:100%; min-width:0; border-radius:7px; margin-top:5px; background:white;
+}
+#inline-toolbar input[aria-invalid=true] { border-color:#bc382d }
+#inline-toolbar small { color:#983122; font-size:12px }
+#inline-toolbar form > div { justify-content:flex-end; margin-top:10px; flex-wrap:wrap }
+#inline-toolbar [data-inline-action=unlink] { margin-right:auto; padding:6px; color:#aa2d35 }
+@media (max-width:760px),(pointer:coarse) {
+  #inline-toolbar input { font-size:16px }
+  #inline-toolbar button { min-height:44px }
+  #inline-toolbar .inline-actions button { min-width:44px }
+}

@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added a floating text toolbar with bold, italic, links and keyboard shortcuts. The selected section has controls for adding, moving, duplicating and saving blocks below the preview.
+- Added link management for visible sections with saved destinations, bulk replacement, UTM parameters, a review step and one-step undo.
+- Added version 5 drafts and version 3 saved blocks for inline formatting. Earlier drafts and blocks still open. Extended browser, export and isolated provider tests.
+
 - Added Smart Checks with destination-specific validation, links to fields, image description review and HTML size by section.
 - Added live contrast readings, undoable color fixes and preview options for blocked images, system fonts, inbox snippets and long or missing brand names.
 - Fixed autosave for drafts where changing an original design color is the only edit.

@@ -78,6 +78,10 @@
 
   function copyField(state, i, next, j) {
     if (Object.hasOwn(state.values, i)) next.values[j] = state.values[i];
+    if (state.marks?.[i]) {
+      if (!next.marks || next.marks === state.marks) next.marks = { ...next.marks };
+      next.marks[j] = structuredClone(state.marks[i]);
+    }
     const file = state.uploads[i];
     if (file) next.uploads[j] = { ...file, path: 'images/custom-' + j + '.' + file.path.split('.').pop() };
   }
@@ -118,6 +122,7 @@
     if (!Number.isInteger(n) || offset < 0 || n >= pack.sections.length) throw new Error('Choose a copy to remove.');
     const renumber = list => list.filter(i => i !== n).map(i => i > n ? i - 1 : i);
     const next = { ...state, order: renumber(state.order), hidden: renumber(state.hidden), values: {}, uploads: {} };
+    delete next.marks;
     // Reveal the original when the removed copy was the only visible section.
     if (next.hidden.length === next.order.length) {
       const original = portable(state.copies[offset]) ? 0 : state.copies[offset];
@@ -160,11 +165,19 @@
       throw new Error('Unknown template preset.');
     }
     const values = { ...state.values };
+    const marks = { ...state.marks };
     for (const [i, row] of Object.entries(pack.presets.values)) {
+      if (marks[i]) {
+        marks[i] = EmailFormat.rebase(marks[i], valueOf(pack, state, i), row[choice]);
+        if (!marks[i].length) delete marks[i];
+      }
       if (choice === 0) delete values[i];
       else values[i] = row[choice];
     }
-    return { ...state, values };
+    const next = { ...state, values };
+    if (Object.keys(marks).length) next.marks = marks;
+    else delete next.marks;
+    return next;
   }
 
   // Never feed user input to the compiler or concatenate it into raw attributes.
@@ -182,6 +195,7 @@
 
   function render(pack, state, preview = false, actionIndex = -1) {
     pack = expand(pack, state);
+    if (state.marks !== undefined) EmailFormat.validate(pack, state);
     const order = state.order.filter(idx => !state.hidden.includes(idx));
     if (pack.otpSection != null && !order.includes(pack.otpSection)) throw new Error('Keep the verification code visible.');
     const active = [];
@@ -206,6 +220,7 @@
       }
       if (field.type === 'link' && index === actionIndex) return '{{action_url}}';
       if (field.type === 'link' && (!val || !validURL(val))) return '#';
+      if (state.marks?.[index]) return EmailFormat.html(val, state.marks[index], preview);
       if (val === unescape(field.raw)) return field.raw;
       return escape(val).replaceAll('\n', '<br/>');
     });

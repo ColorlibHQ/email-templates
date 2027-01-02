@@ -1,0 +1,73 @@
+/* Per-section links and bulk tools share one native dialog and review step. */
+#link-manager { width:min(940px,94vw); height:min(744px,92dvh); overflow:hidden; font-size:14px; overflow-wrap:anywhere }
+#link-manager .preview-header { justify-content:space-between; border-bottom:1px solid var(--edge) }
+#link-manager h2 { font-size:20px }
+#link-manager h3 { font-size:14px }
+#link-manager :is(input:not([type=checkbox]),select) {
+  display:block; min-width:0; width:100%; padding:9px 10px; font-size:14px; line-height:1.4; font-weight:400;
+  color:var(--ink); background:white; border:1px solid #d5d6e0; border-radius:8px;
+}
+#link-manager input[type=checkbox] { width:16px; height:16px; flex:none; margin:0; accent-color:var(--primary); cursor:pointer }
+#lm-edit { display:grid; grid-template-columns:minmax(0,1fr) 284px; min-height:0 }
+#lm-links { display:grid; grid-template-rows:auto minmax(0,1fr); min-width:0; min-height:0 }
+#lm-scroll,#lm-tools,#lm-review { min-height:0; overflow:auto; overscroll-behavior:contain; padding:16px 21px }
+.lm-filters,.lm-filters label,.lm-label,.lm-saved,.lm-footer,#lm-scroll h3 { display:flex; align-items:center; gap:9px }
+.lm-filters { padding:9px 21px; border-bottom:1px solid var(--edge); flex-wrap:wrap }
+.lm-filters label,.lm-label { font-size:13px; font-weight:500; cursor:pointer }
+.lm-filters button,#lm-scroll h3 button {
+  font-size:13px; font-weight:530; color:var(--primary); border:0; padding:6px; white-space:nowrap; flex:none;
+}
+#lm-remaining,#lm-scroll h3 button { margin-left:auto }
+#lm-scroll section + section { margin-top:14px; padding-top:14px; border-top:1px solid var(--edge) }
+#lm-scroll h3 { min-height:29px; margin-bottom:5px }
+.lm-row { display:grid; grid-template-columns:minmax(0,37%) minmax(0,1fr) auto; align-items:center; gap:8px; padding:4px 0 }
+.lm-label span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.lm-row small,.lm-label svg { color:var(--muted); font-size:12px }
+.lm-label:has(svg) { cursor:default; color:var(--muted) }
+#lm-links .lm-row .lm-changed { background:#f7f5ff; border-color:#a795ff }
+#lm-links .lm-row input[aria-invalid=true] { border-color:#b12917; background:#fff4f1 }
+#lm-note { margin:18px 0 4px }
+#lm-tools { background:var(--paper); border-left:1px solid var(--edge) }
+#lm-tools h3 { font-size:16px }
+#lm-tools label { display:grid; gap:5px; font-size:13px; font-weight:560; margin-top:15px }
+#lm-tools .hint { margin-top:6px }
+#lm-tools select { text-overflow:ellipsis }
+#lm-tools .lm-saved,#lm-bookmarks,#lm-store { margin-top:11px }
+#lm-bookmarks summary { color:var(--primary); font-size:13px; font-weight:560 }
+#lm-stage { width:100%; margin-top:18px }
+.lm-message:not(:empty) { font-size:13px; margin-top:9px }
+.lm-change { margin-top:18px; border:1px solid var(--edge); border-radius:10px; padding:13px 15px }
+.lm-change div { display:grid; grid-template-columns:58px 1fr; margin-top:7px }
+.lm-change small { font-size:13px; color:var(--muted) }
+.lm-change div:last-child { color:var(--primary) }
+.lm-footer { padding:14px 21px; border-top:1px solid var(--edge) }
+#lm-count { margin-right:auto }
+#lm-next:disabled,#lm-stage:disabled { background:var(--tint); border-color:transparent; color:var(--muted); opacity:1 }
+.lm-invalid #lm-count { color:#b12917 }
+#lm-switch { display:none }
+@media (max-width:760px) {
+  #link-manager .preview-header { padding:12px 14px }
+  #link-manager :is(input:not([type=checkbox]),select) { font-size:16px }
+  #lm-edit { grid-template-columns:minmax(0,1fr) }
+  #link-manager:not(.lm-tool-mode) #lm-tools,.lm-tool-mode #lm-links { display:none }
+  #lm-tools { border:0 }
+  #lm-scroll,#lm-tools,#lm-review { padding:12px 14px }
+  .lm-filters { padding:8px 14px }
+  .lm-footer { padding:12px 14px; flex-wrap:wrap; gap:7px }
+  .lm-footer button { padding:10px; font-size:13px }
+  #lm-switch { display:flex }
+  #lm-count { order:-1; width:100% }
+  #lm-cancel { margin-left:auto }
+}
+@media (max-width:540px) {
+  .lm-row { grid-template-columns:minmax(0,1fr) auto; gap:3px; margin-bottom:7px }
+  .lm-row .icon { grid-column:2; grid-row:1 }
+  .lm-row input[type=text],.lm-lock { grid-column:1 / -1 }
+}
+@media (max-width:390px) {
+  #link-manager .preview-header .hint { font-size:12px }
+  #lm-edit:not([hidden]) ~ .lm-footer #lm-cancel { display:none }
+  #lm-next { margin-left:auto }
+  .lm-filters { gap:4px }
+  .lm-filters button { padding:6px 3px }
+}

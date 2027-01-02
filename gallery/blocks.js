@@ -14,22 +14,28 @@
       if (f.section !== n) return [];
       const file = state.uploads[i];
       const upload = file ? { type: file.type, data: file.data, ext: file.path.split('.').pop() } : null;
-      return [{ type: f.type, value: state.values[i] ?? null, upload }];
+      const field = { type: f.type, value: state.values[i] ?? null, upload };
+      if (state.marks?.[i]) field.marks = structuredClone(state.marks[i]);
+      return [field];
     });
     const saved = { version: 1, template: scope(pack, source), source, name: layout.sections[n], fields };
     if (state.styles?.[n]) {
       saved.version = 2;
       saved.style = { ...state.styles[n] };
     }
+    if (fields.some(f => f.marks)) saved.version = 3;
     return saved;
   }
 
   function apply(pack, state, block, after) {
     const invalid = () => { throw new Error('Incompatible block.'); };
-    if (block?.version !== (block?.style === undefined ? 1 : 2) ||
-        block.template !== scope(pack, block.source) || !Array.isArray(block.fields)) invalid();
+    if (!Array.isArray(block?.fields)) invalid();
+    const formatted = block.fields.some(f => f?.marks !== undefined);
+    if (block.version !== (formatted ? 3 : block.style === undefined ? 1 : 2) ||
+        block.template !== scope(pack, block.source)) invalid();
     const next = EmailCore.insert(pack, state, block.source, after);
     if (block.style !== undefined) next.styles = { ...next.styles, [state.order.length]: block.style };
+    if (formatted) next.marks = { ...next.marks };
     const layout = expand(pack, next);
     const n = layout.sections.length - 1;
     if (block.name !== layout.sections[n]) invalid();
@@ -39,6 +45,7 @@
       const saved = block.fields[offset++];
       if (saved?.type !== f.type) invalid();
       if (saved.value !== null) next.values[i] = saved.value;
+      if (saved.marks !== undefined) next.marks[i] = saved.marks;
       if (saved.upload !== null) {
         const { type, data, ext } = saved.upload;
         next.uploads[i] = { type, data, path: 'images/custom-' + i + '.' + ext };

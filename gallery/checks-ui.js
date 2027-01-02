@@ -12,6 +12,7 @@
     const available = !EmailDelivery.transactional(pack.id ?? 'account') && ['plunk', 'listmonk'].includes(target);
     const uploads = ['plunk', 'listmonk', 'mautic'].includes(target) && (images || operation === 'images');
     return `<h2>Smart Checks</h2>
+      ${pack.id ? `<button id="manage-links" data-action="links">${icon('link')} Manage links</button>` : ''}
       <label class="field">Check for
         <select id="check-target">${Object.entries(all).map(([v, title]) =>
           '<option value="' + v + '"' + (v === target ? ' selected' : '') + '>' + title + '</option>').join('')}</select>
